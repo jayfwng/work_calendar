@@ -117,6 +117,9 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .sub-ev-main.done .sub-ev-t{text-decoration:line-through;color:var(--muted)}
 .sub-ev-d{font-size:11px;color:var(--muted)}
 .parent-tag{background:var(--accent-weak);color:var(--accent)}
+.span-tag{background:var(--accent-weak);color:var(--accent)}
+.end-row{display:flex;gap:6px;align-items:center}
+.end-row .inp{flex:1;min-width:0}
 .memo{font-size:13px;color:var(--muted);white-space:pre-wrap;margin-top:10px}
 
 /* week */
@@ -141,6 +144,7 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .chip{display:block;font-style:normal;font-size:10.5px;line-height:15px;padding:0 3px;border-radius:3px;background:var(--surface2);
   background:color-mix(in srgb,var(--c) 18%,transparent);border-left:2px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.done{opacity:.5;text-decoration:line-through}
+.chip.span{background:color-mix(in srgb,var(--c) 26%,transparent);border-left-width:3px;font-weight:600}
 .more{font-style:normal;font-size:10px;color:var(--muted);padding-left:3px}
 .cell-pop{position:fixed;z-index:55;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(16,24,40,.18);padding:8px 10px;max-width:300px;min-width:150px}
 .cp-head{font-weight:700;font-size:11.5px;color:var(--muted);margin-bottom:6px}
@@ -564,7 +568,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.10';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.11';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -665,7 +669,8 @@ function normalize(s){
       tasks:(e.tasks||[]).map(item), items:(e.items||[]).map(item),
       ...(Number.isFinite(e.order) ? { order:e.order } : {}),
       ...(e.seriesId ? { seriesId:String(e.seriesId) } : {}),
-      ...(e.parentId ? { parentId:String(e.parentId) } : {})
+      ...(e.parentId ? { parentId:String(e.parentId) } : {}),
+      ...(e.end && String(e.end) > e.date ? { end:String(e.end) } : {})
     })),
     templates: (Array.isArray(s.templates) ? s.templates : d.templates).map(t => ({
       id:t.id||uid(), name:String(t.name||''), color:t.color||COLORS[0], time:t.time||'', memo:t.memo||'',
@@ -790,7 +795,10 @@ function reorderDay(date, id, to){
   list.forEach((e, i) => { e.order = i + 1; });
   save(); render();
 }
-const eventsOn = date => state.events.filter(e => e.date === date).sort(cmpEv);
+const isSpan = e => !!(e.end && e.end > e.date);                      // 여러 날에 걸친 기간 일정
+const coversDay = (e, date) => e.date === date || (isSpan(e) && e.date <= date && date <= e.end);
+const lastDay = e => (isSpan(e) ? e.end : e.date);                    // 밀린 판단용: 종료일 기준
+const eventsOn = date => state.events.filter(e => coversDay(e, date)).sort(cmpEv);
 function progress(ev){
   const all = [...ev.tasks, ...ev.items];
   const done = all.filter(x => x.done).length;
@@ -804,7 +812,7 @@ function card(ev, opt = {}){
   const open = ui.expanded.has(ev.id);
   const tpl = tplById(ev.templateId);
   const meta = [];
-  if (opt.showDate) meta.push(fmtShort(ev.date));
+  if (opt.showDate) meta.push(isSpan(ev) ? `${fmtShort(ev.date)}–${fmtShort(ev.end)}` : fmtShort(ev.date));
   meta.push(ev.time || '종일');
   if (p.total) meta.push(`체크 ${p.done}/${p.total}`);
   const rk = opt.reorder;
@@ -814,7 +822,7 @@ function card(ev, opt = {}){
       <button class="check ${ev.done?'on':''}" data-act="toggle-ev" data-id="${ev.id}" aria-label="${ev.done?'완료 취소':'완료 처리'}">${ICON.check}</button>
       <button class="card-main" data-act="edit-ev" data-id="${ev.id}">
         <span class="card-title">${esc((ev.title||'').trim()) || '(제목 없음)'}</span>
-        <span class="card-meta">${esc(meta.join(' · '))}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
+        <span class="card-meta">${esc(meta.join(' · '))}${isSpan(ev) ? ` <span class="tag span-tag">기간 ${fmtShort(ev.date)}~${fmtShort(ev.end)}</span>` : ''}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
         ${p.total ? `<span class="bar"><i style="width:${p.pct}%"></i></span>` : ''}
       </button>
       ${opt.overdue ? `<button class="btn sm" data-act="ev-today" data-id="${ev.id}" title="오늘 날짜로 옮기기">오늘로</button>` : ''}
@@ -860,7 +868,7 @@ function viewToday(){
   const t = todayStr();
   const evs = eventsOn(t);
   const doneN = evs.filter(e => e.done).length;
-  const overdue = state.events.filter(e => e.date < t && !e.done).sort(cmpEv);
+  const overdue = state.events.filter(e => lastDay(e) < t && !e.done).sort(cmpEv);
   const until = ymd(addDays(new Date(), 7));
   const upcoming = state.events.filter(e => e.date > t && e.date <= until).sort(cmpEv);
   const pct = evs.length ? Math.round(doneN/evs.length*100) : 0;
@@ -923,7 +931,12 @@ function viewMonth(){
     const d = addDays(start, i), ds = ymd(d), evs = eventsOn(ds);
     const desk = isDesk();
     const shown = desk ? evs : evs.slice(0, 3);                         // 데스크톱은 전부 그린 뒤 fitMonthCells가 칸 높이에 맞춰 자른다
-    const chips = shown.map(e => `<i class="chip ${e.done?'done':''}" style="--c:${esc(e.color)}" data-ev="${e.id}" title="${esc(e.title)} · 더블클릭해서 수정">${desk && e.time ? e.time + ' ' : ''}${esc(e.title)}</i>`).join('');
+    const chips = shown.map(e => {
+      const span = isSpan(e);
+      const tpfx = (desk && e.time && (!span || ds === e.date)) ? e.time + ' ' : '';
+      const mark = span ? (ds === e.date ? '▶ ' : ds === e.end ? '◀ ' : '· ') : '';
+      return `<i class="chip ${e.done?'done':''}${span?' span':''}" style="--c:${esc(e.color)}" data-ev="${e.id}" title="${esc(e.title)}${span?` (${esc(fmtShort(e.date))}~${esc(fmtShort(e.end))})`:''} · 더블클릭해서 수정">${tpfx}${mark}${esc(e.title)}</i>`;
+    }).join('');
     const more = !desk && evs.length > 3 ? `<i class="more">+${evs.length - 3}</i>` : '';
     grid += `<button class="cell ${d.getMonth()!==m-1?'other':''} ${ds===t?'today':''} ${ds===ui.selDate?'sel':''}" data-act="sel-date" data-date="${ds}" aria-label="${fmtLong(ds)} 일정 ${evs.length}개">
       <span class="n ${dowClass(d)}">${d.getDate()}</span>${chips}${more}</button>`;
@@ -1131,6 +1144,8 @@ function renderModal(){
       </div>
       <div class="field"><div class="label">시간 <span class="label-sub">(시를 비우면 종일)</span></div>${timeField(d.time)}</div>
     </div>
+    ${(!modal.isNew || d.repeat === 'none') ? `<div class="field"><div class="label">종료일 <span class="label-sub">(여러 날 일정이면 지정 · 비우면 하루)</span></div>
+      <div class="end-row"><input class="inp" type="date" data-f="end" value="${d.end||''}" min="${d.date||''}">${d.end ? `<button class="btn sm" type="button" data-act="clear-end" title="종료일 지우기">하루로</button>` : ''}</div></div>` : ''}
     ${modal.isNew ? `<div class="two">
       <div class="field"><div class="label">반복</div><select class="inp" data-f="repeat">
         ${[['none','반복 안 함'],['weekly','매주'],['monthly','매월']].map(([v,l])=>`<option value="${v}" ${d.repeat===v?'selected':''}>${l}</option>`).join('')}</select></div>
@@ -1306,7 +1321,7 @@ function saveEvent(){
   if (!d.title.trim()){ toast('제목을 입력해 주세요'); return; }
   if (!d.date){ toast('날짜를 선택해 주세요'); return; }
   const base = { id:d.id, title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
-                 tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}) };
+                 tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}), ...(d.end && d.end > d.date ? { end:d.end } : {}) };
   const prev = state.events.find(e => e.id === d.id);
   const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);   // 날짜를 옮기면 그날 맨 뒤로
   if (Number.isFinite(ord)) base.order = ord;
@@ -1357,7 +1372,7 @@ function saveEvent(){
 function commitEventDraft(){
   const d = modal.draft;
   const base = { id:d.id, title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
-                 tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}) };
+                 tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}), ...(d.end && d.end > d.date ? { end:d.end } : {}) };
   const prev = state.events.find(e => e.id === d.id);
   const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);
   if (Number.isFinite(ord)) base.order = ord;
@@ -1461,7 +1476,7 @@ function viewSide(){
 function viewTodo(){
   const t = todayStr(), sd = ui.selDate || t, isToday = sd === t;
   const evs = eventsOn(sd), doneN = evs.filter(e => e.done).length;
-  const overdue = isToday ? state.events.filter(e => e.date < t && !e.done).sort(cmpEv) : [];
+  const overdue = isToday ? state.events.filter(e => lastDay(e) < t && !e.done).sort(cmpEv) : [];
   const pct = evs.length ? Math.round(doneN / evs.length * 100) : 0;
   return `
   <div class="top" style="margin:0 0 12px"><div><div class="eyebrow">${isToday ? '오늘 할 일' : '선택한 날짜'} · ${doneN}/${evs.length} 완료</div><h2>${fmtLong(sd)}</h2></div>
@@ -1554,6 +1569,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'sub-date-offset': { const par = modal && state.events.find(e => e.id === modal.draft.parentId); if (par){ modal.draft.date = offDate(par.date, Number(el.dataset.days)); renderModal(); } break; }
+    case 'clear-end': if (modal){ modal.draft.end = ''; renderModal(); } break;
     case 'new-ev': openEvent(null, el.dataset.date); break;
     case 'sel-date': {
       if (ui.selDate === el.dataset.date) break;
@@ -2110,7 +2126,8 @@ document.addEventListener('change', e => {
   } else if (t.dataset.f === 'repeat'){
     if (t.value === 'weekly' && !(modal.draft.weekdays && modal.draft.weekdays.length)) modal.draft.weekdays = [parse(modal.draft.date).getDay()];
     renderModal();
-  } else if (t.dataset.f === 'monthMode' || (t.dataset.f === 'date' && modal.draft.repeat !== 'none')){ renderModal(); }
+  } else if (t.dataset.f === 'end'){ renderModal(); }
+  else if (t.dataset.f === 'monthMode' || (t.dataset.f === 'date' && modal.draft.repeat !== 'none')){ renderModal(); }
 });
 /* ---------- 키보드 단축키 ----------
    e.code(키 위치)로 판단해서 한글 입력 상태에서도 동작한다. */
