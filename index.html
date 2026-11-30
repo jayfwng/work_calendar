@@ -210,6 +210,8 @@ textarea.inp{min-height:70px;resize:vertical}
 .sw-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
 .sw-del{position:absolute;top:-4px;right:-4px;width:15px;height:15px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:11px;line-height:13px;display:grid;place-items:center}
 .le-row{display:flex;gap:4px;align-items:center;margin-bottom:6px}
+.le-sub{color:var(--muted)}
+.le-sub:hover{color:var(--accent);background:var(--accent-weak)}
 .le-row .inp{padding:7px 10px}
 .le-row .num{flex:none;width:20px;text-align:right;font-size:12px;color:var(--muted)}
 .actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
@@ -562,7 +564,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.08';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.09';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1041,14 +1043,18 @@ function recomputeTime(){
   modal.draft.time = String(h24).padStart(2,'0') + ':' + String(m).padStart(2,'0');
 }
 const subEventsOf = pid => state.events.filter(e => e.parentId === pid).sort(cmpEv);
-function openSubEvent(parentId, taskId){
+function openSubEventText(parentId, text){
   const parent = state.events.find(e => e.id === parentId); if (!parent) return;
-  const task = (parent.tasks || []).find(t => t.id === taskId);
   modal = { type:'event', isNew:true, draft:{
-    id:uid(), title: task ? task.text : '', date: parent.date, time:'', memo:'', color: parent.color || COLORS[0],
+    id:uid(), title: text || '', date: parent.date, time:'', memo:'', color: parent.color || COLORS[0],
     templateId:'', done:false, tasks:[], items:[], repeat:'none', repeatCount:4, monthMode:'date', parentId: parent.id } };
   pushModalState(); renderModal();
   setTimeout(() => { const f = document.querySelector('[data-f="date"]'); if (f) f.focus(); }, 30);   // 날짜(며칠 전)부터 조정
+}
+function openSubEvent(parentId, taskId){
+  const parent = state.events.find(e => e.id === parentId); if (!parent) return;
+  const task = (parent.tasks || []).find(t => t.id === taskId);
+  openSubEventText(parentId, task ? task.text : '');
 }
 function openTemplate(id){
   const tp = id && tplById(id);
@@ -1080,6 +1086,7 @@ function fillFromTemplate(d, tp){
 function listEditor(kind, label, arr){
   return `<div class="field"><div class="label"><span>${label}</span><span>${arr.length}개</span></div>
     ${arr.map((it,i) => `<div class="le-row"><span class="num">${i+1}</span><input class="inp" data-le="${kind}" data-i="${i}" value="${esc(it.text)}" aria-label="${label} ${i+1}">
+      ${kind==='tasks' ? `<button class="icon-btn le-sub" data-act="le-subevent" data-i="${i}" title="이 항목을 서브 일정으로 추가" aria-label="서브 일정으로 추가">${ICON.cal}</button>` : ''}
       <button class="icon-btn" data-act="le-del" data-kind="${kind}" data-i="${i}" aria-label="삭제">${ICON.x}</button></div>`).join('')}
     <div class="le-row"><span class="num"></span><input class="inp" data-le-new="${kind}" placeholder="항목 입력 후 Enter">
       <button class="icon-btn" data-act="le-add" data-kind="${kind}" aria-label="추가">${ICON.plus}</button></div></div>`;
@@ -1338,6 +1345,25 @@ function saveEvent(){
   }
   save(); closeModal(); render();
 }
+// 현재 일정 draft를 조용히 저장(모달/히스토리 건드리지 않음). 반복 묶음이면 null 반환.
+function commitEventDraft(){
+  const d = modal.draft;
+  const base = { id:d.id, title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
+                 tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}) };
+  const prev = state.events.find(e => e.id === d.id);
+  const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);
+  if (Number.isFinite(ord)) base.order = ord;
+  if (prev){
+    if (seriesMembers(prev).length > 1) return null;        // 반복 묶음은 일반 저장 플로우 필요
+    state.events[state.events.findIndex(e => e.id === d.id)] = base;
+  } else {
+    base.tasks = base.tasks.map(x => ({ ...x, id:uid() }));
+    base.items = base.items.map(x => ({ ...x, id:uid() }));
+    state.events.push(base);                                // 새 일정: 반복이어도 단일로 저장(서브 일정 추가 목적)
+  }
+  save();
+  return base.id;
+}
 function saveTemplate(){
   const d = modal.draft;
   if (!d.name.trim()){ toast('템플릿 이름을 입력해 주세요'); return; }
@@ -1503,6 +1529,22 @@ document.addEventListener('click', e => {
     }
     case 'edit-ev': openEvent(id); break;
     case 'sub-event': openSubEvent(id, el.dataset.sub); break;
+    case 'le-subevent': {                                   // 편집창 체크리스트 항목 → 서브 일정
+      const d = modal && modal.draft; if (!d) break;
+      const item = d.tasks[Number(el.dataset.i)];
+      if (!item || !item.text.trim()){ toast('항목 내용을 먼저 입력하세요'); break; }
+      if (!d.title.trim()){ toast('상위 일정 제목을 먼저 입력하세요'); break; }
+      if (!d.date){ toast('상위 일정 날짜를 먼저 선택하세요'); break; }
+      const text = item.text.trim();
+      const pid = commitEventDraft();                       // 상위 일정을 조용히 저장(히스토리/모달 안 건드림)
+      if (!pid){ toast('반복 일정은 먼저 저장한 뒤 추가해 주세요'); break; }
+      const parent = state.events.find(e => e.id === pid);
+      modal = { type:'event', isNew:true, draft:{ id:uid(), title:text, date: parent.date, time:'', memo:'', color: parent.color||COLORS[0],
+        templateId:'', done:false, tasks:[], items:[], repeat:'none', repeatCount:4, monthMode:'date', parentId: pid } };
+      renderModal();                                        // 같은 히스토리 상태에서 모달 내용만 교체(레이스 없음)
+      setTimeout(() => { const f = document.querySelector('[data-f="date"]'); if (f) f.focus(); }, 30);
+      break;
+    }
     case 'sub-date-offset': { const par = modal && state.events.find(e => e.id === modal.draft.parentId); if (par){ modal.draft.date = offDate(par.date, Number(el.dataset.days)); renderModal(); } break; }
     case 'new-ev': openEvent(null, el.dataset.date); break;
     case 'sel-date': {
