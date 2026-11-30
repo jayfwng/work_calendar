@@ -104,6 +104,21 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .sub-item{display:flex;align-items:flex-start;gap:9px;padding:5px 0;font-size:14px;cursor:pointer}
 .sub-item input{flex:none;width:18px;height:18px;accent-color:var(--ok);margin:1px 0 0;cursor:pointer}
 .sub-item.on span{text-decoration:line-through;color:var(--muted)}
+.sub-row{display:flex;align-items:center;gap:6px}
+.sub-row .sub-item{flex:1;min-width:0}
+.sub-add-ev{flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:2px 7px;font-size:11px;cursor:pointer;opacity:0;transition:opacity .12s}
+.sub-add-ev svg{width:13px;height:13px}
+.sub-row:hover .sub-add-ev,.sub-add-ev:focus-visible{opacity:1}
+@media (hover:none){ .sub-add-ev{opacity:1} }
+.sub-add-ev:hover{border-color:var(--accent);color:var(--accent)}
+.sub-ev-row{display:flex;align-items:center;gap:7px;padding:3px 0;border-left:3px solid var(--c);padding-left:9px;margin:3px 0}
+.sub-ev-chk{width:22px;height:22px;margin:0}
+.sub-ev-chk svg{width:13px;height:13px}
+.sub-ev-main{flex:1;min-width:0;text-align:left;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:2px 0}
+.sub-ev-t{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub-ev-main.done .sub-ev-t{text-decoration:line-through;color:var(--muted)}
+.sub-ev-d{font-size:11px;color:var(--muted)}
+.parent-tag{background:var(--accent-weak);color:var(--accent)}
 .memo{font-size:13px;color:var(--muted);white-space:pre-wrap;margin-top:10px}
 
 /* week */
@@ -533,7 +548,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.04';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.05';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -633,7 +648,8 @@ function normalize(s){
       color:e.color||COLORS[0], templateId:e.templateId||'', done:!!e.done, updatedAt:+e.updatedAt||0,
       tasks:(e.tasks||[]).map(item), items:(e.items||[]).map(item),
       ...(Number.isFinite(e.order) ? { order:e.order } : {}),
-      ...(e.seriesId ? { seriesId:String(e.seriesId) } : {})
+      ...(e.seriesId ? { seriesId:String(e.seriesId) } : {}),
+      ...(e.parentId ? { parentId:String(e.parentId) } : {})
     })),
     templates: (Array.isArray(s.templates) ? s.templates : d.templates).map(t => ({
       id:t.id||uid(), name:String(t.name||''), color:t.color||COLORS[0], time:t.time||'', memo:t.memo||'',
@@ -782,21 +798,37 @@ function card(ev, opt = {}){
       <button class="check ${ev.done?'on':''}" data-act="toggle-ev" data-id="${ev.id}" aria-label="${ev.done?'완료 취소':'완료 처리'}">${ICON.check}</button>
       <button class="card-main" data-act="edit-ev" data-id="${ev.id}">
         <span class="card-title">${esc((ev.title||'').trim()) || '(제목 없음)'}</span>
-        <span class="card-meta">${esc(meta.join(' · '))}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}</span>
+        <span class="card-meta">${esc(meta.join(' · '))}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
         ${p.total ? `<span class="bar"><i style="width:${p.pct}%"></i></span>` : ''}
       </button>
       ${opt.overdue ? `<button class="btn sm" data-act="ev-today" data-id="${ev.id}" title="오늘 날짜로 옮기기">오늘로</button>` : ''}
       ${rk ? `<span class="ord"><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="-1" aria-label="우선순위 올리기" title="위로">${ICON.up}</button><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="1" aria-label="우선순위 내리기" title="아래로">${ICON.down}</button></span>` : ''}
-      ${(p.total || ev.memo) ? `<button class="icon-btn" data-act="expand" data-id="${ev.id}" aria-label="체크리스트 ${open?'접기':'펼치기'}">${open?ICON.up:ICON.down}</button>` : ''}
+      ${(p.total || ev.memo || subEventsOf(ev.id).length) ? `<button class="icon-btn" data-act="expand" data-id="${ev.id}" aria-label="체크리스트 ${open?'접기':'펼치기'}">${open?ICON.up:ICON.down}</button>` : ''}
     </div>
-    ${open ? `<div class="sub">${sublist(ev,'tasks','업무 체크리스트')}${sublist(ev,'items','준비물')}${ev.memo?`<div class="memo">${esc(ev.memo)}</div>`:''}</div>` : ''}
+    ${open ? `<div class="sub">${sublist(ev,'tasks','업무 체크리스트')}${sublist(ev,'items','준비물')}${subEventsSection(ev)}${ev.memo?`<div class="memo">${esc(ev.memo)}</div>`:''}</div>` : ''}
   </article>`;
+}
+function parentChip(ev){
+  if (!ev.parentId) return '';
+  const pp = state.events.find(e => e.id === ev.parentId);
+  return pp ? ` <span class="tag parent-tag" title="상위 일정">↳ ${esc((pp.title||'').trim() || '상위 일정')}</span>` : '';
+}
+function subEventsSection(ev){
+  const subs = subEventsOf(ev.id);
+  if (!subs.length) return '';
+  return `<div class="sub-h"><span>연결된 일정</span><span>${subs.length}</span></div>` +
+    subs.map(s => `<div class="sub-ev-row" style="--c:${esc(s.color)}">
+      <button class="check sub-ev-chk ${s.done?'on':''}" data-act="toggle-ev" data-id="${s.id}" aria-label="${s.done?'완료 취소':'완료'}">${ICON.check}</button>
+      <button class="sub-ev-main ${s.done?'done':''}" data-act="edit-ev" data-id="${s.id}">
+        <span class="sub-ev-t">${esc((s.title||'').trim()) || '(제목 없음)'}</span>
+        <span class="sub-ev-d">${esc(fmtShort(s.date))}${s.time ? ' · ' + esc(s.time) : ''}</span></button></div>`).join('');
 }
 function sublist(ev, kind, label){
   const arr = ev[kind];
   if (!arr.length) return '';
+  const canSub = kind === 'tasks';
   return `<div class="sub-h"><span>${label}</span><span>${arr.filter(x=>x.done).length}/${arr.length}</span></div>` +
-    arr.map(it => `<label class="sub-item ${it.done?'on':''}"><input type="checkbox" data-act="toggle-sub" data-id="${ev.id}" data-kind="${kind}" data-sub="${it.id}" ${it.done?'checked':''}><span>${esc(it.text)}</span></label>`).join('');
+    arr.map(it => `<div class="sub-row"><label class="sub-item ${it.done?'on':''}"><input type="checkbox" data-act="toggle-sub" data-id="${ev.id}" data-kind="${kind}" data-sub="${it.id}" ${it.done?'checked':''}><span>${esc(it.text)}</span></label>${canSub ? `<button class="sub-add-ev" data-act="sub-event" data-id="${ev.id}" data-sub="${it.id}" title="이 항목을 서브 일정으로 추가">${ICON.cal}<span>일정</span></button>` : ''}</div>`).join('');
 }
 const list = (evs, opt) => evs.map(e => card(e, opt)).join('');
 function overdueSection(overdue){
@@ -959,6 +991,16 @@ function openEvent(id, date, tplId, title){
   if (tplId) applyTemplate(tplId, true);
   renderModal();
   if (!ev && !tplId) setTimeout(() => { const f = document.querySelector('[data-f="title"]'); if (f){ f.focus(); const L = f.value.length; f.setSelectionRange(L, L); } }, 30);
+}
+const subEventsOf = pid => state.events.filter(e => e.parentId === pid).sort(cmpEv);
+function openSubEvent(parentId, taskId){
+  const parent = state.events.find(e => e.id === parentId); if (!parent) return;
+  const task = (parent.tasks || []).find(t => t.id === taskId);
+  modal = { type:'event', isNew:true, draft:{
+    id:uid(), title: task ? task.text : '', date: parent.date, time:'', memo:'', color: parent.color || COLORS[0],
+    templateId:'', done:false, tasks:[], items:[], repeat:'none', repeatCount:4, monthMode:'date', parentId: parent.id } };
+  pushModalState(); renderModal();
+  setTimeout(() => { const f = document.querySelector('[data-f="date"]'); if (f) f.focus(); }, 30);   // 날짜(며칠 전)부터 조정
 }
 function openTemplate(id){
   const tp = id && tplById(id);
@@ -1199,7 +1241,7 @@ function saveEvent(){
   if (!d.title.trim()){ toast('제목을 입력해 주세요'); return; }
   if (!d.date){ toast('날짜를 선택해 주세요'); return; }
   const base = { id:d.id, title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
-                 tasks:cleanList(d.tasks), items:cleanList(d.items) };
+                 tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}) };
   const prev = state.events.find(e => e.id === d.id);
   const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);   // 날짜를 옮기면 그날 맨 뒤로
   if (Number.isFinite(ord)) base.order = ord;
@@ -1409,6 +1451,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'edit-ev': openEvent(id); break;
+    case 'sub-event': openSubEvent(id, el.dataset.sub); break;
     case 'new-ev': openEvent(null, el.dataset.date); break;
     case 'sel-date': {
       if (ui.selDate === el.dataset.date) break;
