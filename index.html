@@ -361,6 +361,11 @@ textarea.note-body-ta{font-size:var(--note-fs)}
 .sw-item.on{background:var(--accent-weak)}
 .sw-item .sw-t{font-size:15px;flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-item .sw-f{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qe-item{align-items:center}
+.qe-badge{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.qe-badge.new{background:var(--accent);color:#fff}
+.qe-badge.tpl{background:var(--surface2);color:var(--muted)}
+.qe-badge.tpl .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .sw-empty{color:var(--muted);padding:14px;text-align:center}
 .ntpl-head{font-size:12px;font-weight:700;color:var(--muted);padding:2px 4px 8px}
 .ntpl-row{display:flex;align-items:center;gap:2px}
@@ -528,7 +533,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.03';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.04';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -942,17 +947,18 @@ function viewSettings(){
 
 /* ---------- 모달: 일정 / 템플릿 편집 ---------- */
 const mkItem = text => ({ id:uid(), text, done:false });
-function openEvent(id, date, tplId){
+function openEvent(id, date, tplId, title){
   const ev = id && state.events.find(e => e.id === id);
   const draft = ev ? JSON.parse(JSON.stringify(ev)) : {
     id:uid(), title:'', date: date || todayStr(), time:'', memo:'', color:COLORS[0], templateId:'', done:false, tasks:[], items:[],
     repeat:'none', repeatCount:4, monthMode:'date'
   };
+  if (!ev && title) draft.title = title;
   modal = { type:'event', isNew:!ev, draft };
   pushModalState();
   if (tplId) applyTemplate(tplId, true);
   renderModal();
-  if (!ev && !tplId) setTimeout(() => { const f = document.querySelector('[data-f="title"]'); f && f.focus(); }, 30);
+  if (!ev && !tplId) setTimeout(() => { const f = document.querySelector('[data-f="title"]'); if (f){ f.focus(); const L = f.value.length; f.setSelectionRange(L, L); } }, 30);
 }
 function openTemplate(id){
   const tp = id && tplById(id);
@@ -1147,9 +1153,9 @@ function renderModal(){
       ${row(['1'], '월별')}${row(['2'], '주간')}${row(['3'], '오늘 할 일')}${row(['4'], '메모')}${row(['5'], '설정')}
       ${row(['←','→'], '이전 / 다음 주·달')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
-      ${row(['N'], '새 일정 (보고 있는 날짜에)')}
+      ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
       ${row(['M'], '새 메모')}
-      ${row(['P'], '템플릿 골라서 새 일정')}
+      ${row(['P'], '템플릿 드롭다운으로 새 일정')}
       ${row([mod,'Enter'], '편집 창에서 저장')}${row([mod,'S'], '편집 창에서 저장')}
       ${row(['Esc'], '편집 창 닫기')}${row(['더블클릭'], '달력 날짜 → 빠른 추가 (예: 14:00 미팅)')}${row(['더블클릭'], '달력 속 일정 → 수정')}
       <h3>기타</h3>
@@ -1515,6 +1521,7 @@ document.addEventListener('click', e => {
     case 'save-note-tpl': saveNoteAsTemplate(); break;
     case 'link-ins': insertAtCaret('[[' + el.dataset.title + ']]'); closeLinkMenu(); break;
     case 'slash-run': runSlash(Number(el.dataset.si)); break;
+    case 'qe-pick': qePick(el); break;
     case 'tag-click': {
       if (modal) closeModal();
       ui.view = 'notes'; ui.notesTrash = false; ui.noteSearch = '#' + el.dataset.tag; render();
@@ -2420,6 +2427,54 @@ function openSwitcher(){
   });
   swRender(); inp.focus();
 }
+/* ---------- N: 빠른 일정 (템플릿 검색 or 제목 입력) ---------- */
+let qeIdx = 0;
+function qeItems(){
+  const q = (document.getElementById('qeInput')?.value || '').trim();
+  const ql = q.toLowerCase();
+  const items = [];
+  if (q) items.push({ kind:'free', title:q });
+  for (const t of state.templates.filter(t => !ql || (t.name||'').toLowerCase().includes(ql))) items.push({ kind:'tpl', id:t.id, name:t.name, color:t.color });
+  return items;
+}
+function qeRender(reset){
+  const list = document.getElementById('qeList'); if (!list) return;
+  const items = qeItems();
+  if (reset){ const q = (document.getElementById('qeInput').value||'').trim().toLowerCase();
+    const exact = items.findIndex(it => it.kind==='tpl' && (it.name||'').toLowerCase() === q);
+    qeIdx = exact >= 0 ? exact : 0; }
+  if (qeIdx >= items.length) qeIdx = items.length - 1;
+  if (qeIdx < 0) qeIdx = 0;
+  list.innerHTML = items.length ? items.map((it, i) => it.kind === 'free'
+    ? `<button class="sw-item qe-item ${i===qeIdx?'on':''}" data-act="qe-pick" data-qe="free" data-title="${esc(it.title)}"><span class="qe-badge new">+ 새 일정</span><span class="sw-t">${esc(it.title)}</span></button>`
+    : `<button class="sw-item qe-item ${i===qeIdx?'on':''}" data-act="qe-pick" data-qe="tpl" data-id="${it.id}"><span class="qe-badge tpl" style="--c:${esc(it.color||'#888')}"><span class="dot"></span>템플릿</span><span class="sw-t">${esc(it.name)||'(이름 없음)'}</span></button>`
+  ).join('') : '<div class="sw-empty">제목을 입력하거나 템플릿을 고르세요</div>';
+}
+function qeHi(){ const its = [...document.querySelectorAll('.qe-item')]; its.forEach((x,i) => x.classList.toggle('on', i===qeIdx)); if (its[qeIdx]) its[qeIdx].scrollIntoView({ block:'nearest' }); }
+function qePick(el){
+  closeQuickEvent();
+  if (el.dataset.qe === 'tpl') openEvent(null, fabDate(), el.dataset.id);
+  else openEvent(null, fabDate(), null, el.dataset.title);
+}
+function closeQuickEvent(){ const el = document.getElementById('quickEvent'); if (el) el.remove(); }
+function openQuickEvent(){
+  if (document.getElementById('quickEvent')) return;
+  const ov = document.createElement('div'); ov.className = 'sw-overlay'; ov.id = 'quickEvent';
+  ov.innerHTML = `<div class="sw-box"><input class="inp sw-input" id="qeInput" placeholder="일정 만들기 — 제목 입력 또는 템플릿 검색 (↑↓ Enter)" autocomplete="off"><div class="sw-list" id="qeList"></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('mousedown', e => { if (e.target === ov) closeQuickEvent(); });
+  const inp = document.getElementById('qeInput');
+  inp.addEventListener('input', () => qeRender(true));
+  inp.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    const items = qeItems();
+    if (e.key === 'ArrowDown'){ e.preventDefault(); qeIdx = Math.min(items.length-1, qeIdx+1); qeHi(); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); qeIdx = Math.max(0, qeIdx-1); qeHi(); }
+    else if (e.key === 'Enter'){ e.preventDefault(); const it = items[qeIdx]; if (it){ closeQuickEvent(); if (it.kind==='tpl') openEvent(null, fabDate(), it.id); else openEvent(null, fabDate(), null, it.title); } }
+    else if (e.key === 'Escape'){ e.preventDefault(); closeQuickEvent(); }
+  });
+  qeRender(true); inp.focus();
+}
 function closeNtplMenu(){ const m = document.getElementById('ntplMenu'); if (m) m.remove(); }
 function openNtplMenu(btn){
   closeNtplMenu();
@@ -2710,6 +2765,7 @@ document.addEventListener('keydown', e => {
   const t = e.target;
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyP'){ e.preventDefault(); openSwitcher(); return; }
   if (document.getElementById('switcher')) return;   // 전환창이 자체 키 처리
+  if (document.getElementById('quickEvent')) return; // 빠른 일정 창이 자체 키 처리
   if (quick){
     if (e.key === 'Escape'){ e.preventDefault(); closeQuick(); return; }
     if (e.key === 'Enter' && !e.isComposing && t.id === 'quick-inp'){ e.preventDefault(); saveQuick(); return; }
@@ -2748,7 +2804,7 @@ document.addEventListener('keydown', e => {
     Digit5:() => goView('settings'),
     ArrowLeft:() => stepPeriod(-1), ArrowRight:() => stepPeriod(1),
     BracketLeft:() => toggleSide(),
-    KeyN:() => openEvent(null, fabDate()),
+    KeyN:() => openQuickEvent(),
     KeyP:() => { openEvent(null, fabDate()); setTimeout(() => { const sel = document.querySelector('[data-tpl-select]'); if (sel){ sel.focus(); if (sel.showPicker) try { sel.showPicker(); } catch(err){} } }, 40); },
     KeyR:() => { if (syncCfg.key) sync(true); else toast('동기화가 꺼져 있어요'); },
   }[e.code];
