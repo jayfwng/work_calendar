@@ -144,6 +144,13 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
   background:color-mix(in srgb,var(--c) 18%,transparent);border-left:2px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.done{opacity:.5;text-decoration:line-through}
 .more{font-style:normal;font-size:10px;color:var(--muted);padding-left:3px}
+.cell-pop{position:fixed;z-index:55;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(16,24,40,.18);padding:8px 10px;max-width:300px;min-width:150px}
+.cp-head{font-weight:700;font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.cp-item{display:flex;align-items:center;gap:7px;padding:2px 0;font-size:12.5px}
+.cp-item.done .cp-t{text-decoration:line-through;color:var(--muted)}
+.cp-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.cp-time{color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.cp-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* settings */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
@@ -557,7 +564,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.06';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.07';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1238,7 +1245,7 @@ function renderModal(){
     <div class="keys">
       <h3>이동</h3>
       ${row(['1'], '월별')}${row(['2'], '주간')}${row(['3'], '오늘 할 일')}${row(['4'], '메모')}${row(['5'], '설정')}
-      ${row(['←','→'], '이전 / 다음 주·달')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
+      ${row(['←','↑','→','↓'], '월별: 날짜 칸 이동 (주간은 ←→로 이전·다음 주)')}${row(['Enter'], '월별: 선택한 날짜에 빠른 추가')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
       ${row(['M'], '새 메모')}
@@ -1347,6 +1354,7 @@ function saveTemplate(){
 /* ---------- 렌더 ---------- */
 const TABS = [['month','월별'],['week','주간'],['today','오늘 할 일'],['notes','메모'],['settings','설정']];
 function render(){
+  closeCellPop();
   const app = document.getElementById('app');
   app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth() : ui.view === 'notes' ? viewNotes() : viewSettings();
   document.getElementById('tabs').innerHTML = TABS.map(([v,l]) =>
@@ -1881,6 +1889,42 @@ document.addEventListener('dblclick', e => {
   const c = e.target.closest('.cell[data-date]');
   if (c){ e.preventDefault(); openQuick(c.dataset.date, c); }
 });
+
+/* ---------- 달력 칸 호버 팝업 (그날 일정 전체 미리보기) ---------- */
+let cellPopTimer = null, cellPopDate = null;
+function closeCellPop(){ const p = document.getElementById('cellPop'); if (p) p.remove(); cellPopDate = null; }
+function showCellPop(cell){
+  const ds = cell.dataset.date, evs = eventsOn(ds);
+  closeCellPop();
+  if (!evs.length) return;
+  cellPopDate = ds;
+  const pop = document.createElement('div'); pop.className = 'cell-pop'; pop.id = 'cellPop';
+  pop.innerHTML = `<div class="cp-head">${esc(fmtLong(ds))} · ${evs.length}건</div>` +
+    evs.map(e => `<div class="cp-item ${e.done?'done':''}"><span class="cp-dot" style="background:${esc(e.color)}"></span>${e.time?`<span class="cp-time">${esc(e.time)}</span>`:''}<span class="cp-t">${esc((e.title||'').trim()) || '(제목 없음)'}</span></div>`).join('');
+  document.body.appendChild(pop);
+  const r = cell.getBoundingClientRect(), pr = pop.getBoundingClientRect();
+  let left = r.left, top = r.bottom + 4;
+  if (left + pr.width > innerWidth - 8) left = innerWidth - 8 - pr.width;
+  if (top + pr.height > innerHeight - 8) top = r.top - 4 - pr.height;      // 아래 공간 없으면 위로
+  pop.style.left = Math.max(8, left) + 'px';
+  pop.style.top = Math.max(8, top) + 'px';
+}
+document.addEventListener('mouseover', e => {
+  if (!isDesk() || !e.target.closest) return;
+  const cell = e.target.closest('.cell[data-date]');
+  if (!cell){ return; }
+  if (cell.dataset.date === cellPopDate) return;
+  clearTimeout(cellPopTimer);
+  cellPopTimer = setTimeout(() => showCellPop(cell), 200);
+});
+document.addEventListener('mouseout', e => {
+  if (!e.target.closest) return;
+  const cell = e.target.closest('.cell[data-date]'); if (!cell) return;
+  const to = e.relatedTarget;
+  if (to && to.closest && to.closest('.cell[data-date]') === cell) return;   // 같은 칸 내부 이동
+  clearTimeout(cellPopTimer); closeCellPop();
+});
+window.addEventListener('scroll', () => { if (cellPopDate) closeCellPop(); }, true);
 
 /* ---------- 빠른 추가 (날짜 더블클릭) ----------
    "14:00 미팅", "오후 2시 회의", "9시 반 보고" 처럼 앞에 시간을 쓰면 시간도 들어간다. */
@@ -2842,6 +2886,13 @@ function emptyTrash(){
   save(); render(); toast('휴지통을 비웠어요');
 }
 function openHelp(){ modal = { type:'help' }; pushModalState(); renderModal(); }
+function moveSel(days){                                   // 월별: 화살표로 선택 칸 이동
+  const nd = ymd(addDays(parse(ui.selDate || todayStr()), days));
+  ui.selDate = nd;
+  if (nd.slice(0,7) !== ui.monthAnchor) ui.monthAnchor = nd.slice(0,7);
+  render();
+  requestAnimationFrame(() => { const cell = document.querySelector(`.cell[data-date="${nd}"]`); if (cell) cell.focus(); });
+}
 function stepPeriod(dir){
   if (ui.view === 'week'){ ui.weekAnchor = ymd(addDays(parse(ui.weekAnchor), 7*dir)); render(); }
   else if (ui.view === 'month'){
@@ -2887,6 +2938,11 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (mod || e.altKey || e.isComposing || isTyping(t)) return;
+  if (ui.view === 'month' && !modal && !quick){            // 월별: 화살표로 칸 이동, Enter로 빠른 추가
+    const mv = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[e.key];
+    if (mv){ e.preventDefault(); moveSel(mv); return; }
+    if (e.key === 'Enter'){ e.preventDefault(); openQuick(ui.selDate, document.querySelector(`.cell[data-date="${ui.selDate}"]`)); return; }
+  }
   if (e.code === 'Slash' && e.shiftKey){ e.preventDefault(); openHelp(); return; }
   if (e.shiftKey) return;
   const act = {
