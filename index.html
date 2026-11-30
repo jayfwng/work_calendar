@@ -106,11 +106,9 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .sub-item.on span{text-decoration:line-through;color:var(--muted)}
 .sub-row{display:flex;align-items:center;gap:6px}
 .sub-row .sub-item{flex:1;min-width:0}
-.sub-add-ev{flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:2px 7px;font-size:11px;cursor:pointer;opacity:0;transition:opacity .12s}
+.sub-add-ev{flex:none;display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:7px;padding:2px 8px;font-size:11px;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s}
 .sub-add-ev svg{width:13px;height:13px}
-.sub-row:hover .sub-add-ev,.sub-add-ev:focus-visible{opacity:1}
-@media (hover:none){ .sub-add-ev{opacity:1} }
-.sub-add-ev:hover{border-color:var(--accent);color:var(--accent)}
+.sub-add-ev:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-weak)}
 .sub-ev-row{display:flex;align-items:center;gap:7px;padding:3px 0;border-left:3px solid var(--c);padding-left:9px;margin:3px 0}
 .sub-ev-chk{width:22px;height:22px;margin:0}
 .sub-ev-chk svg{width:13px;height:13px}
@@ -564,7 +562,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.07';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.08';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1368,7 +1366,7 @@ function render(){
   document.getElementById('todo').innerHTML = viewTodo();
   applyTheme();
   if (modal && modal.type === 'db') renderModal();          // 폰: 열린 DB 모달도 함께 갱신
-  if (ui.view === 'month') requestAnimationFrame(() => requestAnimationFrame(fitMonthCells));
+  if (ui.view === 'month') fitMonthCells();                 // 페인트 전에 동기로 잘라 깜빡임 방지
 }
 // 데스크톱 월별: 칸 높이에 들어갈 만큼만 일정 칩을 보이고 나머지는 +N 으로 접는다
 function fitMonthCells(){
