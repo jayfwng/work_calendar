@@ -137,6 +137,12 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .dow{text-align:center;font-size:12px;color:var(--muted);padding:4px 0 6px;font-weight:600}
 .cell{min-height:72px;border:0;background:none;border-radius:8px;padding:3px 2px;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}
 .cell:hover{background:var(--surface2)}
+.n-row{display:flex;align-items:center;gap:2px}
+.diary-ic{display:inline-grid;place-items:center;width:16px;height:16px;color:var(--accent);opacity:.85;cursor:pointer}
+.diary-ic svg{width:13px;height:13px}
+.diary-row{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 8px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px;cursor:pointer;text-align:left}
+.diary-row svg{width:16px;height:16px;color:var(--accent)}
+.diary-row:hover{border-color:var(--accent)}
 .cell .n{font-size:12px;font-weight:600;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;margin-left:1px}
 .cell.today .n{background:var(--accent);color:#fff!important}
 .cell.sel{background:var(--accent-weak)}
@@ -928,6 +934,7 @@ function viewMonth(){
   const offset = (first.getDay() - state.settings.weekStart + 7) % 7;
   const cells = Math.ceil((offset + daysInMonth) / 7) * 7;
   const t = todayStr();
+  const diary = diaryMap();
   let head = '';
   for (let i = 0; i < 7; i++){ const dw = (state.settings.weekStart + i) % 7; head += `<div class="dow ${dw===0?'sun':dw===6?'sat':''}">${DOW[dw]}</div>`; }
   let grid = '';
@@ -942,8 +949,9 @@ function viewMonth(){
       return `<i class="chip ${e.done?'done':''}${span?' span':''}" style="--c:${esc(e.color)}" data-ev="${e.id}" title="${esc(e.title)}${span?` (${esc(fmtShort(e.date))}~${esc(fmtShort(e.end))})`:''} · 더블클릭해서 수정">${tpfx}${mark}${esc(e.title)}</i>`;
     }).join('');
     const more = !desk && evs.length > 3 ? `<i class="more">+${evs.length - 3}</i>` : '';
-    grid += `<button class="cell ${d.getMonth()!==m-1?'other':''} ${ds===t?'today':''} ${ds===ui.selDate?'sel':''}" data-act="sel-date" data-date="${ds}" aria-label="${fmtLong(ds)} 일정 ${evs.length}개">
-      <span class="n ${dowClass(d)}">${d.getDate()}</span>${chips}${more}</button>`;
+    const dy = diary.get(ds);
+    grid += `<button class="cell ${d.getMonth()!==m-1?'other':''} ${ds===t?'today':''} ${ds===ui.selDate?'sel':''}" data-act="sel-date" data-date="${ds}" aria-label="${fmtLong(ds)} 일정 ${evs.length}개${dy?', 일지 있음':''}">
+      <span class="n-row"><span class="n ${dowClass(d)}">${d.getDate()}</span>${dy?`<span class="diary-ic" data-diary="${dy}" title="일지 보기 (더블클릭)">${ICON.notes}</span>`:''}</span>${chips}${more}</button>`;
   }
   const sel = eventsOn(ui.selDate);
   const monthEvs = state.events.filter(e => e.date.startsWith(ui.monthAnchor));
@@ -955,6 +963,7 @@ function viewMonth(){
   <div class="mgrid">${head}${grid}</div>
   <div class="month-foot">
     <div class="sec-h"><span>${fmtLong(ui.selDate)}</span><button class="btn sm" data-act="new-ev" data-date="${ui.selDate}">+ 일정</button></div>
+    ${diary.get(ui.selDate) ? `<button class="diary-row" data-act="open-diary" data-id="${diary.get(ui.selDate)}">${ICON.notes}<span>이 날의 일지 보기</span></button>` : ''}
     ${sel.length ? list(sel) : '<div class="empty">이 날은 일정이 없어요.</div>'}
   </div>`;
 }
@@ -1680,6 +1689,7 @@ document.addEventListener('click', e => {
     case 'link-menu': openLinkMenu(); break;
     case 'sw-open': swOpen(id); break;
     case 'daily-note': openDailyNote(); break;
+    case 'open-diary': openNoteView(id); break;
     case 'ntpl-menu': openNtplMenu(el); break;
     case 'ntpl-use': useNoteTemplate(id); break;
     case 'ntpl-del': { state.noteTemplates = state.noteTemplates.filter(t => t.id !== id); save(); const btn = document.querySelector('[data-act="ntpl-menu"]'); closeNtplMenu(); if (btn) openNtplMenu(btn); toast('템플릿을 삭제했어요'); break; }
@@ -1960,6 +1970,8 @@ document.addEventListener('dblclick', e => {
     const id = (modal && modal.type === 'note-view') ? modal.id : ui.noteSel;
     if (id){ e.preventDefault(); openNote(id); return; }
   }
+  const dyi = e.target.closest('[data-diary]');                // 달력 숫자 옆 일지 아이콘 더블클릭 → 일지 보기
+  if (dyi){ e.preventDefault(); closeQuick(); openNoteView(dyi.dataset.diary); return; }
   const chip = e.target.closest('[data-ev]');
   if (chip){ e.preventDefault(); closeQuick(); openEvent(chip.dataset.ev); return; }
   const c = e.target.closest('.cell[data-date]');
@@ -2356,6 +2368,13 @@ function notesPane(){                                    // 컴퓨터 오른쪽 
 function viewNotes(){
   const panel = ui.notesTrash ? trashPanel() : treePanel();
   return `<div class="notes-root">${panel}${isDesk() ? notesPane() : ''}</div>`;
+}
+function diaryMap(){                                       // 일지 폴더의 "YYYY-MM-DD" 메모 → Map(날짜 → 메모 id)
+  const map = new Map();
+  const f = state.folders.find(x => x.name === '일지' && !x.trashed && !x.parentId);
+  if (!f) return map;
+  for (const n of state.notes) if (!n.trashed && n.folderId === f.id){ const t = noteTitle(n).trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t) && !map.has(t)) map.set(t, n.id); }
+  return map;
 }
 function openNoteView(id){
   const nt = state.notes.find(n => n.id === id);
