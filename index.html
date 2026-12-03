@@ -534,13 +534,21 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
   main:has(.mgrid){display:flex;flex-direction:column}       /* 월별: 달력이 남는 높이를 채움 */
   main:has(.mgrid) .top{flex:none}
   .month-foot{display:none}                                  /* 오른쪽에 오늘 할 일이 있으니 하단 목록 제거 */
-  .mgrid{flex:1;min-height:0;gap:4px;padding:10px;grid-auto-rows:minmax(0,1fr)}
+  .mgrid{flex:1;min-height:0;gap:4px;padding:10px;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}   /* 요일 줄은 글자 높이만 */
   .cell{min-height:0;overflow:hidden;padding:6px 5px;gap:3px}
   .mgrid .cell > *{flex:0 0 auto}            /* 칩이 flex로 찌그러지지 않게 (안 그러면 잘려 보임) */
   .cell .n{font-size:14px;width:26px;height:26px}
   .chip{font-size:12.5px;line-height:19px;padding:1px 6px;border-radius:4px}
   .cell .more{font-size:11px}
   .top h1{font-size:26px}
+}
+/* 세로형 모니터 (예: 1200×1920): 달력은 위에 넓게, 오늘 할 일은 아래로 */
+@media (min-width:1024px) and (orientation:portrait){
+  .shell{grid-template-columns:var(--sidew) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 34vh}
+  .side{grid-column:1;grid-row:1 / span 2}
+  main{grid-column:2;grid-row:1;height:auto;min-height:0}
+  .todo{grid-column:2;grid-row:2;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line);padding:16px 28px 24px}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 }
 /* 우선순위 바꾸기 (오른쪽 오늘 할 일) */
 .handle{flex:none;width:18px;align-self:stretch;display:grid;place-items:center;color:var(--muted);cursor:grab;opacity:.55}
@@ -578,7 +586,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.13';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.14';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
