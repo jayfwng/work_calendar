@@ -405,12 +405,16 @@ textarea.note-body-ta{font-size:var(--note-fs)}
 .ntpl-head{font-size:12px;font-weight:700;color:var(--muted);padding:2px 4px 8px}
 .ntpl-row{display:flex;align-items:center;gap:2px}
 .ntpl-row .link-item{flex:1}
+.note-loc{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.note-loc-l{flex:none;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.note-loc-l svg{width:16px;height:16px}
+.note-loc select{flex:1;min-width:0;padding:7px 10px;font-size:14px}
 .hl-wrap{position:relative}
-.hl-ta{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--text)}
+.hl-ta{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--text);scrollbar-gutter:stable}
 .hl-ta::selection{background:var(--accent-weak)}
 .hl-backdrop{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;color:var(--text);
   white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;border:1px solid transparent;border-radius:10px;
-  padding:9px 11px;font-size:var(--note-fs);line-height:1.65;tab-size:2;font-family:inherit;letter-spacing:normal}
+  padding:9px 11px;font-size:var(--note-fs);line-height:1.65;tab-size:2;font-family:inherit;letter-spacing:normal;scrollbar-gutter:stable}
 .hl-backdrop .hl-title{color:var(--text)}
 .hl-backdrop .hl-mk{color:var(--muted);opacity:.65}
 .hl-backdrop .hl-num{color:var(--accent)}
@@ -568,7 +572,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.12';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.13';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1205,6 +1209,8 @@ function renderModal(){
     const d = modal.draft;
     body = `
     <div class="sheet-h"><h2>${modal.isNew ? '새 메모' : '메모'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
+    <label class="note-loc"><span class="note-loc-l">${ICON.folder||''}위치</span>
+      <select class="inp" data-f="folderId" aria-label="메모가 들어갈 폴더">${folderOptions(d.folderId)}</select></label>
     <div class="md-toolbar">
       <button class="btn sm" data-act="md-mark" data-k="num" title="번호 목록 (Ctrl+Shift+7)">1.</button>
       <button class="btn sm" data-act="md-mark" data-k="bul" title="글머리표 (Ctrl+Shift+8)">•</button>
@@ -1216,8 +1222,6 @@ function renderModal(){
       <button class="btn sm" data-act="md-wrap" data-pre="==" data-post="==" title="하이라이트 (Ctrl+Shift+H)"><mark>H</mark></button>
       <button class="btn sm" data-act="md-date" title="오늘 날짜 삽입">${ICON.cal}</button>
       <button class="btn sm" data-act="md-hr" title="구분선">─</button>
-      <button class="btn sm" data-act="md-table" title="표">⊞</button>
-      <button class="btn sm" data-act="link-menu" title="메모 링크 [[ ]]">🔗</button>
     </div>
     <div class="hl-wrap">
       <div class="hl-backdrop" id="noteHl" aria-hidden="true">${highlightSource(d.body||'')}</div>
@@ -2148,6 +2152,11 @@ function descendantFolderIds(fid){                       // 하위 폴더 전체
   const out = []; const walk = pid => state.folders.filter(f => (f.parentId||'') === pid).forEach(f => { out.push(f.id); walk(f.id); });
   walk(fid); return out;
 }
+function folderOptions(sel){                             // 메모 위치 선택용: 모든 폴더를 경로 순으로
+  const opts = state.folders.filter(f => !f.trashed).map(f => [f.id, folderPath(f.id)]).sort((a,b) => a[1].localeCompare(b[1]));
+  if (sel && !opts.some(o => o[0] === sel)) sel = '';
+  return `<option value="" ${sel?'':'selected'}>최상위 (폴더 없음)</option>` + opts.map(([id, path]) => `<option value="${id}" ${id===sel?'selected':''}>${esc(path)}</option>`).join('');
+}
 function folderPath(fid){                                // "업무 > 하위" 경로
   const names = []; let cur = folderById(fid), guard = 0;
   while (cur && guard++ < 50){ names.unshift(cur.name); cur = cur.parentId ? folderById(cur.parentId) : null; }
@@ -2173,7 +2182,6 @@ function hlLine(line, isTitle){
   h = h.replace(/==([^=\n]+)==/g, '<span class="hl-mk">==</span><mark>$1</mark><span class="hl-mk">==</span>');
   h = h.replace(/\*\*([^*\n]+)\*\*/g, '<span class="hl-mk">**</span><span class="hl-b">$1</span><span class="hl-mk">**</span>');
   h = h.replace(/__([^_\n]+)__/g, '<span class="hl-mk">__</span><span class="hl-u">$1</span><span class="hl-mk">__</span>');
-  h = h.replace(/\[\[([^\[\]\n]+)\]\]/g, '<span class="hl-mk">[[</span><span class="hl-link">$1</span><span class="hl-mk">]]</span>');
   h = h.replace(/(^|[\s(])#([0-9A-Za-z가-힣_]+)/g, '$1<span class="hl-tag">#$2</span>');
   return (prefix + h) || '\u200b';
 }
@@ -2181,17 +2189,12 @@ function highlightSource(text){
   return String(text).split('\n').map((l, i) => hlLine(l, i === 0)).join('\n') + '\n';
 }
 function noteCardFull(nt){
-  const back = backlinksOf(nt);
-  const backHtml = back.length ? `<div class="v-sec-label backlinks-label">연결된 메모 · ${back.length}</div><div class="backlinks">${back.map(n => `<button class="backlink" data-act="note-link" data-title="${esc(noteTitle(n))}">${ICON.notes}<span>${esc(noteTitle(n))}</span></button>`).join('')}</div>` : '';
-  return `<div class="md-view">${renderNoteBody(nt.body, nt.id, 1)}</div>${backHtml}`;
+  return `<div class="md-view">${renderNoteBody(nt.body, nt.id, 1)}</div>`;
 }
 // 본문 텍스트를 가볍게 서식화: 번호/글머리표/체크박스/제목/들여쓰기
 function inlineMd(raw){   // [[메모링크]] **굵게** __밑줄__ ==하이라이트==
   let h = esc(raw);
-  h = h.replace(/\[\[([^\[\]\n]+)\]\]/g, (mm, t) => {
-    const exists = state.notes.some(n => !n.trashed && noteTitle(n) === t.trim());
-    return `<a class="md-link ${exists?'':'broken'}" data-act="note-link" data-title="${t}">${t}</a>`;
-  });
+  h = h.replace(/\[\[([^\[\]\n]+)\]\]/g, '$1');   // 예전 [[메모 링크]]는 글자만 표시
   h = h.replace(/(^|[\s(])#([0-9A-Za-z가-힣_]+)/g, (mm, pre, tag) => `${pre}<a class="md-tag" data-act="tag-click" data-tag="${tag}">#${tag}</a>`);
   h = h.replace(/==([^=]+)==/g, '<mark>$1</mark>');
   h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -2304,10 +2307,8 @@ function treePanel(){
     <div class="tree-toolbar">
       <button class="btn sm primary" data-act="new-note" data-folder="">+ 메모</button>
       <button class="btn sm" data-act="new-folder" data-parent="">+ 폴더</button>
-      <button class="btn sm" data-act="new-db" data-folder="" title="표/보드 데이터베이스">${ICON.db} 표</button>
       <span class="spacer"></span>
       <button class="btn sm" data-act="ntpl-menu" title="템플릿으로 새 메모">📄 템플릿</button>
-      <button class="btn sm" data-act="daily-note" title="오늘 일지">🗓 일지</button>
       <button class="btn sm ${ui.notesTrash?'primary':''}" data-act="notes-trash" title="휴지통">${ICON.trash}</button>
     </div>
     <div class="tree-search">
@@ -2364,7 +2365,7 @@ function openNoteView(id){
 
 /* ====================== 데이터베이스 (표 / 보드) ====================== */
 const dbById = id => state.databases.find(d => d.id === id && !d.trashed);
-const folderDbs = fid => state.databases.filter(d => (d.folderId||'') === fid && !d.trashed).sort(byOrd('name'));
+const folderDbs = fid => [];   // 표/보드 기능은 숨김 (기존 데이터는 지우지 않고 보관)
 const dbTitleCol = db => db.columns.find(c => c.type === 'text') || db.columns[0];
 const colOption = (col, id) => (col.options || []).find(o => o.id === id);
 const dbRowsSorted = db => [...db.rows].sort((a,b) => ((a.order??1e9)-(b.order??1e9)));
@@ -2521,7 +2522,8 @@ function saveNote(){
   if (!(d.body||'').trim()){ toast('내용을 입력해 주세요'); return; }
   const nt = { id:d.id, title: noteTitle({ body:d.body }), body: d.body || '', folderId: d.folderId || '' };
   const i = state.notes.findIndex(n => n.id === d.id);
-  if (i >= 0) state.notes[i] = nt; else state.notes.push(nt);
+  if (i >= 0) state.notes[i] = { ...state.notes[i], ...nt }; else state.notes.push(nt);   // 고정·순서 등 기존 속성 유지
+  if (nt.folderId) expandToNote(nt);
   ui.noteSel = nt.id;
   save(); closeModal(); render(); toast('메모를 저장했어요');
 }
@@ -2751,9 +2753,7 @@ function slashCmds(){
     { badge:'U',  label:'밑줄',       run:()=>wrapSel('__','__') },
     { badge:'H',  label:'하이라이트',  run:()=>wrapSel('==','==') },
     { badge:'—',  label:'구분선',      run:()=>insertHr() },
-    { badge:'⊞',  label:'표',         run:()=>insertTable() },
     { badge:'📅', label:'오늘 날짜',   run:()=>insertAtCaret(todayStr()) },
-    { badge:'[[', label:'메모 링크',   run:()=>openLinkMenu() },
   ];
 }
 function insertHr(){
@@ -2878,7 +2878,7 @@ function indentNumbered(ta, outdent){
   const newLine = outdent ? (line.startsWith(INDENT) ? line.slice(INDENT.length) : line) : INDENT + line;
   let nv = value.slice(0, lineStart) + newLine + value.slice(lineEnd);
   nv = renumber(nv);
-  ta.value = nv; modal.draft.body = nv; setCaretLineEnd(ta, nv, li);
+  ta.value = nv; modal.draft.body = nv; setCaretLineEnd(ta, nv, li); syncHl(ta);
   return true;
 }
 function smartEnter(ta){
@@ -2897,13 +2897,13 @@ function smartEnter(ta){
   }
   if (!content.trim()){                                    // 빈 항목에서 Enter → 목록 종료
     const nv = value.slice(0, lineStart) + indent + value.slice(ss);
-    ta.value = nv; const c = lineStart + indent.length; ta.setSelectionRange(c, c); modal.draft.body = nv; return true;
+    ta.value = nv; const c = lineStart + indent.length; ta.setSelectionRange(c, c); modal.draft.body = nv; syncHl(ta); return true;
   }
   const ins = '\n' + indent + mk;
   const newLi = value.slice(0, ss).split('\n').length;    // 새로 생기는 줄의 인덱스
   let nv = value.slice(0, ss) + ins + value.slice(ss);
   nv = renumber(nv);                                       // 번호 일관성 유지
-  ta.value = nv; modal.draft.body = nv; setCaretLineEnd(ta, nv, newLi); return true;
+  ta.value = nv; modal.draft.body = nv; setCaretLineEnd(ta, nv, newLi); syncHl(ta); return true;
 }
 function indentBody(ta, outdent){
   const { selectionStart:ss, selectionEnd:se, value } = ta;
@@ -2914,7 +2914,11 @@ function indentBody(ta, outdent){
     return '  ' + l;
   }).join('\n');
   const nv = value.slice(0, lineStart) + out + value.slice(lineEnd);
-  ta.value = nv; modal.draft.body = nv; ta.setSelectionRange(lineStart, lineStart + out.length);
+  ta.value = nv; modal.draft.body = nv;
+  if (ss === se && !value.slice(lineStart, lineEnd).includes('\n')){            // 커서만 있으면 커서를 같은 글자 앞에 유지
+    const c = Math.max(lineStart, ss + (out.length - (lineEnd - lineStart))); ta.setSelectionRange(c, c);
+  } else ta.setSelectionRange(lineStart, lineStart + out.length);                 // 여러 줄 선택이면 블록 유지
+  syncHl(ta);
 }
 /* 폴더 만들기/이름변경 */
 function openFolderEdit(id, parentId){
