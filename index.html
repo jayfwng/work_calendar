@@ -542,13 +542,26 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
   .cell .more{font-size:11px}
   .top h1{font-size:26px}
 }
-/* 세로형 모니터 (예: 1200×1920): 달력은 위에 넓게, 오늘 할 일은 아래로 */
+/* 세로형 모니터 (예: 1200×1920): 메뉴는 위쪽 가로 탭, 달력은 넓게, 오늘 할 일은 아래로 */
 @media (min-width:1024px) and (orientation:portrait){
-  .shell{grid-template-columns:var(--sidew) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 34vh}
-  .side{grid-column:1;grid-row:1 / span 2}
-  main{grid-column:2;grid-row:1;height:auto;min-height:0}
-  .todo{grid-column:2;grid-row:2;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line);padding:16px 28px 24px}
-  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 34vh}
+  .side{grid-column:1;grid-row:1;flex-direction:row;align-items:center;gap:4px;border-right:0;border-bottom:1px solid var(--line);padding:8px 20px;overflow-x:auto;overflow-y:hidden}
+  .side-h{margin:0 10px 0 0;min-height:0}
+  .side-h .icon-btn{display:none}                              /* 접기 버튼은 가로 탭에선 필요 없음 */
+  .side-new{width:auto;flex:none;margin:0 12px 0 0;padding:7px 14px}
+  .side-item{width:auto;flex:none;padding:7px 12px;gap:8px}
+  .side-item .lbl{flex:none}
+  .side-sec{flex:none;margin:0 2px 0 14px;padding-left:14px;border-left:1px solid var(--line)}
+  .side-foot{flex-direction:row;margin:0 0 0 auto;padding:0 0 0 12px}
+  :root.side-collapsed .side{padding:8px 20px}
+  :root.side-collapsed .side .lbl,:root.side-collapsed .brand{display:inline}
+  :root.side-collapsed .side kbd{display:inline-block}
+  :root.side-collapsed .side-sec{display:block}
+  :root.side-collapsed .side-tpl{display:flex}
+  :root.side-collapsed .side-item,:root.side-collapsed .side-new{padding:7px 12px}
+  main{grid-column:1;grid-row:2;height:auto;min-height:0}
+  .todo{grid-column:1;grid-row:3;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line);padding:16px 28px 24px}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 }
 /* 우선순위 바꾸기 (오른쪽 오늘 할 일) */
 .handle{flex:none;width:18px;align-self:stretch;display:grid;place-items:center;color:var(--muted);cursor:grab;opacity:.55}
@@ -586,7 +599,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.14';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.15';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
