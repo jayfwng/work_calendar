@@ -58,3 +58,45 @@ revoke all on function public.get_vault(text) from public;
 revoke all on function public.put_vault(text, text, bigint) from public;
 grant execute on function public.get_vault(text) to anon;
 grant execute on function public.put_vault(text, text, bigint) to anon;
+
+-- ─────────────────────────────────────────────────────────────
+-- 메모 사진 (v2.20~). 사진마다 따로 암호화해서 한 번만 올린다.
+-- 위 vaults(1분마다 올라가는 일정·메모 묶음)와 분리돼서 동기화가 무거워지지 않는다.
+-- 이미 위 내용을 실행했어도 이 파일 전체를 다시 Run 해도 안전하다.
+create table if not exists public.blobs (
+  vid        text not null check (vid ~ '^[0-9a-f]{64}$'),
+  bid        text not null check (bid ~ '^[a-z0-9]{6,40}$'),
+  data       text not null check (length(data) <= 8000000),
+  created_at timestamptz not null default now(),
+  primary key (vid, bid)
+);
+
+alter table public.blobs enable row level security;
+revoke all on public.blobs from anon, authenticated;
+
+create or replace function public.get_blob(p_vid text, p_bid text)
+returns json
+language sql
+security definer
+set search_path = public
+as $$
+  select json_build_object('data', data) from public.blobs where vid = p_vid and bid = p_bid;
+$$;
+
+create or replace function public.put_blob(p_vid text, p_bid text, p_data text)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.blobs (vid, bid, data) values (p_vid, p_bid, p_data)
+    on conflict (vid, bid) do nothing;
+  return json_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.get_blob(text, text) from public;
+revoke all on function public.put_blob(text, text, text) from public;
+grant execute on function public.get_blob(text, text) to anon;
+grant execute on function public.put_blob(text, text, text) to anon;
