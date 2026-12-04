@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>업무 캘린더</title>
-<meta name="theme-color" content="#2f6fed">
+<meta name="theme-color" content="#13795b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="업무캘린더">
@@ -15,28 +17,29 @@
 <script src="config.js"></script>
 <style>
 :root{
-  --bg:#f2f4f8; --surface:#ffffff; --surface2:#e9edf3; --text:#191e26; --muted:#5d6675;
-  --line:#dde2ea; --accent:#2f6fed; --accent-weak:#e6eefc; --danger:#d93a3a; --ok:#1f9d55;
-  --sun:#d93a3a; --sat:#2f6fed; --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 12px rgba(16,24,40,.05);
+  /* 현장 업무수첩: 녹회색 종이 · 녹흑 잉크 · 안전 녹색 */
+  --bg:#f2f3ef; --surface:#ffffff; --surface2:#e8ebe6; --text:#1c2420; --muted:#5f6b66;
+  --line:#d9ded9; --accent:#13795b; --accent-weak:#e1f0ea; --danger:#c2412d; --ok:#13795b;
+  --sun:#c2412d; --sat:#2d5fb8; --shadow:none;
   color-scheme:light;
   --inset-top:max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
   --inset-bottom:max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#111316; --surface:#1a1d22; --surface2:#24282f; --text:#e8eaed; --muted:#9aa0a8;
-    --line:#2c3138; --accent:#6d9bff; --accent-weak:#1e2944; --danger:#ff6b6b; --ok:#46c287;
-    --sun:#ff7a7a; --sat:#7ea6ff; --shadow:none; color-scheme:dark;
+    --bg:#121614; --surface:#1a1f1c; --surface2:#232a26; --text:#e6eae7; --muted:#9ba6a1;
+    --line:#2c3430; --accent:#4cc497; --accent-weak:#173328; --danger:#ff7b66; --ok:#4cc497;
+    --sun:#ff7b66; --sat:#7ea6ff; --shadow:none; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#111316; --surface:#1a1d22; --surface2:#24282f; --text:#e8eaed; --muted:#9aa0a8;
-  --line:#2c3138; --accent:#6d9bff; --accent-weak:#1e2944; --danger:#ff6b6b; --ok:#46c287;
-  --sun:#ff7a7a; --sat:#7ea6ff; --shadow:none; color-scheme:dark;
+  --bg:#121614; --surface:#1a1f1c; --surface2:#232a26; --text:#e6eae7; --muted:#9ba6a1;
+  --line:#2c3430; --accent:#4cc497; --accent-weak:#173328; --danger:#ff7b66; --ok:#4cc497;
+  --sun:#ff7b66; --sat:#7ea6ff; --shadow:none; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text)}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+body{font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-feature-settings:"tnum";
   -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45}
 button,input,select,textarea{font:inherit;color:inherit}
 main{max-width:760px;margin:0 auto;padding:calc(16px + var(--inset-top)) 16px calc(150px + var(--inset-bottom))}
@@ -581,6 +584,32 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 .quick-f select{flex:1;min-width:0;padding:5px 8px;font-size:13px}
 .chip[data-ev]{cursor:pointer}
 .rank{flex:none;width:20px;text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+
+/* ---------- 디자인 다듬기 (v2.16) ---------- */
+:root{--on-accent:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--on-accent:#0c1f18}}
+:root[data-theme="dark"]{--on-accent:#0c1f18}
+.btn.primary,.cell.today .n,.fab{color:var(--on-accent)!important}
+.side-new kbd{color:var(--on-accent)!important;border-color:currentColor!important;background:transparent!important;opacity:.75}
+.top h1{font-size:25px;font-weight:700;letter-spacing:-.025em}
+.eyebrow{font-weight:500;letter-spacing:0}
+.btn{border-radius:8px;font-weight:500}
+.btn.primary{font-weight:600}
+.btn:focus-visible,.icon-btn:focus-visible,.side-item:focus-visible,.cell:focus-visible,nav.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{border-radius:10px}
+.sheet{border-radius:16px 16px 0 0}
+@media (min-width:700px){.sheet{border-radius:16px}}
+.mgrid{border-radius:12px}
+.dow{font-weight:500;font-size:12.5px}
+.cell .n{font-weight:600}
+.cell.today .n{border-radius:6px;font-weight:700}               /* 오늘: 검사 도장처럼 각진 표시 */
+.cell.sel{background:none;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cell.today.sel{background:var(--accent-weak)}
+.chip{border-radius:3px}
+.side-item.on{font-weight:600}
+nav.tabs button.on{font-weight:600}
+.fab{box-shadow:0 2px 6px rgba(19,121,91,.35)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -599,7 +628,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.15';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.16';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
