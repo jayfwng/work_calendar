@@ -611,6 +611,32 @@ nav.tabs button.on{font-weight:600}
 .fab{box-shadow:0 2px 6px rgba(19,121,91,.35)}
 .tree-toolbar .btn{height:32px;display:inline-flex;align-items:center;gap:4px}
 .tree-toolbar .btn svg{width:16px;height:16px}
+.btn.sm svg{width:15px;height:15px;flex:none}
+.btn-ic{display:inline-flex;align-items:center;gap:5px}
+.tree-toolbar .btn[data-act="notes-trash"]{padding:0 8px}
+.tree-sec{font-weight:600;letter-spacing:0;padding:6px 8px 4px}
+.tree-row{position:relative;min-height:34px}
+.tree-row.sel{background:var(--accent-weak)}
+.tree-row.sel .tw-name{color:var(--accent);font-weight:600}
+.tw-name{display:flex;flex-direction:column;gap:1px}
+.tw-sub{display:none;font-size:12.5px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tw-pin{display:grid;place-items:center;color:var(--accent);margin:0 4px 0 2px}
+.tw-pin svg{width:13px;height:13px}
+.tw-count{margin-right:4px}
+.tw-acts{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:var(--surface2);border-radius:8px;padding:1px;display:none}
+@media (hover:hover){ .tree-row:hover .tw-acts{display:flex;opacity:1} }
+.trash-row .tw-acts{position:static;transform:none;display:flex;background:none}
+.notes-pane .pane-title{min-width:0}
+.notes-pane .eyebrow{display:flex;gap:10px;align-items:baseline}
+.notes-pane .eyebrow .upd{font-weight:400;opacity:.85}
+.notes-pane .note-view{max-width:760px}
+@media (max-width:1023px){                                  /* 폰: 목록을 손가락으로 누르기 쉽게 */
+  .tree-row{min-height:48px}
+  .tw-main{padding:8px 4px}
+  .tw-sub{display:block}
+  .tw-name{font-size:15px}
+  .tree-toolbar{flex-wrap:wrap}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -630,7 +656,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.16';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.17';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -2334,7 +2360,7 @@ function folderTreeHtml(pid, depth){
 function noteRowHtml(n, depth){
   return `<div class="tree-row note-row ${ui.noteSel===n.id?'sel':''}" style="--d:${depth}" draggable="true" data-ndrag="${n.id}">
     <span class="tw-chev tw-grip" title="끌어서 이동">${ICON.grip}</span>
-    <button class="tw-main" data-act="open-note" data-id="${n.id}"><span class="tw-ic note">${ICON.notes}</span><span class="tw-name">${esc(noteTitle(n))}</span>${n.pinned?`<span class="tw-pin">📌</span>`:''}</button>
+    <button class="tw-main" data-act="open-note" data-id="${n.id}"><span class="tw-ic note">${ICON.notes}</span><span class="tw-name">${esc(noteTitle(n))}${noteSnippet(n)?`<span class="tw-sub">${esc(noteSnippet(n))}</span>`:''}</span>${n.pinned?`<span class="tw-pin" title="고정됨">${ICON.pin}</span>`:''}</button>
     <span class="tw-acts">
       <button class="icon-btn xs" data-act="pin-note" data-id="${n.id}" title="${n.pinned?'고정 해제':'고정'}">${ICON.pin}</button>
       <button class="icon-btn xs" data-act="edit-note" data-id="${n.id}" title="편집">${ICON.edit}</button>
@@ -2355,10 +2381,16 @@ function searchResults(q){
       <button class="icon-btn xs" data-act="trash-note" data-id="${n.id}" title="휴지통으로">${ICON.trash}</button>
     </span></div>`).join('');
 }
+function noteSnippet(n){                                 // 목록 둘째 줄: 본문 첫 내용 한 줄
+  const ln = String(n.body||'').split('\n').slice(1).map(stripMk).find(x => x && x !== '---');
+  return ln ? ln.replace(/\*\*|__|==/g,'').slice(0, 60) : '';
+}
+const fmtUpd = t => { if (!t) return ''; const d = new Date(t), now = new Date();
+  return ymd(d) === todayStr() ? `오늘 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : (d.getFullYear() === now.getFullYear() ? `${d.getMonth()+1}월 ${d.getDate()}일` : ymd(d)); };
 function pinnedSection(){
   const pins = state.notes.filter(n => n.pinned && !n.trashed).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   if (!pins.length) return '';
-  return `<div class="tree-sec">📌 고정됨</div>` + pins.map(n => `<div class="tree-row note-row ${ui.noteSel===n.id?'sel':''}">
+  return `<div class="tree-sec">고정됨</div>` + pins.map(n => `<div class="tree-row note-row ${ui.noteSel===n.id?'sel':''}">
     <span class="tw-chev"></span>
     <button class="tw-main" data-act="open-note" data-id="${n.id}"><span class="tw-ic note">${ICON.notes}</span><span class="tw-name">${esc(noteTitle(n))}</span></button>
     <span class="tw-acts"><button class="icon-btn xs" data-act="pin-note" data-id="${n.id}" title="고정 해제">${ICON.pin}</button></span></div>`).join('') + `<div class="tree-sec-gap"></div>`;
@@ -2369,12 +2401,12 @@ function treePanel(){
   const searching = ui.noteSearch.trim();
   return `<div class="notes-tree">
     <div class="tree-toolbar">
-      <button class="btn sm primary" data-act="new-note" data-folder="">+ 메모</button>
-      <button class="btn sm" data-act="new-folder" data-parent="">+ 폴더</button>
+      <button class="btn sm primary" data-act="new-note" data-folder="">${ICON.plus}새 메모</button>
+      <button class="btn sm" data-act="new-folder" data-parent="" title="새 폴더">${ICON.folderPlus}폴더</button>
       <span class="spacer"></span>
-      <button class="btn sm" data-act="ntpl-menu" title="템플릿으로 새 메모">📄 템플릿</button>
-      <button class="btn sm" data-act="daily-note" title="오늘 일지">🗓 일지</button>
-      <button class="btn sm ${ui.notesTrash?'primary':''}" data-act="notes-trash" title="휴지통">${ICON.trash}</button>
+      <button class="btn sm" data-act="ntpl-menu" title="템플릿으로 새 메모">템플릿</button>
+      <button class="btn sm" data-act="daily-note" title="오늘 일지 열기">${ICON.cal}일지</button>
+      <button class="btn sm ${ui.notesTrash?'primary':''}" data-act="notes-trash" title="휴지통" aria-label="휴지통">${ICON.trash}</button>
     </div>
     <div class="tree-search">
       <input class="inp" data-search value="${esc(ui.noteSearch)}" placeholder="메모 검색 (제목·내용)" autocomplete="off">
@@ -2410,11 +2442,11 @@ function notesPane(){                                    // 컴퓨터 오른쪽 
   const sel = ui.noteSel && state.notes.find(n => n.id === ui.noteSel && !n.trashed);
   if (!sel) return `<div class="notes-pane empty-pane"><div class="empty">왼쪽에서 메모나 표를 선택하세요.</div></div>`;
   return `<div class="notes-pane">
-    <div class="pane-head"><div><div class="eyebrow">${esc(folderPath(sel.folderId)) || '메모'}</div><h2>${esc(noteTitle(sel))}</h2></div>
+    <div class="pane-head"><div class="pane-title"><div class="eyebrow">${esc(folderPath(sel.folderId)) || '최상위'}${sel.updatedAt?`<span class="upd">수정 ${fmtUpd(sel.updatedAt)}</span>`:''}</div><h2>${esc(noteTitle(sel))}</h2></div>
       <div style="display:flex;gap:4px;flex:none">
         <button class="icon-btn ${sel.pinned?'star-on':''}" data-act="pin-note" data-id="${sel.id}" title="${sel.pinned?'고정 해제':'고정'}">${ICON.pin}</button>
         <button class="icon-btn" data-act="dup-note" data-id="${sel.id}" title="복제">${ICON.copy}</button>
-        <button class="btn sm" data-act="edit-note" data-id="${sel.id}">${ICON.edit} 편집</button></div></div>
+        <button class="btn sm btn-ic" data-act="edit-note" data-id="${sel.id}">${ICON.edit}편집</button></div></div>
     <div class="note-view">${noteCardFull(sel)}</div></div>`;
 }
 function viewNotes(){
