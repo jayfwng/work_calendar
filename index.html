@@ -502,6 +502,16 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 .backdrop.inline-pane{position:fixed;inset:auto;background:transparent;display:block;z-index:30}
 .backdrop.inline-pane .sheet{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;background:var(--bg);padding:0 4px 16px 22px;display:flex;flex-direction:column}
 .backdrop.inline-pane .hl-wrap{flex:1;min-height:0;display:flex}
+.backdrop.fullpage{background:var(--bg);align-items:stretch}
+.backdrop.fullpage .sheet{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;background:var(--bg);display:flex;flex-direction:column;padding-top:calc(6px + var(--inset-top))}
+.backdrop.fullpage .hl-wrap{flex:1;min-height:0;display:flex}
+.backdrop.fullpage textarea.note-body-ta{flex:1;min-height:0;resize:none}
+.backdrop.fullpage .sheet-h{background:var(--bg)}
+.backdrop.fullpage .md-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.backdrop.fullpage .md-toolbar .btn{flex:none}
+.backdrop.fullpage .hint{display:none}
+.note-view{cursor:text}
+.note-view .md-chk,.note-view a{cursor:pointer}
 .backdrop.inline-pane .sheet-h{background:transparent;position:static;padding-left:0;padding-right:0}
 .backdrop.inline-pane textarea.note-body-ta{flex:1;min-height:0;resize:none}
 .tip .icon-btn{width:28px;height:28px;margin-top:-3px}
@@ -668,7 +678,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.18';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.19';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1419,7 +1429,8 @@ function renderModal(){
   }
   if (modal.draft && modal.orig === undefined) modal.orig = JSON.stringify(modal.draft);
   const inline = modal.type === 'note' && ui.view === 'notes' && isDesk();       // 컴퓨터 메모: 오른쪽 읽기 자리에서 바로 편집
-  root.innerHTML = `<div class="backdrop ${inline?'inline-pane':''}" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  const full = !isDesk() && (modal.type === 'note' || modal.type === 'note-view'); // 폰 메모: 팝업 대신 전체 화면
+  root.innerHTML = `<div class="backdrop ${inline?'inline-pane':''} ${full?'fullpage':''}" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   if (inline) placeInline();
 }
 function placeInline(){                                       // 편집 창을 메모 읽기 영역 위에 정확히 겹치기
@@ -1669,6 +1680,11 @@ function fabDate(){
 /* ---------- 이벤트 처리 ---------- */
 document.addEventListener('click', e => {
   if (e.target.id === 'fab' || e.target.closest('#fab')){ openEvent(null, fabDate()); return; }
+  const nv = e.target.closest && e.target.closest('.note-view');      // 메모 본문을 누르면 그 자리에서 바로 편집
+  if (nv && !e.target.closest('a, input, button, label, .md-chk') && !(getSelection && String(getSelection()).length)){
+    const nid = (modal && modal.type === 'note-view') ? modal.id : ui.noteSel;
+    if (nid){ if (modal && modal.type === 'note-view'){ modal = null; } openNote(nid); return; }
+  }
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act, id = el.dataset.id;
@@ -2113,11 +2129,6 @@ function reorderFolderNear(folder, target, after){
 }
 document.addEventListener('dblclick', e => {
   if (!e.target.closest) return;
-  const nv = e.target.closest('.note-view');                 // 메모 뷰어 더블클릭 → 편집
-  if (nv && !e.target.closest('a, input, button, label')){
-    const id = (modal && modal.type === 'note-view') ? modal.id : ui.noteSel;
-    if (id){ e.preventDefault(); openNote(id); return; }
-  }
   const dyi = e.target.closest('[data-diary]');                // 달력 숫자 옆 일지 아이콘 더블클릭 → 일지 보기
   if (dyi){ e.preventDefault(); closeQuick(); openNoteView(dyi.dataset.diary); return; }
   const chip = e.target.closest('[data-ev]');
@@ -2687,6 +2698,7 @@ function deleteColOption(dbId, colId, optId){
 }
 function trashDb(id){ const db = state.databases.find(d => d.id === id); if (!db) return; db.trashed = true; db.trashedAt = Date.now(); if (ui.dbSel === id) ui.dbSel = ''; save(); render(); toast('표를 휴지통으로 옮겼어요'); }
 function openNote(id, folderId){
+  if (isDesk() && ui.view !== 'notes'){ ui.view = 'notes'; if (id) ui.noteSel = id; render(); }   // 컴퓨터: 메모 화면으로 가서 그 자리에서 편집
   const nt = id && state.notes.find(n => n.id === id);
   modal = { type:'note', isNew: !nt, draft: nt ? JSON.parse(JSON.stringify(nt)) : { id:uid(), title:'', steps:[{ text:'', desc:'' }], memo:'', folderId: folderId || '' } };
   pushModalState(); renderModal();
