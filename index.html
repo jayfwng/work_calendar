@@ -514,7 +514,8 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 .md-img-wrap{margin:8px 0}
 .md-img{display:block;max-width:100%;max-height:520px;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:var(--surface)}
 .md-img:not([src]){width:240px;height:140px}
-.md-img.missing{width:auto;height:auto;padding:10px 12px;font-size:13px;color:var(--muted);cursor:default}
+.img-missing{display:inline-block;margin:4px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:6px;font-size:13px;color:var(--muted);background:var(--surface);line-height:1.5}
+.img-strip .img-missing{margin:0;padding:6px 8px;font-size:12px;max-width:260px}
 .img-strip{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
 .img-strip:empty{display:none}
 .img-strip img{height:64px;max-width:120px;object-fit:cover;border:1px solid var(--line);border-radius:4px;cursor:zoom-in;background:var(--surface)}
@@ -3339,14 +3340,18 @@ async function idb(mode, fn){
 const imgGet = id => idb('readonly', st => st.get(id));
 const imgPut = rec => idb('readwrite', st => st.put(rec));
 const imgAll = () => idb('readonly', st => st.getAll());
-const imgUrls = new Map(), imgLoading = new Map();
+const imgUrls = new Map(), imgLoading = new Map(), imgMiss = new Map();
 function imgUrl(id){
   if (imgUrls.has(id)) return Promise.resolve(imgUrls.get(id));
   if (imgLoading.has(id)) return imgLoading.get(id);
   const p = (async () => {
     let rec = await imgGet(id).catch(() => null);
-    if (!rec && syncCfg.key && cryptoOK) rec = await fetchImg(id).catch(() => null);
-    if (!rec) return null;
+    if (!rec){
+      if (!syncCfg.key || !cryptoOK){ imgMiss.set(id, '이 사진은 다른 기기에 있어요 · 이 기기에서 동기화를 켜면 보여요'); return null; }
+      try { rec = await fetchImg(id); }
+      catch(e){ imgMiss.set(id, /함수가 없어요/.test(e.message) ? '사진을 받으려면 Supabase SQL Editor에서 supabase.sql을 한 번 더 실행해 주세요' : '사진을 받지 못했어요 · 인터넷 연결을 확인해 주세요'); return null; }
+      if (!rec){ imgMiss.set(id, '사진이 아직 서버에 없어요 · 사진을 넣은 기기에서 앱을 열어 동기화해 주세요'); return null; }
+    }
     const u = URL.createObjectURL(rec.blob); imgUrls.set(id, u); return u;
   })().finally(() => imgLoading.delete(id));
   imgLoading.set(id, p); return p;
@@ -3389,8 +3394,23 @@ function renderImgStrip(){
 }
 function hydrateImgs(){                                     // 화면에 새로 그려진 사진 칸에 실제 사진 채우기
   document.querySelectorAll('img[data-img]:not([src]):not(.missing)').forEach(el => {
-    imgUrl(el.dataset.img).then(u => { if (u) el.src = u; else { el.classList.add('missing'); el.alt = '사진을 불러오지 못했어요 (동기화 확인)'; } });
+    imgUrl(el.dataset.img).then(u => {
+      if (u){ el.src = u; return; }
+      el.classList.add('missing');
+      const ph = document.createElement('div'); ph.className = 'img-missing'; ph.dataset.miss = el.dataset.img;
+      ph.textContent = '🖼 ' + (imgMiss.get(el.dataset.img) || '사진을 불러오지 못했어요');
+      ph.title = '동기화되면 자동으로 다시 불러와요';
+      el.replaceWith(ph);
+    });
   });
+}
+function retryMissingImgs(){                                  // 동기화가 끝나면 못 불러온 사진을 다시 시도
+  document.querySelectorAll('.img-missing[data-miss]').forEach(ph => {
+    const img = document.createElement('img'); img.dataset.img = ph.dataset.miss; img.alt = '첨부 사진';
+    img.className = ph.closest('.img-strip') ? '' : 'md-img';
+    ph.replaceWith(img);
+  });
+  imgMiss.clear();
 }
 let hydrateRaf = 0;
 new MutationObserver(() => { if (!hydrateRaf) hydrateRaf = requestAnimationFrame(() => { hydrateRaf = 0; hydrateImgs(); }); })
@@ -3567,7 +3587,7 @@ async function sync(manual){
       done = true;
     }
     if (!done) throw new Error('다른 기기와 동시에 저장 중이에요. 잠시 후 다시 시도해요');
-    syncCfg.lastSync = Date.now(); syncCfg.lastError = '';
+    syncCfg.lastSync = Date.now(); syncCfg.lastError = ''; retryMissingImgs();
     scheduleImgUpload();
     if (manual) toast('동기화 완료');
   } catch(e){
