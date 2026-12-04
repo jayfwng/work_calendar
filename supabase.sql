@@ -100,3 +100,47 @@ revoke all on function public.get_blob(text, text) from public;
 revoke all on function public.put_blob(text, text, text) from public;
 grant execute on function public.get_blob(text, text) to anon;
 grant execute on function public.put_blob(text, text, text) to anon;
+
+-- 사진 정리·사용량 (v2.21) ------------------------------------------------
+create or replace function public.blob_usage(p_vid text)
+returns json
+language sql
+security definer
+set search_path = public
+as $$
+  select json_build_object('n', count(*), 'bytes', coalesce(sum(octet_length(data)), 0))
+    from public.blobs where vid = p_vid;
+$$;
+
+create or replace function public.list_blobs(p_vid text)
+returns json
+language sql
+security definer
+set search_path = public
+as $$
+  select coalesce(json_agg(json_build_object('bid', bid, 'at', created_at)), '[]'::json)
+    from public.blobs where vid = p_vid;
+$$;
+
+-- 하루 안에 올라온 사진은 다른 기기에서 아직 메모가 안 올라왔을 수 있어서 지우지 않음
+create or replace function public.delete_blobs(p_vid text, p_bids text[])
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare n int;
+begin
+  delete from public.blobs
+    where vid = p_vid and bid = any(p_bids) and created_at < now() - interval '1 day';
+  get diagnostics n = row_count;
+  return json_build_object('deleted', n);
+end;
+$$;
+
+revoke all on function public.blob_usage(text) from public;
+revoke all on function public.list_blobs(text) from public;
+revoke all on function public.delete_blobs(text, text[]) from public;
+grant execute on function public.blob_usage(text) to anon;
+grant execute on function public.list_blobs(text) to anon;
+grant execute on function public.delete_blobs(text, text[]) to anon;

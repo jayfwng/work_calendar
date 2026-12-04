@@ -687,7 +687,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.20';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.21';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1808,6 +1808,7 @@ document.addEventListener('click', e => {
     case 'sync-create': syncCreate(); break;
     case 'sync-join': syncJoin(); break;
     case 'sync-now': sync(true); break;
+    case 'img-clean': cleanupImgs(); break;
     case 'sync-showkey': ui.showKey = !ui.showKey; render(); break;
     case 'sync-copy': copyText(syncCfg.key); break;
     case 'sync-leave':
@@ -3421,16 +3422,74 @@ function scheduleImgUpload(){ if (!syncCfg.key) return; clearTimeout(imgUpTimer)
 async function uploadPendingImgs(){
   if (imgUploading || !syncCfg.key || !cryptoOK) return;
   imgUploading = true;
+  let sent = 0;
   try {
     const { aes, vid } = await deriveKeys(syncCfg.key);
     for (const rec of (await imgAll()).filter(r => r.pending)){
-      const data = await encryptBytes(aes, new Uint8Array(await rec.blob.arrayBuffer()), rec.blob.type);
-      await rpc('put_blob', { p_vid: vid, p_bid: rec.id, p_data: data });
-      rec.pending = false; await imgPut(rec);
+      try {                                                  // 한 장이 실패해도 나머지는 계속 올림
+        const data = await encryptBytes(aes, new Uint8Array(await rec.blob.arrayBuffer()), rec.blob.type);
+        await rpc('put_blob', { p_vid: vid, p_bid: rec.id, p_data: data });
+        rec.pending = false; await imgPut(rec); sent++;
+      } catch(e){
+        if (/함수가 없어요/.test(e.message)) throw e;         // 서버 준비가 안 됐으면 더 해도 소용없음
+        if (!navigator.onLine) break;
+      }
     }
   } catch(e){
     if (/함수가 없어요/.test(e.message) && !imgHintShown){ imgHintShown = true; toast('사진 동기화: Supabase에서 supabase.sql을 한 번 더 실행해 주세요'); }
   } finally { imgUploading = false; }
+  refreshImgUsage(sent > 0);
+}
+/* 사진 사용량 (무료 저장 공간 500MB 기준) */
+const IMG_QUOTA = 500*1024*1024, IMG_WARN = 400*1024*1024;
+let imgUsage = null, imgUsageAt = 0, imgWarned = false;
+async function refreshImgUsage(force){
+  if (!syncCfg.key || !cryptoOK) return;
+  if (!force && Date.now() - imgUsageAt < 10*60*1000) return;
+  imgUsageAt = Date.now();
+  try {
+    const { vid } = await deriveKeys(syncCfg.key);
+    const r = await rpc('blob_usage', { p_vid: vid });
+    imgUsage = { n: +r.n || 0, bytes: +r.bytes || 0 };
+    if (imgUsage.bytes > IMG_WARN && !imgWarned){ imgWarned = true; toast('사진 저장 공간이 거의 찼어요 · 설정 → 동기화에서 정리해 주세요'); }
+    if (ui.view === 'settings') render();
+  } catch(e){ if (!imgUsage){ imgUsage = { err:true }; if (ui.view === 'settings') render(); } }
+}
+const fmtMB = b => (b/1048576 < 10 ? (b/1048576).toFixed(1) : Math.round(b/1048576)) + 'MB';
+function imgUsageText(){
+  if (!imgUsage) return '확인 중…';
+  if (imgUsage.err) return '사용량을 확인하지 못했어요';
+  return `사진 ${imgUsage.n}장 · 약 ${fmtMB(imgUsage.bytes)} / 500MB` + (imgUsage.bytes > IMG_WARN ? ' · 거의 찼어요' : '');
+}
+/* 어떤 메모·메모 템플릿에도 안 쓰이는 사진 정리. 하루 안 된 사진은 다른 기기 메모가 아직 안 왔을 수 있어서 남김 */
+let imgCleaning = false;
+async function cleanupImgs(){
+  if (imgCleaning) return;
+  imgCleaning = true;
+  try {
+    if (syncCfg.key){ await sync(false); if (syncCfg.lastError){ toast('동기화가 안 돼서 정리하지 않았어요'); return; } }
+    const used = new Set();
+    for (const n of state.notes) imgIdsIn(n.body).forEach(id => used.add(id));
+    for (const t of state.noteTemplates) imgIdsIn(t.body).forEach(id => used.add(id));
+    const cut = Date.now() - 86400000;
+    const local = (await imgAll()).filter(r => !used.has(r.id) && !r.pending && (r.at || 0) < cut);
+    let remote = [], vid = null;
+    if (syncCfg.key && cryptoOK){
+      vid = (await deriveKeys(syncCfg.key)).vid;
+      const list = await rpc('list_blobs', { p_vid: vid });
+      remote = (Array.isArray(list) ? list : []).filter(b => !used.has(b.bid) && Date.parse(b.at) < cut).map(b => b.bid);
+    }
+    const ids = new Set([...local.map(r => r.id), ...remote]);
+    if (!ids.size){ toast('정리할 사진이 없어요'); return; }
+    if (!confirm(`어떤 메모에도 쓰이지 않는 사진 ${ids.size}장을 지울까요?` + (remote.length ? '\n(동기화된 다른 기기에서도 지워져요)' : ''))) return;
+    if (remote.length) for (let i = 0; i < remote.length; i += 200) await rpc('delete_blobs', { p_vid: vid, p_bids: remote.slice(i, i+200) });
+    if (local.length) await idb('readwrite', st => { local.forEach(r => st.delete(r.id)); });
+    for (const id of ids){ const u = imgUrls.get(id); if (u){ URL.revokeObjectURL(u); imgUrls.delete(id); } }
+    toast(`사진 ${ids.size}장을 정리했어요`);
+    refreshImgUsage(true);
+  } catch(e){
+    toast(/함수가 없어요/.test(e.message) ? 'Supabase에서 supabase.sql을 한 번 더 실행해 주세요' : '사진을 정리하지 못했어요');
+  } finally { imgCleaning = false; }
 }
 async function fetchImg(id){
   const { aes, vid } = await deriveKeys(syncCfg.key);
@@ -3570,10 +3629,12 @@ function syncSection(){
       <div class="inline"><input class="inp mono" data-cfg="joinkey" value="${esc(cfgDraft.joinkey)}" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn sm" data-act="sync-join">연결</button></div></div>
   </div>
   <p class="note">일정은 이 기기에서 암호화한 뒤에 올라가서, 서버에는 알아볼 수 없는 데이터만 저장돼요. 회사 PC에서는 켜지 마세요.</p>`;
+  refreshImgUsage();
   const status = syncing ? '동기화 중…' : syncCfg.lastError ? '⚠️ ' + esc(syncCfg.lastError) : syncCfg.lastSync ? '마지막 동기화 ' + timeAgo(syncCfg.lastSync) : '아직 동기화 전';
   return head + `
   <div class="panel">
     <div class="prow"><div class="grow"><div class="t">상태</div><div class="d">${status}</div></div><button class="btn sm" data-act="sync-now">지금 동기화</button></div>
+    <div class="prow"><div class="grow"><div class="t">사진</div><div class="d"${imgUsage && imgUsage.bytes > IMG_WARN ? ' style="color:var(--danger,#c0392b);font-weight:600"' : ''}>${imgUsageText()}</div></div><button class="btn sm" data-act="img-clean">안 쓰는 사진 정리</button></div>
     <div class="prow"><div class="grow"><div class="t">동기화 키</div><div class="d mono">${ui.showKey ? esc(syncCfg.key) : '•••••-•••••-•••••'}</div></div>
       <button class="btn sm" data-act="sync-showkey">${ui.showKey ? '숨기기' : '보기'}</button><button class="btn sm" data-act="sync-copy">복사</button></div>
     <div class="prow"><div class="grow"><div class="t">이 기기 동기화 끄기</div><div class="d">이 기기 데이터는 그대로 남아요</div></div><button class="btn sm danger" data-act="sync-leave">끄기</button></div>
