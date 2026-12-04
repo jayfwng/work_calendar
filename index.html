@@ -495,6 +495,18 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 .inline{display:flex;gap:6px}
 .toast{position:fixed;left:50%;bottom:calc(140px + var(--inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.show{opacity:1}
+.toast.has-act{pointer-events:auto;display:flex;align-items:center;gap:14px;padding:7px 8px 7px 16px}
+.toast-act{border:0;background:none;color:#7fe0b8;font:inherit;font-weight:600;cursor:pointer;padding:4px 8px;border-radius:12px}
+.tip{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;padding:10px 6px 10px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--surface);font-size:13.5px;line-height:1.55;color:var(--text)}
+.tip span{flex:1}
+.backdrop.inline-pane{position:fixed;inset:auto;background:transparent;display:block;z-index:30}
+.backdrop.inline-pane .sheet{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;background:var(--bg);padding:0 4px 16px 22px;display:flex;flex-direction:column}
+.backdrop.inline-pane .hl-wrap{flex:1;min-height:0;display:flex}
+.backdrop.inline-pane .sheet-h{background:transparent;position:static;padding-left:0;padding-right:0}
+.backdrop.inline-pane textarea.note-body-ta{flex:1;min-height:0;resize:none}
+.tip .icon-btn{width:28px;height:28px;margin-top:-3px}
+@media (min-width:1024px){ main:has(.mgrid) .tip{flex:none;margin:0 0 10px} }
+.toast-act:hover{background:rgba(255,255,255,.12)}
 @media (max-width:420px){ .top h1{font-size:20px} .cell{min-height:60px} .chip{font-size:9.5px} }
 
 /* ---------- 컴퓨터 화면 (가로 1024px 이상): 왼쪽 메뉴 · 가운데 달력 · 오른쪽 오늘 할 일 ---------- */
@@ -656,7 +668,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.17';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.18';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -943,6 +955,14 @@ function sublist(ev, kind, label){
     arr.map(it => `<div class="sub-row"><label class="sub-item ${it.done?'on':''}"><input type="checkbox" data-act="toggle-sub" data-id="${ev.id}" data-kind="${kind}" data-sub="${it.id}" ${it.done?'checked':''}><span>${esc(it.text)}</span></label>${canSub ? `<button class="sub-add-ev" data-act="sub-event" data-id="${ev.id}" data-sub="${it.id}" title="이 항목을 서브 일정으로 추가">${ICON.cal}<span>일정</span></button>` : ''}</div>`).join('');
 }
 const list = (evs, opt) => evs.map(e => card(e, opt)).join('');
+function monthTip(){                                      // 처음 한 번만 보이는 사용법 안내
+  let seen = false; try { seen = localStorage.getItem('workcal.tip1') === '1'; } catch(e){ seen = true; }
+  if (seen) return '';
+  const msg = isDesk()
+    ? '날짜 칸을 두 번 클릭하면 바로 일정을 추가할 수 있어요. 일정은 끌어서 다른 날로 옮기고, <b>?</b> 키로 단축키를 볼 수 있어요.'
+    : '날짜를 누르면 아래에 그날 일정이 나오고 <b>+ 일정</b>으로 바로 추가할 수 있어요. 일지를 쓴 날은 숫자 옆에 메모 아이콘이 붙어요.';
+  return `<div class="tip"><span>${msg}</span><button class="icon-btn" data-act="tip-close" aria-label="안내 닫기">${ICON.x}</button></div>`;
+}
 function overdueSection(overdue){
   if (!overdue.length) return '';
   const open = ui.overdueOpen;
@@ -1039,7 +1059,9 @@ function viewMonth(){
     <button class="btn sm" data-act="month-today">오늘</button>
     <button class="icon-btn" data-act="month-next" aria-label="다음 달">${ICON.right}</button></div></header>
   <div class="mgrid">${head}${grid}</div>
+  ${monthTip()}
   <div class="month-foot">
+    ${overdueSection(state.events.filter(e => lastDay(e) < todayStr() && !e.done).sort(cmpEv))}
     <div class="sec-h"><span>${fmtLong(ui.selDate)}</span><button class="btn sm" data-act="new-ev" data-date="${ui.selDate}">+ 일정</button></div>
     ${diary.get(ui.selDate) ? `<button class="diary-row" data-act="open-diary" data-id="${diary.get(ui.selDate)}">${ICON.notes}<span>이 날의 일지 보기</span></button>` : ''}
     ${sel.length ? list(sel) : '<div class="empty">이 날은 일정이 없어요.</div>'}
@@ -1319,7 +1341,7 @@ function renderModal(){
       ${modal.isNew ? '' : '<button class="btn danger" data-act="del-note">삭제</button>'}
       <button class="btn" data-act="save-note-tpl">템플릿으로 저장</button>
       <span class="spacer"></span>
-      <button class="btn" data-act="close">취소</button>
+      <button class="btn" data-act="discard">취소</button>
       <button class="btn primary" data-act="save-note">저장</button>
     </div>`;
   } else if (modal.type === 'edit-scope'){
@@ -1395,11 +1417,41 @@ function renderModal(){
       <button class="btn primary" data-act="save-tpl">저장</button>
     </div>`;
   }
-  root.innerHTML = `<div class="backdrop" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  if (modal.draft && modal.orig === undefined) modal.orig = JSON.stringify(modal.draft);
+  const inline = modal.type === 'note' && ui.view === 'notes' && isDesk();       // 컴퓨터 메모: 오른쪽 읽기 자리에서 바로 편집
+  root.innerHTML = `<div class="backdrop ${inline?'inline-pane':''}" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  if (inline) placeInline();
 }
+function placeInline(){                                       // 편집 창을 메모 읽기 영역 위에 정확히 겹치기
+  const bd = document.querySelector('.backdrop.inline-pane'), pane = document.querySelector('.notes-pane');
+  if (!bd) return;
+  if (!pane){ bd.classList.remove('inline-pane'); return; }
+  const r = pane.getBoundingClientRect();
+  Object.assign(bd.style, { left: r.left+'px', top: r.top+'px', width: r.width+'px', height: r.height+'px' });
+}
+window.addEventListener('resize', () => placeInline());
 /* 뒤로가기(안드로이드 버튼·브라우저)로 편집 창만 닫히게: 창을 열 때 기록을 하나 쌓는다 */
 function pushModalState(){ if (!(history.state && history.state.modal)) history.pushState({ modal:1 }, ''); }
-window.addEventListener('popstate', () => { if (modal){ modal = null; renderModal(); } });
+// 편집 중 변경 여부: 처음 그릴 때의 초안과 비교
+const draftDirty = () => !!(modal && modal.draft && modal.orig !== undefined && JSON.stringify(modal.draft) !== modal.orig);
+const DISCARD_Q = '저장하지 않은 변경 내용이 있어요. 저장하지 않고 닫을까요?';
+// Esc · 바깥 누르기 · X · 뒤로가기: 메모는 자동 저장, 일정·템플릿은 버릴지 확인
+function requestClose(){
+  if (!modal) return;
+  if (draftDirty()){
+    if (modal.type === 'note'){ saveNote(true); return; }
+    if (!confirm(DISCARD_Q)) return;
+  }
+  closeModal();
+}
+window.addEventListener('popstate', () => {
+  if (!modal) return;
+  if (draftDirty()){
+    if (modal.type === 'note'){ saveNote(true); return; }
+    if (!confirm(DISCARD_Q)){ pushModalState(); return; }
+  }
+  modal = null; renderModal();
+});
 function closeModal(){
   closeSlash(); closeLinkMenu();
   modal = null; renderModal();
@@ -1586,9 +1638,23 @@ function applyTheme(){
   else delete document.documentElement.dataset.theme;
 }
 let toastTimer;
+let undoSnap = null;
+const UNDO_KEYS = ['events','templates','notes','folders'];
+function undoPoint(){ undoSnap = {}; for (const k of UNDO_KEYS) undoSnap[k] = JSON.parse(JSON.stringify(state[k])); }
+function toastUndo(msg){
+  const el = document.getElementById('toast');
+  el.innerHTML = `<span>${esc(msg)}</span><button class="toast-act" data-act="undo">되돌리기</button>`;
+  el.classList.add('show','has-act');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.classList.remove('show','has-act'); undoSnap = null; }, 6000);
+}
+function doUndo(){
+  if (!undoSnap) return;
+  for (const k of UNDO_KEYS){ state[k] = undoSnap[k]; for (const x of state[k]) delete state.deleted[x.id]; }
+  undoSnap = null; save(); render(); toast('되돌렸어요');
+}
 function toast(msg){
   const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
+  el.textContent = msg; el.classList.remove('has-act'); el.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 function fabDate(){
@@ -1608,7 +1674,7 @@ document.addEventListener('click', e => {
   const act = el.dataset.act, id = el.dataset.id;
   const ev = id && state.events.find(x => x.id === id);
   switch (act){
-    case 'tab': ui.view = el.dataset.v; scrollTop(); render(); break;
+    case 'tab': if (modal && modal.type === 'note'){ requestClose(); if (modal) break; } ui.view = el.dataset.v; scrollTop(); render(); break;
     case 'side-toggle': toggleSide(); break;
     case 'desk-pin': deskCall('set_pinned', { pinned: !(desk && desk.pinned) }); break;
     case 'desk-auto': deskCall('set_autostart', { enabled: !(desk && desk.autostart) }); break;
@@ -1696,7 +1762,7 @@ document.addEventListener('click', e => {
     case 'clean-done': {
       const t = todayStr(), n = state.events.filter(x => x.done && x.date < t).length;
       if (!n){ toast('정리할 일정이 없어요'); break; }
-      if (confirm(`완료된 지난 일정 ${n}개를 삭제할까요?`)){ state.events = state.events.filter(x => !(x.done && x.date < t)); save(); render(); toast(`${n}개 정리했어요`); }
+      if (confirm(`완료된 지난 일정 ${n}개를 삭제할까요?`)){ undoPoint(); state.events = state.events.filter(x => !(x.done && x.date < t)); save(); render(); toastUndo(`${n}개 정리했어요`); }
       break;
     }
     case 'reset':
@@ -1724,6 +1790,7 @@ document.addEventListener('click', e => {
     case 'view-note': openNoteView(id); break;
     case 'edit-note': openNote(id); break;
     case 'open-note':
+      if (modal && modal.type === 'note'){ requestClose(); if (modal) break; }
       if (isDesk()){ ui.noteSel = id; ui.dbSel = ''; render(); } else openNoteView(id);
       break;
     case 'new-db': newDatabase(el.dataset.folder || ''); break;
@@ -1759,7 +1826,7 @@ document.addEventListener('click', e => {
     case 'purge-note': purgeNote(id); break;
     case 'empty-trash': emptyTrash(); break;
     case 'del-note':
-      if (confirm('이 메모를 삭제할까요?')){ state.notes = state.notes.filter(n => n.id !== modal.draft.id); save(); closeModal(); render(); toast('메모를 삭제했어요'); }
+      if (confirm('이 메모를 삭제할까요?')){ undoPoint(); state.notes = state.notes.filter(n => n.id !== modal.draft.id); save(); closeModal(); render(); toast('메모를 삭제했어요'); }
       break;
     case 'md-mark': mdMark(el.dataset.k); break;
     case 'md-wrap': wrapSel(el.dataset.pre, el.dataset.post); break;
@@ -1814,8 +1881,11 @@ document.addEventListener('click', e => {
     }
 
     /* 모달 */
-    case 'backdrop': if (e.target === el && backdropDown) closeModal(); break;
-    case 'close': closeModal(); break;
+    case 'backdrop': if (e.target === el && backdropDown) requestClose(); break;
+    case 'close': requestClose(); break;
+    case 'discard': if (!draftDirty() || confirm('작성한 내용을 저장하지 않고 닫을까요?')) closeModal(); break;
+    case 'undo': doUndo(); break;
+    case 'tip-close': try { localStorage.setItem('workcal.tip1','1'); } catch(err){} render(); break;
     case 'color': modal.draft.color = el.dataset.v; renderModal(); break;
     case 'color-del': {
       e.stopPropagation();
@@ -1845,8 +1915,8 @@ document.addEventListener('click', e => {
         const kids = descendantEventIds(modal.draft.id);
         if (confirm(kids.length ? `이 일정과 연결된 하위 일정 ${kids.length}개도 함께 삭제할까요?` : '이 일정을 삭제할까요?')){
           const kill = new Set([modal.draft.id, ...kids]);
-          state.events = state.events.filter(x => !kill.has(x.id));
-          save(); closeModal(); render(); toast(kids.length ? `${kill.size}개 삭제했어요` : '삭제했어요');
+          undoPoint(); state.events = state.events.filter(x => !kill.has(x.id));
+          save(); closeModal(); render(); toastUndo(kids.length ? `${kill.size}개 삭제했어요` : '삭제했어요');
         }
       }
       break;
@@ -1877,7 +1947,7 @@ document.addEventListener('click', e => {
       else if (scope === 'before') rm = new Set(fam.filter(e => e.date <= ev.date).map(e => e.id));
       else rm = new Set(fam.map(e => e.id));                           // all
       for (const id of [...rm]) descendantEventIds(id).forEach(x => rm.add(x));   // 하위 일정도 함께 삭제
-      state.events = state.events.filter(x => !rm.has(x.id));
+      undoPoint(); state.events = state.events.filter(x => !rm.has(x.id));
       save(); closeModal(); render(); toast(`${rm.size}개 삭제했어요`);
       break;
     }
@@ -1892,7 +1962,7 @@ document.addEventListener('click', e => {
     }
     case 'save-tpl': saveTemplate(); break;
     case 'del-tpl':
-      if (confirm('이 템플릿을 삭제할까요? (이미 만든 일정은 그대로 남아요)')){ state.templates = state.templates.filter(t => t.id !== modal.draft.id); save(); closeModal(); render(); toast('템플릿을 삭제했어요'); }
+      if (confirm('이 템플릿을 삭제할까요? (이미 만든 일정은 그대로 남아요)')){ undoPoint(); state.templates = state.templates.filter(t => t.id !== modal.draft.id); save(); closeModal(); render(); toastUndo('템플릿을 삭제했어요'); }
       break;
   }
 });
@@ -2227,6 +2297,7 @@ document.addEventListener('change', e => {
    e.code(키 위치)로 판단해서 한글 입력 상태에서도 동작한다. */
 const isTyping = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 function goView(v){
+  if (modal && modal.type === 'note'){ requestClose(); if (modal) return; }
   if (ui.view === v){                       // 같은 탭을 한 번 더 → 지금 날짜로
     if (v === 'month'){ ui.monthAnchor = todayStr().slice(0,7); ui.selDate = todayStr(); }
     if (v === 'week') ui.weekAnchor = todayStr();
@@ -2328,7 +2399,7 @@ function renderNoteBody(body, noteId, fromLine){
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)){ html += '<hr class="md-hr">'; any = true; continue; }
     any = true; let m;
     if (m = t.match(/^(#{1,3})\s+(.*)$/)){ html += `<div class="md-h h${m[1].length}" ${style}>${inlineMd(m[2])}</div>`; continue; }
-    if (m = t.match(/^\[([ xX])\]\s+(.*)$/)){ const on = m[1] !== ' '; html += `<label class="md-chk ${on?'on':''}" ${style}><input type="checkbox" ${on?'checked':''} data-act="note-chk" data-id="${noteId}" data-line="${idx}"><span>${inlineMd(m[2])}</span></label>`; continue; }
+    if (m = t.match(/^(?:[-•]\s+)?\[([ xX])\]\s+(.*)$/)){ const on = m[1] !== ' '; html += `<label class="md-chk ${on?'on':''}" ${style}><input type="checkbox" ${on?'checked':''} data-act="note-chk" data-id="${noteId}" data-line="${idx}"><span>${inlineMd(m[2])}</span></label>`; continue; }
     { const nm = numMarker(t); if (nm){ const c = t.slice(nm.mk.length); html += `<div class="md-li" ${style}><span class="md-mk num">${esc(numLabel(nm.style, nm.num))}</span><span>${inlineMd(c)}</span></div>`; continue; } }
     if (m = t.match(/^[-•]\s+(.*)$/)){ html += `<div class="md-li" ${style}><span class="md-mk">•</span><span>${inlineMd(m[1])}</span></div>`; continue; }
     html += `<div class="md-p" ${style}>${inlineMd(t)}</div>`;
@@ -2621,15 +2692,15 @@ function openNote(id, folderId){
   pushModalState(); renderModal();
   setTimeout(() => { const f = document.querySelector('[data-f="body"]'); if (f){ f.focus(); const L = f.value.length; f.setSelectionRange(L, L); } }, 30);
 }
-function saveNote(){
+function saveNote(auto){
   const d = modal.draft;
-  if (!(d.body||'').trim()){ toast('내용을 입력해 주세요'); return; }
+  if (!(d.body||'').trim()){ if (auto){ closeModal(); return; } toast('내용을 입력해 주세요'); return; }
   const nt = { id:d.id, title: noteTitle({ body:d.body }), body: d.body || '', folderId: d.folderId || '' };
   const i = state.notes.findIndex(n => n.id === d.id);
   if (i >= 0) state.notes[i] = { ...state.notes[i], ...nt }; else state.notes.push(nt);   // 고정·순서 등 기존 속성 유지
   if (nt.folderId) expandToNote(nt);
   ui.noteSel = nt.id;
-  save(); closeModal(); render(); toast('메모를 저장했어요');
+  save(); closeModal(); render(); toast(auto ? '메모를 자동 저장했어요' : '메모를 저장했어요');
 }
 /* 본문 편집 도우미 */
 // 번호 서식: 1. → 1) → ① 순환
@@ -2995,9 +3066,9 @@ function smartEnter(ta){
   if (nm){
     indent = nm.indent; content = line.slice(nm.indent.length + nm.mk.length); mk = numMk(nm.style, nm.num + 1);
   } else {
-    const m = line.match(/^(\s*)([-•])\s(.*)$/) || line.match(/^(\s*)(\[[ xX]\])\s(.*)$/);
+    const m = line.match(/^(\s*)([-•]\s\[[ xX]\])\s(.*)$/) || line.match(/^(\s*)([-•])\s(.*)$/) || line.match(/^(\s*)(\[[ xX]\])\s(.*)$/);
     if (!m) return false;
-    indent = m[1]; content = m[3]; mk = (m[2]==='-'||m[2]==='•') ? m[2] + ' ' : '[ ] ';
+    indent = m[1]; content = m[3]; mk = m[2].length > 1 && /^[-•]/.test(m[2]) ? m[2][0] + ' [ ] ' : (m[2]==='-'||m[2]==='•') ? m[2] + ' ' : '[ ] ';
   }
   if (!content.trim()){                                    // 빈 항목에서 Enter → 목록 종료
     const nv = value.slice(0, lineStart) + indent + value.slice(ss);
@@ -3101,7 +3172,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Tab'){ e.preventDefault(); runSlash(slashIdx); return; }
   }
   if (e.key === 'Escape' && document.getElementById('linkMenu')){ closeLinkMenu(); return; }
-  if (e.key === 'Escape' && modal){ closeModal(); return; }
+  if (e.key === 'Escape' && modal){ requestClose(); return; }
   if (e.key === 'Enter' && !e.isComposing && t.dataset && t.dataset.leNew){ e.preventDefault(); addListItem(t.dataset.leNew, t.value); return; }
   const mod = e.ctrlKey || e.metaKey;
   if (modal){
@@ -3394,7 +3465,7 @@ const CapApp = window.Capacitor && window.Capacitor.isNativePlatform && window.C
   && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
 if (CapApp){
   CapApp.addListener('backButton', () => {
-    if (modal){ closeModal(); return; }
+    if (modal){ requestClose(); return; }
     if (ui.view !== 'month'){ ui.view = 'month'; scrollTop(); render(); return; }
     CapApp.exitApp();
   });
