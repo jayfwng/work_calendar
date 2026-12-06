@@ -670,6 +670,49 @@ nav.tabs button.on{font-weight:600}
   .tree-toolbar{flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- 메모: 링크·백링크·목차·태그 (v2.22) ---------- */
+.md-view .md-link{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:3px;cursor:pointer;font-weight:500}
+.md-view .md-link:hover{text-decoration-color:var(--accent)}
+.md-view .md-link.missing{color:var(--muted);text-decoration-style:dashed}
+.hl-backdrop .hl-link{color:var(--accent)}
+.slash-menu.wide{width:300px}
+.slash-menu.wide .slash-item span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.note-view{container-type:inline-size}
+.note-wrap.has-ol{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:start}
+.notes-pane .note-view:has(.has-ol){max-width:980px}
+.note-outline{position:sticky;top:8px;border-left:2px solid var(--line);padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 120px);overflow:auto}
+.note-outline .ol-h{font-size:11px;font-weight:700;color:var(--muted);margin:0 0 4px 6px}
+.ol-item{all:unset;box-sizing:border-box;display:block;padding:4px 6px;border-radius:6px;font-size:13px;line-height:1.35;color:var(--muted);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol-item:hover{background:var(--surface2);color:var(--text)}
+.ol-item:focus-visible{outline:2px solid var(--accent)}
+.ol-item.lv1{color:var(--text);font-weight:600}
+.ol-item.lv2{padding-left:16px}
+.ol-item.lv3{padding-left:28px;font-size:12.5px}
+@container (max-width:680px){
+  .note-wrap.has-ol{display:flex;flex-direction:column-reverse;gap:10px}
+  .note-outline{position:static;max-height:none;border-left:0;border:1px solid var(--line);border-radius:8px;padding:6px;flex-direction:row;flex-wrap:wrap;gap:2px}
+  .note-outline .ol-h{width:100%;margin:0 0 2px 4px}
+  .ol-item,.ol-item.lv2,.ol-item.lv3{padding:3px 8px;background:var(--surface2);font-size:12.5px;max-width:100%}
+}
+.md-h.flash{animation:hlflash 1.2s ease}
+@keyframes hlflash{0%,40%{background:var(--accent-weak)}100%{background:transparent}}
+.backlinks{margin:22px 0 4px;border-top:1px solid var(--line);padding-top:12px}
+.backlinks .bl-h{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 6px}
+.backlinks .bl-h span{font-weight:600;background:var(--surface2);border-radius:10px;padding:0 7px;margin-left:4px}
+.bl-item{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;padding:7px 10px;border-radius:8px;cursor:pointer}
+.bl-item:hover{background:var(--surface2)}
+.bl-item:focus-visible{outline:2px solid var(--accent)}
+.bl-item .bl-t{font-size:14px;font-weight:600;color:var(--accent)}
+.bl-item .bl-s{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-sec-h{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:4px;width:100%;cursor:pointer}
+.tag-sec-h .tw-count{margin-left:2px}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:4px;padding:2px 6px 4px}
+.tag-chip{all:unset;cursor:pointer;font-size:12.5px;color:var(--accent);background:var(--accent-weak);border-radius:6px;padding:2px 7px;display:inline-flex;gap:5px;align-items:center}
+.tag-chip span{color:var(--muted);font-size:11px}
+.tag-chip:hover{filter:brightness(.96)}
+.tag-chip:focus-visible{outline:2px solid var(--accent)}
+@media (prefers-reduced-motion:reduce){.md-h.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -688,7 +731,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.21';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.22';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -870,6 +913,7 @@ const ui = {
   dbSel: '',                 // 컴퓨터 화면에서 선택한 데이터베이스
   notesTrash: false,         // 메모 탭 휴지통 보기
   noteSearch: '',            // 메모 검색어
+  tagsOpen: true,            // 메모 목록의 태그 묶음 펼침
 };
 let modal = null;             // { type:'event'|'template', isNew, draft }
 
@@ -1409,7 +1453,7 @@ function renderModal(){
     <div class="sheet-h"><h2>키보드 단축키</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <div class="keys">
       <h3>이동</h3>
-      ${row(['1'], '월별')}${row(['2'], '메모')}${row(['3'], '설정')}
+      ${row(['1'], '월별')}${row(['2'], '메모')}${row(['3'], '설정')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
       ${row(['←','↑','→','↓'], '월별: 날짜 칸 이동')}${row(['Enter'], '월별: 선택한 날짜에 빠른 추가')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
@@ -1417,6 +1461,8 @@ function renderModal(){
       ${row(['P'], '템플릿 드롭다운으로 새 일정')}
       ${row([mod,'Enter'], '편집 창에서 저장')}${row([mod,'S'], '편집 창에서 저장')}
       ${row(['Esc'], '편집 창 닫기')}${row(['더블클릭'], '달력 날짜 → 빠른 추가 (예: 14:00 미팅)')}${row(['더블클릭'], '달력 속 일정 → 수정')}
+      <h3>메모 편집 중</h3>
+      ${row(['/'], '서식 메뉴')}${row(['[['], '다른 메모 링크 넣기')}${row(['#'], '태그 넣기 (띄어쓰기 뒤)')}
       <h3>기타</h3>
       ${row(['R'], '지금 동기화')}${row(['?'], '이 도움말')}
     </div>
@@ -1697,7 +1743,7 @@ document.addEventListener('click', e => {
   if (e.target.matches && e.target.matches('img.md-img[src], .img-strip img[src]')){ openLightbox(e.target.src); return; }
   if (e.target.closest && e.target.closest('.lightbox')){ e.target.closest('.lightbox').remove(); return; }
   const nv = e.target.closest && e.target.closest('.note-view');      // 메모 본문을 누르면 그 자리에서 바로 편집
-  if (nv && !e.target.closest('a, input, button, label, .md-chk, img') && !(getSelection && String(getSelection()).length)){
+  if (nv && !e.target.closest('a, input, button, label, .md-chk, img, .note-outline, .backlinks') && !(getSelection && String(getSelection()).length)){
     const nid = (modal && modal.type === 'note-view') ? modal.id : ui.noteSel;
     if (nid){ if (modal && modal.type === 'note-view'){ modal = null; } openNote(nid); return; }
   }
@@ -1880,9 +1926,23 @@ document.addEventListener('click', e => {
       ui.view = 'notes'; ui.notesTrash = false; ui.noteSearch = '#' + el.dataset.tag; render();
       break;
     }
+    case 'goto-note': {
+      const tgt = state.notes.find(x => x.id === id && !x.trashed); if (!tgt) break;
+      ui.view = 'notes'; ui.notesTrash = false; ui.noteSel = id; ui.noteSearch = ''; expandToNote(tgt);
+      if (modal && modal.type === 'note-view') openNoteView(id); else render();
+      break;
+    }
+    case 'outline-go': {
+      const root = el.closest('.note-view') || document;
+      const h = root.querySelector(`[data-hl="${el.dataset.line}"]`);
+      if (h){ h.scrollIntoView({ behavior:'smooth', block:'start' }); h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); }
+      break;
+    }
+    case 'tags-toggle': ui.tagsOpen = !ui.tagsOpen; render(); break;
+    case 'sw-new': swNew(el.dataset.title); break;
     case 'note-link': {
       const tgt = state.notes.find(x => !x.trashed && noteTitle(x) === el.dataset.title);
-      if (!tgt){ toast(`'${el.dataset.title}' 메모가 없어요`); break; }
+      if (!tgt){ if (confirm(`'${el.dataset.title}' 메모가 아직 없어요. 새로 만들까요?`)) createLinkedNote(el.dataset.title); break; }
       ui.view = 'notes'; ui.notesTrash = false; ui.noteSel = tgt.id; ui.noteSearch = ''; expandToNote(tgt);
       if (modal && modal.type === 'note-view') openNoteView(tgt.id); else render();
       break;
@@ -2374,19 +2434,72 @@ function hlLine(line, isTitle){
   h = h.replace(/\*\*([^*\n]+)\*\*/g, '<span class="hl-mk">**</span><span class="hl-b">$1</span><span class="hl-mk">**</span>');
   h = h.replace(/__([^_\n]+)__/g, '<span class="hl-mk">__</span><span class="hl-u">$1</span><span class="hl-mk">__</span>');
   h = h.replace(/(^|[\s(])#([0-9A-Za-z가-힣_]+)/g, '$1<span class="hl-tag">#$2</span>');
+  h = h.replace(/\[\[([^\[\]\n]+)\]\]/g, '<span class="hl-mk">[[</span><span class="hl-link">$1</span><span class="hl-mk">]]</span>');
   return (prefix + h) || '\u200b';
 }
 function highlightSource(text){
   return String(text).split('\n').map((l, i) => hlLine(l, i === 0)).join('\n') + '\n';
 }
 function noteCardFull(nt){
-  return `<div class="md-view">${renderNoteBody(nt.body, nt.id, 1)}</div>`;
+  const ol = outlineHtml(nt);
+  return `<div class="note-wrap${ol?' has-ol':''}"><div class="md-view">${renderNoteBody(nt.body, nt.id, 1)}</div>${ol}</div>${backlinksHtml(nt)}`;
+}
+/* 목차: 본문 제목(#, ##, ###)이 2개 이상이면 옆에 목록 */
+function outlineHtml(nt){
+  const hs = [];
+  String(nt.body||'').split('\n').forEach((l, i) => { if (!i) return; const m = l.trim().match(/^(#{1,3})\s+(.*)$/); if (m && m[2].trim()) hs.push({ lv:m[1].length, t:stripMk(m[2]), i }); });
+  if (hs.length < 2) return '';
+  return `<nav class="note-outline" aria-label="목차"><div class="ol-h">목차</div>${hs.map(h => `<button class="ol-item lv${h.lv}" data-act="outline-go" data-line="${h.i}">${esc(h.t)}</button>`).join('')}</nav>`;
+}
+/* 백링크: 이 메모를 [[제목]]으로 언급한 메모들 */
+function linkContext(n, title){
+  const re = new RegExp('\\[\\[\\s*' + reEsc(title) + '\\s*\\]\\]');
+  const line = String(n.body||'').split('\n').slice(1).find(l => re.test(l)) || '';
+  const t = stripMk(line.replace(/\[\[([^\[\]\n]+)\]\]/g, '$1')).replace(/^\s*(?:[-•]|\d+[.)]|\[[ xX]\]|#{1,3})\s*/, '').trim();
+  return t.length > 70 ? t.slice(0, 70) + '…' : t;
+}
+function backlinksHtml(nt){
+  if (!nt || !nt.id) return '';
+  const list = backlinksOf(nt); if (!list.length) return '';
+  const title = noteTitle(nt);
+  return `<div class="backlinks"><div class="bl-h">이 메모를 언급한 메모 <span>${list.length}</span></div>${list.map(n => `<button class="bl-item" data-act="goto-note" data-id="${n.id}"><span class="bl-t">${esc(noteTitle(n))}</span>${(c => c ? `<span class="bl-s">${esc(c)}</span>` : '')(linkContext(n, title))}</button>`).join('')}</div>`;
+}
+/* 태그 */
+const TAG_RE = /(^|[\s(])#([0-9A-Za-z가-힣_]+)/g;
+function tagsIn(body){ const out = new Set(); for (const m of String(body||'').matchAll(TAG_RE)) out.add(m[2]); return out; }
+function allTags(){
+  const m = new Map();
+  for (const n of state.notes) if (!n.trashed) for (const t of tagsIn(n.body)) m.set(t, (m.get(t)||0) + 1);
+  return [...m].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+}
+const tagQuery = q => { const m = String(q).trim().match(/^#([0-9A-Za-z가-힣_]+)$/); return m ? m[1] : null; };
+function noteMatches(n, q){                              // 검색: "#태그"면 그 태그가 달린 메모, 아니면 제목·내용
+  const tg = tagQuery(q); if (tg) return tagsIn(n.body).has(tg);
+  const ql = q.trim().toLowerCase();
+  return noteTitle(n).toLowerCase().includes(ql) || (n.body||'').toLowerCase().includes(ql);
+}
+function tagSection(){
+  const tags = allTags(); if (!tags.length) return '';
+  return `<button class="tree-sec tag-sec-h" data-act="tags-toggle">${ui.tagsOpen ? '▾' : '▸'} 태그 <span class="tw-count">${tags.length}</span></button>`
+    + (ui.tagsOpen ? `<div class="tag-cloud">${tags.map(([t, n]) => `<button class="tag-chip" data-act="tag-click" data-tag="${esc(t)}">#${esc(t)}<span>${n}</span></button>`).join('')}</div>` : '')
+    + `<div class="tree-sec-gap"></div>`;
+}
+function createLinkedNote(title){                         // 아직 없는 [[메모]]를 누르면 새로 만듦
+  const cur = state.notes.find(n => n.id === ((modal && modal.type === 'note-view') ? modal.id : ui.noteSel));
+  const nn = { id:uid(), title, body: title + '\n', folderId: cur ? (cur.folderId||'') : '' };
+  state.notes.push(nn); save();
+  if (modal) closeModal();
+  ui.view = 'notes'; ui.notesTrash = false; ui.noteSel = nn.id; ui.noteSearch = ''; expandToNote(nn);
+  openNote(nn.id);
 }
 // 본문 텍스트를 가볍게 서식화: 번호/글머리표/체크박스/제목/들여쓰기
 function inlineMd(raw){   // [[메모링크]] **굵게** __밑줄__ ==하이라이트==
   let h = esc(raw);
-  h = h.replace(/\[\[([^\[\]\n]+)\]\]/g, '$1');   // 예전 [[메모 링크]]는 글자만 표시
+  const links = [];                                       // [[메모 링크]]는 태그 처리와 섞이지 않게 잠시 빼 둠
+  h = h.replace(/\[\[([^\[\]\n]+)\]\]/g, (mm, t) => { t = t.trim(); links.push(t); return '\u0000' + (links.length-1) + '\u0000'; });
   h = h.replace(/(^|[\s(])#([0-9A-Za-z가-힣_]+)/g, (mm, pre, tag) => `${pre}<a class="md-tag" data-act="tag-click" data-tag="${tag}">#${tag}</a>`);
+  if (links.length) h = h.replace(/\u0000(\d+)\u0000/g, (mm, k) => { const t = links[k]; const ok = state.notes.some(n => !n.trashed && esc(noteTitle(n)) === t);
+    return `<a class="md-link${ok?'':' missing'}" data-act="note-link" data-title="${t}" title="${ok?'메모 열기':'아직 없는 메모 · 누르면 만들어요'}">${t}</a>`; });
   h = h.replace(/==([^=]+)==/g, '<mark>$1</mark>');
   h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   h = h.replace(/__([^_]+)__/g, '<u>$1</u>');
@@ -2429,7 +2542,7 @@ function renderNoteBody(body, noteId, fromLine){
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(t)){ html += '<hr class="md-hr">'; any = true; continue; }
     any = true; let m;
     if (m = t.match(IMG_RE)){ html += `<div class="md-img-wrap" ${style}><img class="md-img" data-img="${m[1]}" alt="첨부 사진"></div>`; continue; }
-    if (m = t.match(/^(#{1,3})\s+(.*)$/)){ html += `<div class="md-h h${m[1].length}" ${style}>${inlineMd(m[2])}</div>`; continue; }
+    if (m = t.match(/^(#{1,3})\s+(.*)$/)){ html += `<div class="md-h h${m[1].length}" data-hl="${idx}" ${style}>${inlineMd(m[2])}</div>`; continue; }
     if (m = t.match(/^(?:[-•]\s+)?\[([ xX])\]\s+(.*)$/)){ const on = m[1] !== ' '; html += `<label class="md-chk ${on?'on':''}" ${style}><input type="checkbox" ${on?'checked':''} data-act="note-chk" data-id="${noteId}" data-line="${idx}"><span>${inlineMd(m[2])}</span></label>`; continue; }
     { const nm = numMarker(t); if (nm){ const c = t.slice(nm.mk.length); html += `<div class="md-li" ${style}><span class="md-mk num">${esc(numLabel(nm.style, nm.num))}</span><span>${inlineMd(c)}</span></div>`; continue; } }
     if (m = t.match(/^[-•]\s+(.*)$/)){ html += `<div class="md-li" ${style}><span class="md-mk">•</span><span>${inlineMd(m[1])}</span></div>`; continue; }
@@ -2471,11 +2584,11 @@ function noteRowHtml(n, depth){
     </span></div>`;
 }
 function searchResults(q){
-  const ql = q.trim().toLowerCase();
-  const hits = state.notes.filter(n => !n.trashed && ((noteTitle(n)).toLowerCase().includes(ql) || (n.body||'').toLowerCase().includes(ql)))
+  const hits = state.notes.filter(n => !n.trashed && noteMatches(n, q))
     .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   if (!hits.length) return '<div class="empty" style="margin:8px">검색 결과가 없어요.</div>';
-  return hits.map(n => `<div class="tree-row note-row ${ui.noteSel===n.id?'sel':''}">
+  const tg = tagQuery(q);
+  return (tg ? `<div class="tree-sec">#${esc(tg)} 태그 메모 ${hits.length}개</div>` : '') + hits.map(n => `<div class="tree-row note-row ${ui.noteSel===n.id?'sel':''}">
     <span class="tw-chev"></span>
     <button class="tw-main" data-act="open-note" data-id="${n.id}"><span class="tw-ic note">${ICON.notes}</span><span class="tw-name">${esc(noteTitle(n))}</span>${n.folderId?`<span class="tw-count">${esc(folderPath(n.folderId))}</span>`:''}</button>
     <span class="tw-acts">
@@ -2511,13 +2624,13 @@ function treePanel(){
       <button class="btn sm ${ui.notesTrash?'primary':''}" data-act="notes-trash" title="휴지통" aria-label="휴지통">${ICON.trash}</button>
     </div>
     <div class="tree-search">
-      <input class="inp" data-search value="${esc(ui.noteSearch)}" placeholder="메모 검색 (제목·내용)" autocomplete="off">
+      <input class="inp" data-search value="${esc(ui.noteSearch)}" placeholder="메모 검색 (제목·내용·#태그)" autocomplete="off">
       ${searching ? `<button class="icon-btn" data-act="search-clear" aria-label="검색 지우기">${ICON.x}</button>` : ''}
     </div>
     <div class="tree-scroll">
       ${searching ? searchResults(ui.noteSearch)
         : empty ? '<div class="empty" style="margin:8px">폴더나 메모를 만들어 시작하세요.</div>'
-        : pinnedSection() + folderTreeHtml('', 0) + rootNotes.map(n => noteRowHtml(n, 0)).join('') + folderDbs('').map(db => dbRowHtml(db, 0)).join('')}
+        : pinnedSection() + tagSection() + folderTreeHtml('', 0) + rootNotes.map(n => noteRowHtml(n, 0)).join('') + folderDbs('').map(db => dbRowHtml(db, 0)).join('')}
     </div></div>`;
 }
 function trashPanel(){
@@ -2729,10 +2842,24 @@ function saveNote(auto){
   if (!(d.body||'').trim()){ if (auto){ closeModal(); return; } toast('내용을 입력해 주세요'); return; }
   const nt = { id:d.id, title: noteTitle({ body:d.body }), body: d.body || '', folderId: d.folderId || '' };
   const i = state.notes.findIndex(n => n.id === d.id);
+  const prevTitle = i >= 0 ? noteTitle(state.notes[i]) : null;
   if (i >= 0) state.notes[i] = { ...state.notes[i], ...nt }; else state.notes.push(nt);   // 고정·순서 등 기존 속성 유지
+  const relinked = prevTitle ? relinkTitle(prevTitle, nt.title, nt.id) : 0;
+  if (relinked){ if (nt.folderId) expandToNote(nt); ui.noteSel = nt.id; save(); closeModal(); render(); toast(`제목이 바뀌어서 다른 메모 ${relinked}개의 링크도 고쳤어요`); return; }
   if (nt.folderId) expandToNote(nt);
   ui.noteSel = nt.id;
   save(); closeModal(); render(); toast(auto ? '메모를 자동 저장했어요' : '메모를 저장했어요');
+}
+function relinkTitle(from, to, selfId){                   // 메모 제목이 바뀌면 [[예전 제목]] 링크를 새 제목으로
+  if (!from || from === to || from === '(제목 없음)' || to === '(제목 없음)') return 0;
+  const re = new RegExp('\\[\\[\\s*' + reEsc(from) + '\\s*\\]\\]', 'g');
+  let k = 0;
+  state.notes.forEach((n, j) => {
+    if (n.id === selfId || !(n.body||'').includes('[[')) return;
+    const nb = n.body.replace(re, '[[' + to + ']]');
+    if (nb !== n.body){ state.notes[j] = { ...n, body: nb }; k++; }
+  });
+  return k;
 }
 /* 본문 편집 도우미 */
 // 번호 서식: 1. → 1) → ① 순환
@@ -2807,17 +2934,27 @@ function insertAtCaret(text){
 function closeLinkMenu(){ const m = document.getElementById('linkMenu'); if (m) m.remove(); }
 let swIdx = 0;
 function swHits(){
-  const q = (document.getElementById('swInput').value || '').trim().toLowerCase();
+  const raw = (document.getElementById('swInput').value || '').trim(), q = raw.toLowerCase();
   let list = state.notes.filter(n => !n.trashed);
-  if (q) list = list.filter(n => noteTitle(n).toLowerCase().includes(q) || (n.body||'').toLowerCase().includes(q));
-  list.sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  if (q) list = list.filter(n => noteMatches(n, raw));
+  const rank = n => { if (!q || tagQuery(raw)) return 3; const t = noteTitle(n).toLowerCase(); return t === q ? 0 : t.startsWith(q) ? 1 : t.includes(q) ? 2 : 3; };
+  list.sort((a,b) => rank(a) - rank(b) || (b.updatedAt||0) - (a.updatedAt||0));
   return list.slice(0, 12);
+}
+function swNew(title){
+  closeSwitcher(); if (modal) closeModal();
+  const nn = { id:uid(), title, body: title + '\n', folderId:'' };
+  state.notes.push(nn); save();
+  ui.view = 'notes'; ui.notesTrash = false; ui.noteSel = nn.id; ui.noteSearch = '';
+  openNote(nn.id);
 }
 function swRender(){
   swIdx = 0; const hits = swHits();
-  document.getElementById('swList').innerHTML = hits.length
-    ? hits.map((n,i) => `<button class="sw-item ${i===0?'on':''}" data-act="sw-open" data-id="${n.id}"><span class="sw-t">${esc(noteTitle(n))}</span>${n.folderId?`<span class="sw-f">${esc(folderPath(n.folderId))}</span>`:''}</button>`).join('')
-    : '<div class="sw-empty">메모가 없어요</div>';
+  const raw = (document.getElementById('swInput').value || '').trim();
+  const canNew = raw && !tagQuery(raw) && !state.notes.some(n => !n.trashed && noteTitle(n).toLowerCase() === raw.toLowerCase());
+  const html = hits.map((n,i) => `<button class="sw-item ${i===0?'on':''}" data-act="sw-open" data-id="${n.id}"><span class="sw-t">${esc(noteTitle(n))}</span>${n.folderId?`<span class="sw-f">${esc(folderPath(n.folderId))}</span>`:''}</button>`).join('')
+    + (canNew ? `<button class="sw-item ${hits.length?'':'on'}" data-act="sw-new" data-title="${esc(raw)}"><span class="qe-badge new">+ 새 메모</span><span class="sw-t">${esc(raw)}</span></button>` : '');
+  document.getElementById('swList').innerHTML = html || '<div class="sw-empty">메모가 없어요</div>';
 }
 function swHi(){ const items=[...document.querySelectorAll('.sw-item')]; items.forEach((x,i)=>x.classList.toggle('on',i===swIdx)); if(items[swIdx]) items[swIdx].scrollIntoView({block:'nearest'}); }
 function swOpen(id){
@@ -2830,7 +2967,7 @@ function closeSwitcher(){ const el = document.getElementById('switcher'); if (el
 function openSwitcher(){
   if (document.getElementById('switcher')) return;
   const ov = document.createElement('div'); ov.className = 'sw-overlay'; ov.id = 'switcher';
-  ov.innerHTML = `<div class="sw-box"><input class="inp sw-input" id="swInput" placeholder="메모로 이동 — 제목·내용 검색 (↑↓ Enter)" autocomplete="off"><div class="sw-list" id="swList"></div></div>`;
+  ov.innerHTML = `<div class="sw-box"><input class="inp sw-input" id="swInput" placeholder="메모 빠르게 찾기 — 제목·내용·#태그 (↑↓ Enter)" autocomplete="off"><div class="sw-list" id="swList"></div></div>`;
   document.body.appendChild(ov);
   ov.addEventListener('mousedown', e => { if (e.target === ov) closeSwitcher(); });
   const inp = document.getElementById('swInput');
@@ -2839,7 +2976,7 @@ function openSwitcher(){
     const items = [...document.querySelectorAll('.sw-item')];
     if (e.key === 'ArrowDown'){ e.preventDefault(); swIdx = Math.min(items.length-1, swIdx+1); swHi(); }
     else if (e.key === 'ArrowUp'){ e.preventDefault(); swIdx = Math.max(0, swIdx-1); swHi(); }
-    else if (e.key === 'Enter'){ e.preventDefault(); if (items[swIdx]) swOpen(items[swIdx].dataset.id); }
+    else if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); const it = items[swIdx]; if (it){ if (it.dataset.act === 'sw-new') swNew(it.dataset.title); else swOpen(it.dataset.id); } }
     else if (e.key === 'Escape'){ e.preventDefault(); closeSwitcher(); }
   });
   swRender(); inp.focus();
@@ -2949,7 +3086,7 @@ function openLinkMenu(){
   const q = document.getElementById('linkQ'); q.addEventListener('input', list); q.focus();
 }
 /* ---------- 슬래시(/) 명령 ---------- */
-let slashAt = -1, slashIdx = 0;
+let slashAt = -1, slashIdx = 0, slashMode = 'cmd';   // cmd: / 명령, link: [[메모, tag: #태그
 function slashCmds(){
   return [
     { badge:'#',  label:'제목',       run:()=>mdMark('h') },
@@ -2978,22 +3115,39 @@ function slashQuery(){                                       // 현재 '/쿼리'
   const c = ta.selectionStart;
   if (c < slashAt + 1) return null;
   const seg = ta.value.slice(slashAt, c);
+  if (slashMode === 'link') return /^\[\[[^\[\]\n]*$/.test(seg) ? seg.slice(2) : null;
+  if (slashMode === 'tag') return /^#[0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ_]*$/.test(seg) ? seg.slice(1) : null;
   if (!/^\/[^\s\/]*$/.test(seg)) return null;                // 공백·슬래시가 들어오면 취소
-  return seg.slice(1).toLowerCase();
+  return seg.slice(1);
 }
 function slashFiltered(){
-  const q = slashQuery(); if (q == null) return null;
+  const raw = slashQuery(); if (raw == null) return null;
+  const q = raw.trim().toLowerCase();
+  if (slashMode === 'link'){
+    const cur = modal && modal.draft ? modal.draft.id : '';
+    const seen = new Set(), out = [];
+    const notes = state.notes.filter(n => !n.trashed && n.id !== cur).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+    for (const n of notes){ const t = noteTitle(n); if (t === '(제목 없음)' || seen.has(t)) continue; seen.add(t);
+      const tl = t.toLowerCase(); if (q && !tl.includes(q)) continue; out.push({ badge:'↗', label:t, ins:t, pre: q && tl.startsWith(q) }); }
+    out.sort((a,b) => (b.pre?1:0) - (a.pre?1:0));
+    const list = out.slice(0, 8);
+    if (q && !seen.has(raw.trim()) && ![...seen].some(t => t.toLowerCase() === q)) list.push({ badge:'+', label:`새 메모로 연결: ${raw.trim()}`, ins:raw.trim() });
+    return list;
+  }
+  if (slashMode === 'tag'){
+    return allTags().map(([t]) => t).filter(t => t.toLowerCase().startsWith(q) && t.toLowerCase() !== q).slice(0, 8).map(t => ({ badge:'#', label:t, ins:t }));
+  }
   const all = slashCmds();
   if (!q) return all;
   const hit = all.filter(c => c.label.toLowerCase().includes(q));
   hit.sort((a, b) => (b.label.toLowerCase().startsWith(q) ? 1 : 0) - (a.label.toLowerCase().startsWith(q) ? 1 : 0));  // 접두어 일치 우선
   return hit;
 }
-function closeSlash(){ slashAt = -1; const m = document.getElementById('slashMenu'); if (m) m.remove(); }
+function closeSlash(){ slashAt = -1; slashMode = 'cmd'; const m = document.getElementById('slashMenu'); if (m) m.remove(); }
 function openSlash(){
   const ex = document.getElementById('slashMenu'); if (ex) ex.remove();   // slashAt은 유지(호출자가 막 설정함)
   const ta = document.querySelector('[data-f="body"]'); if (!ta) return;
-  const box = document.createElement('div'); box.className = 'link-menu slash-menu'; box.id = 'slashMenu';
+  const box = document.createElement('div'); box.className = 'link-menu slash-menu' + (slashMode === 'link' ? ' wide' : ''); box.id = 'slashMenu';
   const r = ta.getBoundingClientRect();
   const before = ta.value.slice(0, slashAt);
   const lineNo = before.length - before.replace(/\n/g, '').length;   // '\n' 개수 = 줄 인덱스
@@ -3008,7 +3162,8 @@ function renderSlash(){
   const box = document.getElementById('slashMenu'); if (!box) return;
   const list = slashFiltered();
   if (!list){ closeSlash(); return; }
-  if (!list.length){ box.innerHTML = '<div class="link-empty">명령 없음</div>'; return; }
+  box.hidden = !list.length && slashMode === 'tag';          // 태그 후보가 없으면 조용히 숨김
+  if (!list.length){ box.innerHTML = `<div class="link-empty">${slashMode === 'link' ? '연결할 메모 제목을 입력하세요' : '명령 없음'}</div>`; return; }
   if (slashIdx >= list.length) slashIdx = list.length - 1;
   if (slashIdx < 0) slashIdx = 0;
   box.innerHTML = list.map((c, i) => `<button class="link-item slash-item ${i===slashIdx?'on':''}" data-act="slash-run" data-si="${i}"><span class="si-badge">${esc(c.badge)}</span><span>${esc(c.label)}</span></button>`).join('');
@@ -3018,6 +3173,14 @@ function runSlash(i){
   const list = slashFiltered(), ta = document.querySelector('[data-f="body"]');
   if (!list || !list[i] || !ta){ closeSlash(); return; }
   const cmd = list[i], c = ta.selectionStart, v = ta.value;
+  if (slashMode !== 'cmd'){                                  // [[메모]] / #태그 넣기
+    let end = c, ins;
+    if (slashMode === 'link'){ if (v.slice(c, c+2) === ']]') end = c + 2; ins = '[[' + cmd.ins + ']]'; }
+    else ins = '#' + cmd.ins + (v[c] === ' ' ? '' : ' ');
+    const nv = v.slice(0, slashAt) + ins + v.slice(end), at = slashAt + ins.length;
+    ta.value = nv; if (modal) modal.draft.body = nv;
+    closeSlash(); ta.focus(); ta.setSelectionRange(at, at); syncHl(ta); return;
+  }
   const nv = v.slice(0, slashAt) + v.slice(c);               // '/쿼리' 삭제
   ta.value = nv; if (modal) modal.draft.body = nv;
   ta.setSelectionRange(slashAt, slashAt);
@@ -3027,6 +3190,8 @@ function runSlash(i){
 function updateSlash(ta){                                    // 본문 입력 때마다 호출
   if (slashAt >= 0){ if (slashQuery() == null) closeSlash(); else renderSlash(); return; }
   const c = ta.selectionStart, v = ta.value;
+  if (c > 1 && v[c-1] === '[' && v[c-2] === '['){ slashMode = 'link'; slashAt = c - 2; openSlash(); return; }
+  if (c > 0 && v[c-1] === '#' && v[c-2] === ' ' && allTags().length){ slashMode = 'tag'; slashAt = c - 1; openSlash(); return; }
   if (c > 0 && v[c-1] === '/'){
     const b = v[c-2];
     if (b === undefined || b === '\n' || b === ' '){ slashAt = c - 1; openSlash(); }
@@ -3189,14 +3354,14 @@ function stepPeriod(dir){
 }
 document.addEventListener('keydown', e => {
   const t = e.target;
-  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyP'){ e.preventDefault(); openSwitcher(); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.code === 'KeyP' || e.code === 'KeyO')){ e.preventDefault(); openSwitcher(); return; }
   if (document.getElementById('switcher')) return;   // 전환창이 자체 키 처리
   if (document.getElementById('quickEvent')) return; // 빠른 일정 창이 자체 키 처리
   if (quick){
     if (e.key === 'Escape'){ e.preventDefault(); closeQuick(); return; }
     if (e.key === 'Enter' && !e.isComposing && t.id === 'quick-inp'){ e.preventDefault(); saveQuick(); return; }
   }
-  if (document.getElementById('slashMenu')){                 // 슬래시 메뉴가 열려 있으면 먼저 처리
+  if (document.getElementById('slashMenu') && !document.getElementById('slashMenu').hidden){   // 슬래시·링크·태그 메뉴가 열려 있으면 먼저 처리
     if (e.key === 'ArrowDown'){ e.preventDefault(); const l = slashFiltered(); if (l){ slashIdx = Math.min(l.length-1, slashIdx+1); renderSlash(); } return; }
     if (e.key === 'ArrowUp'){ e.preventDefault(); slashIdx = Math.max(0, slashIdx-1); renderSlash(); return; }
     if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); runSlash(slashIdx); return; }
