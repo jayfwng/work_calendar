@@ -783,6 +783,18 @@ nav.tabs button.on{font-weight:600}
 .lb-row{gap:10px}
 .lb-row .inp{flex:1;min-width:0;padding:7px 10px;font-size:14px}
 .lb-row .lb-n{font-size:12px;color:var(--muted);min-width:34px;text-align:right}
+
+/* 색 편집 칸 (v2.30) */
+.label-row{display:flex;align-items:center;justify-content:space-between}
+.link-btn{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:6px}
+.link-btn:hover{background:var(--accent-weak)}
+.color-edit{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface)}
+.ce-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ce-row:last-of-type{border-bottom:0}
+.ce-row .dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.ce-row .inp{flex:1;min-width:0;padding:6px 10px;font-size:14px}
+.ce-base{font-size:12px;color:var(--muted);min-width:64px;text-align:center}
+.ce-note{font-size:12px;color:var(--muted);margin:6px 0 2px}
 </style>
 </head>
 <body>
@@ -1425,10 +1437,16 @@ function colorField(cur){
   const all = [...COLORS, ...custom];
   for (const c of [...state.labels.filter(l => l.name).map(l => l.color), normC(cur)])   // 다른 기기에서 이름 붙인 색·지금 일정의 색도 고를 수 있게
     if (/^#[0-9a-f]{6}$/.test(c) && !all.includes(c)) all.push(c);
-  const sw = c => labelOf(c) ? `<button class="sw sw-named ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" title="${esc(labelOf(c))}"><span class="dot"></span>${esc(labelOf(c))}${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>` : `<button class="sw ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" aria-label="색상 ${c}">${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>`;
-  return `<div class="field"><div class="label">색상</div><div class="swatches">${all.map(sw).join('')}
+  const sw = c => labelOf(c) ? `<button class="sw sw-named ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" title="${esc(labelOf(c))}"><span class="dot"></span>${esc(labelOf(c))}</button>` : `<button class="sw ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" aria-label="색상 ${c}"></button>`;
+  const editing = !!(modal && modal.colorEdit);
+  const editRows = editing ? `<div class="color-edit">${all.map(c => `<div class="ce-row" style="--c:${c}"><span class="dot"></span>
+      <input class="inp" data-label-color="${c}" value="${esc(labelOf(c))}" maxlength="30" placeholder="이름 없음" aria-label="색 이름">
+      ${custom.includes(c) ? `<button class="btn sm danger" data-act="color-del" data-v="${c}">삭제</button>` : `<span class="ce-base">${COLORS.includes(c) ? '기본 색' : '다른 기기 색'}</span>`}</div>`).join('')}
+      <p class="ce-note">이름은 바로 저장돼요. 색을 지워도 이미 그 색인 일정은 그대로예요.</p></div>` : '';
+  return `<div class="field"><div class="label label-row">색상<button class="link-btn" data-act="color-edit" aria-expanded="${editing}">${editing ? '완료' : '편집'}</button></div><div class="swatches">${all.map(sw).join('')}
     <label class="sw sw-add" title="색 직접 고르기"><span>+</span><input type="color" data-color-add value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#2f6fed'}"></label></div>
-    ${/^#[0-9a-f]{6}$/i.test(cur) ? `<div class="sw-name" style="--c:${esc(cur)}"><span class="dot"></span><input class="inp" data-label-color="${esc(normC(cur))}" value="${esc(labelOf(cur))}" maxlength="30" placeholder="이 색의 이름 (예: 업무, 개인, 입찰)" aria-label="선택한 색의 이름"></div>` : ''}</div>`;
+    ${editRows}
+    ${!editing && /^#[0-9a-f]{6}$/i.test(cur) ? `<div class="sw-name" style="--c:${esc(cur)}"><span class="dot"></span><input class="inp" data-label-color="${esc(normC(cur))}" value="${esc(labelOf(cur))}" maxlength="30" placeholder="이 색의 이름 (예: 업무, 개인, 입찰)" aria-label="선택한 색의 이름"></div>` : ''}</div>`;
 }
 function addCustomColor(hex){
   hex = (hex || '').toLowerCase();
@@ -2126,6 +2144,7 @@ document.addEventListener('click', e => {
     case 'undo': doUndo(); break;
     case 'tip-close': try { localStorage.setItem('workcal.tip1','1'); } catch(err){} render(); break;
     case 'color': modal.draft.color = el.dataset.v; renderModal(); break;
+    case 'color-edit': modal.colorEdit = !modal.colorEdit; renderModal(); break;
     case 'toggle-color': {
       const c = normC(el.dataset.v);
       if (el.classList.contains('lg-chip')){                 // 이름표: 한 번 누르면 숨기기/보이기, 두 번 누르면 그 색만 보기
@@ -2136,6 +2155,8 @@ document.addEventListener('click', e => {
     case 'show-all-colors': state.settings.hiddenColors = []; persist(); render(); break;
     case 'color-del': {
       e.stopPropagation();
+      const used = state.events.filter(x => normC(x.color) === el.dataset.v).length;
+      if (!confirm(`이 색을 목록에서 지울까요?${labelOf(el.dataset.v) ? ` (이름: ${labelOf(el.dataset.v)})` : ''}${used ? `\n이 색 일정 ${used}개는 그대로 남아요.` : ''}`)) break;
       state.settings.customColors = (state.settings.customColors||[]).filter(c => c !== el.dataset.v);
       if (modal && modal.draft.color === el.dataset.v) modal.draft.color = COLORS[0];
       persist(); renderModal(); break;
