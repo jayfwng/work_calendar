@@ -15,6 +15,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script src="config.js"></script>
+<script src="vendor/codemirror.js"></script>
 <style>
 :root{
   /* 현장 업무수첩: 녹회색 종이 · 녹흑 잉크 · 안전 녹색 */
@@ -728,6 +729,42 @@ nav.tabs button.on{font-weight:600}
 .note-preview .pv-title{font-size:1.25em;font-weight:700;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .note-preview a,.note-preview input,.note-preview label,.note-preview img{pointer-events:none}
 @media (max-width:760px){ .md-toolbar .prev-btn,.note-preview{display:none} .note-split.on{flex-direction:column} }
+
+/* ---------- 메모 편집기: 라이브 미리보기 (v2.26) ---------- */
+.note-cm{display:flex;min-height:46vh;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+@media (min-width:1024px){ .note-cm{min-height:58vh} }
+.note-cm:focus-within{border-color:var(--accent)}
+.backdrop.inline-pane .note-cm,.backdrop.fullpage .note-cm{flex:1;min-height:0}
+.note-split:has(.note-cm){display:flex;flex-direction:column}
+.backdrop:not(.inline-pane):not(.fullpage) .note-cm{max-height:70vh}
+.note-cm .cm-editor{flex:1;min-width:0;height:auto;outline:none;color:var(--text)}
+.note-cm .cm-editor.cm-focused{outline:none}
+.note-cm .cm-scroller{font-family:inherit;font-size:var(--note-fs);line-height:1.65;overflow:auto}
+.note-cm .cm-content{padding:9px 13px 40px;caret-color:var(--text);min-height:100%}
+.note-cm .cm-line{padding:0}
+.note-cm .cm-placeholder{color:var(--muted)}
+.note-cm .cm-content ::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.cm-ln-title{font-size:1.28em;font-weight:700;line-height:1.5;padding-bottom:4px !important}
+.cm-ln-h1{font-size:1.2em;font-weight:700}
+.cm-ln-h2{font-size:1.1em;font-weight:700}
+.cm-ln-h3{font-size:1.02em;font-weight:700}
+.cm-mk{color:var(--muted);opacity:.6;font-weight:400}
+.cm-b{font-weight:700}
+.cm-u{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+.cm-hl{background:#ffe88a;color:#4a3b00;border-radius:3px;padding:0 1px}
+:root[data-theme="dark"] .cm-hl{background:#6b5a12;color:#ffe88a}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .cm-hl{background:#6b5a12;color:#ffe88a} }
+.cm-link{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent);text-underline-offset:3px}
+.cm-tag{color:var(--accent);background:var(--accent-weak);border-radius:5px;padding:0 3px}
+.cm-num,.cm-chk{color:var(--accent)}
+.cm-bul{color:var(--accent);font-weight:700}
+.cm-chkw{width:15px;height:15px;margin:0 7px 0 1px;vertical-align:-2px;accent-color:var(--accent);cursor:pointer}
+.cm-ln-done{color:var(--muted);text-decoration:line-through}
+.cm-imgw{display:block;padding:4px 0}
+.cm-img{display:block;max-width:100%;max-height:420px;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:var(--surface)}
+.cm-img:not([src]){width:200px;height:110px}
+.cm-imgw.miss{display:inline-block;color:var(--muted);font-size:13px;border:1px dashed var(--line);padding:8px 10px;border-radius:6px}
+.cm-hr{display:inline-block;width:100%;height:0;border-top:1px solid var(--line);vertical-align:middle}
 </style>
 </head>
 <body>
@@ -746,7 +783,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.25';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.26';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1322,7 +1359,7 @@ function addCustomColor(hex){
 }
 function renderModal(){
   const root = document.getElementById('sheet-root');
-  if (!modal){ root.innerHTML = ''; return; }
+  if (!modal){ cmDestroy(); root.innerHTML = ''; return; }
   const d = modal.draft;
   let body;
   if (modal.type === 'event'){
@@ -1414,17 +1451,17 @@ function renderModal(){
       <button class="btn sm" data-act="md-hr" title="구분선">─</button>
       <button class="btn sm" data-act="md-img" title="사진 넣기 (캡처는 Ctrl+V로 붙여넣기)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg></button>
       <input type="file" id="imgPick" accept="image/*" multiple hidden>
-      <button class="btn sm prev-btn ${ui.notePreview?'on':''}" data-act="note-preview" aria-pressed="${ui.notePreview}" title="편집하면서 옆에서 결과 보기">${ICON.notes||''}미리보기</button>
+      ${CMX ? '' : `<button class="btn sm prev-btn ${ui.notePreview?'on':''}" data-act="note-preview" aria-pressed="${ui.notePreview}" title="편집하면서 옆에서 결과 보기">${ICON.notes||''}미리보기</button>`}
     </div>
-    <div class="note-split${ui.notePreview?' on':''}">
+    ${CMX ? `<div class="note-split"><div class="note-cm" id="noteCm"></div></div>` : `<div class="note-split${ui.notePreview?' on':''}">
     <div class="hl-wrap">
       <div class="hl-backdrop" id="noteHl" aria-hidden="true">${highlightSource(d.body||'')}</div>
       <textarea class="inp note-area note-body-ta hl-ta" data-f="body" spellcheck="false" placeholder="첫 줄이 제목이 돼요.&#10;그 아래에 내용을 적으세요.">${esc(d.body||'')}</textarea>
     </div>
     ${ui.notePreview ? `<div class="note-preview md-view" id="notePrev" aria-label="미리보기">${previewHtml(d)}</div>` : ''}
     </div>
-    <div class="img-strip" id="imgStrip">${imgStripHtml(d.body)}</div>
-    <div class="hint"><b>/</b> 명령 · Enter 목록 자동 이어쓰기 · Tab 들여쓰기 · 캡처는 Ctrl+V · Ctrl+Enter / Ctrl+S 저장</div>
+    <div class="img-strip" id="imgStrip">${imgStripHtml(d.body)}</div>`}
+    <div class="hint"><b>/</b> 명령 · <b>[[</b> 메모 링크 · Enter 목록 자동 이어쓰기 · Tab 들여쓰기 · 캡처는 Ctrl+V · Ctrl+Enter / Ctrl+S 저장</div>
     <div class="actions">
       ${modal.isNew ? '' : '<button class="btn danger" data-act="del-note">삭제</button>'}
       <button class="btn" data-act="save-note-tpl">템플릿으로 저장</button>
@@ -1510,8 +1547,11 @@ function renderModal(){
   if (modal.draft && modal.orig === undefined) modal.orig = JSON.stringify(modal.draft);
   const inline = modal.type === 'note' && ui.view === 'notes' && isDesk();       // 컴퓨터 메모: 오른쪽 읽기 자리에서 바로 편집
   const full = !isDesk() && (modal.type === 'note' || modal.type === 'note-view'); // 폰 메모: 팝업 대신 전체 화면
+  const keepCm = cmView && modal.type === 'note' && cmView.dom.isConnected ? cmView.dom : null;
+  if (keepCm) keepCm.remove();                               // 다시 그려도 편집 중인 내용·커서·되돌리기 유지
   root.innerHTML = `<div class="backdrop ${inline?'inline-pane':''} ${full?'fullpage':''}" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   if (inline) placeInline();
+  if (modal.type === 'note') mountNoteEditor(keepCm); else cmDestroy();
 }
 function placeInline(){                                       // 편집 창을 메모 읽기 영역 위에 정확히 겹치기
   const bd = document.querySelector('.backdrop.inline-pane'), pane = document.querySelector('.notes-pane');
@@ -1769,7 +1809,7 @@ document.addEventListener('dblclick', e => {                // 메모 본문을 
 });
 document.addEventListener('click', e => {
   if (e.target.id === 'fab' || e.target.closest('#fab')){ openEvent(null, fabDate()); return; }
-  if (e.target.matches && e.target.matches('img.md-img[src], .img-strip img[src]')){ openLightbox(e.target.src); return; }
+  if (e.target.matches && e.target.matches('img.md-img[src], .img-strip img[src], img.cm-img[src]')){ openLightbox(e.target.src); return; }
   if (e.target.closest && e.target.closest('.lightbox')){ e.target.closest('.lightbox').remove(); return; }
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -2382,6 +2422,7 @@ document.addEventListener('input', e => {
     return;
   }
   if (!modal) return;
+  if (t.dataset.f === 'body' && cmView && t === cmView.contentDOM) return;   // 새 편집기는 자체 갱신
   if (t.dataset.f){ modal.draft[t.dataset.f] = t.value; if (t.dataset.f === 'body'){ if (t.value.includes('img:') || document.querySelector('#imgStrip img')) renderImgStrip(); const hl = document.getElementById('noteHl'); if (hl){ schedulePreview(); hl.innerHTML = highlightSource(t.value); hl.scrollTop = t.scrollTop; } updateSlash(t); } }
   else if (t.dataset.timePart){ recomputeTime(); }
   else if (t.dataset.nstep){ modal.draft.steps[Number(t.dataset.i)][t.dataset.nstep] = t.value; }
@@ -3199,11 +3240,16 @@ function openSlash(){
   const ta = document.querySelector('[data-f="body"]'); if (!ta) return;
   const box = document.createElement('div'); box.className = 'link-menu slash-menu' + (slashMode === 'link' ? ' wide' : ''); box.id = 'slashMenu';
   const r = ta.getBoundingClientRect();
-  const before = ta.value.slice(0, slashAt);
-  const lineNo = before.length - before.replace(/\n/g, '').length;   // '\n' 개수 = 줄 인덱스
-  const lh = parseFloat(getComputedStyle(ta).lineHeight) || 27;
-  const y = r.top + 9 + (lineNo + 1) * lh - ta.scrollTop;
-  box.style.left = Math.round(Math.max(8, Math.min(r.left + 11, innerWidth - 232))) + 'px';
+  let x = r.left + 11, y;
+  const cc = cmView && cmView.coordsAtPos(slashAt);
+  if (cc){ x = cc.left - 4; y = cc.bottom + 4; }
+  else {
+    const before = ta.value.slice(0, slashAt);
+    const lineNo = before.length - before.replace(/\n/g, '').length;   // '\n' 개수 = 줄 인덱스
+    const lh = parseFloat(getComputedStyle(ta).lineHeight) || 27;
+    y = r.top + 9 + (lineNo + 1) * lh - ta.scrollTop;
+  }
+  box.style.left = Math.round(Math.max(8, Math.min(x, innerWidth - (slashMode === 'link' ? 308 : 232)))) + 'px';
   box.style.top = Math.round(Math.max(8, Math.min(y, innerHeight - 40))) + 'px';
   document.body.appendChild(box);
   slashIdx = 0; renderSlash();
@@ -3246,6 +3292,161 @@ function updateSlash(ta){                                    // 본문 입력 �
     const b = v[c-2];
     if (b === undefined || b === '\n' || b === ' '){ slashAt = c - 1; openSlash(); }
   }
+}
+
+/* ====================== 메모 편집기: 라이브 미리보기 (CodeMirror, v2.26) ======================
+   굵게·밑줄·하이라이트·링크·사진·체크박스가 편집창 안에서 바로 보이고, 서식 기호(**, ==, [[ ]] 등)는
+   커서가 있는 줄에서만 보인다. 기존 편집 도우미(자동 목록, Tab, / 명령, [[ 링크, # 태그, 캡처 붙여넣기,
+   툴바)는 textarea처럼 쓸 수 있게 편집 칸에 value / selectionStart / setSelectionRange 등을 붙여서 그대로 동작. */
+const CMX = window.CM || null;
+let cmView = null;
+function cmDestroy(){ if (cmView){ cmView.destroy(); cmView = null; } }
+function cmSetValue(nv){                                     // 바뀐 부분만 교체 → 커서·되돌리기 자연스럽게
+  const cur = cmView.state.doc.toString(); nv = String(nv);
+  if (nv === cur) return;
+  let a = 0; while (a < cur.length && a < nv.length && cur[a] === nv[a]) a++;
+  let b = 0; while (b < cur.length - a && b < nv.length - a && cur[cur.length-1-b] === nv[nv.length-1-b]) b++;
+  cmView.dispatch({ changes: { from:a, to:cur.length - b, insert:nv.slice(a, nv.length - b) } });
+}
+function cmShimify(el){
+  const L = () => cmView.state.doc.length, cl = x => Math.max(0, Math.min(L(), x|0));
+  Object.defineProperties(el, {
+    value:          { configurable:true, get(){ return cmView ? cmView.state.doc.toString() : ''; }, set(v){ if (cmView) cmSetValue(v); } },
+    selectionStart: { configurable:true, get(){ return cmView ? cmView.state.selection.main.from : 0; } },
+    selectionEnd:   { configurable:true, get(){ return cmView ? cmView.state.selection.main.to : 0; } },
+    scrollTop:      { configurable:true, get(){ return cmView ? cmView.scrollDOM.scrollTop : 0; }, set(v){ if (cmView) cmView.scrollDOM.scrollTop = v; } },
+    scrollHeight:   { configurable:true, get(){ return cmView ? cmView.scrollDOM.scrollHeight : 0; } },
+    clientHeight:   { configurable:true, get(){ return cmView ? cmView.scrollDOM.clientHeight : 0; } },
+  });
+  el.setSelectionRange = (a, b) => { if (cmView) cmView.dispatch({ selection:{ anchor:cl(a), head:cl(b == null ? a : b) }, scrollIntoView:true }); };
+}
+function cmAfterChange(){
+  schedulePreview();
+}
+let cmLive = null;
+function cmBuildLive(){
+  const { ViewPlugin, Decoration, WidgetType } = CMX;
+  class ImgW extends WidgetType {
+    constructor(id){ super(); this.id = id; }
+    eq(o){ return o.id === this.id; }
+    toDOM(view){
+      const w = document.createElement('span'); w.className = 'cm-imgw';
+      const im = document.createElement('img'); im.className = 'cm-img'; im.alt = '첨부 사진'; w.appendChild(im);
+      imgUrl(this.id).then(u => {
+        if (u){ im.onload = () => view.requestMeasure(); im.src = u; }
+        else { w.classList.add('miss'); w.textContent = '🖼 ' + (imgMiss.get(this.id) || '사진을 불러오지 못했어요'); view.requestMeasure(); }
+      });
+      return w;
+    }
+    ignoreEvent(){ return false; }
+  }
+  class ChkW extends WidgetType {
+    constructor(on, pos){ super(); this.on = on; this.pos = pos; }
+    eq(o){ return o.on === this.on && o.pos === this.pos; }
+    toDOM(view){
+      const c = document.createElement('input'); c.type = 'checkbox'; c.className = 'cm-chkw'; c.checked = this.on; c.tabIndex = -1;
+      c.setAttribute('aria-label', this.on ? '완료됨' : '할 일');
+      c.addEventListener('mousedown', e => {
+        e.preventDefault();
+        const p = this.pos, ch = view.state.doc.sliceString(p, p+1);
+        view.dispatch({ changes:{ from:p, to:p+1, insert: ch === ' ' ? 'x' : ' ' }, userEvent:'input.check' });
+      });
+      return c;
+    }
+    ignoreEvent(){ return true; }
+  }
+  class TextW extends WidgetType {
+    constructor(txt, cls){ super(); this.txt = txt; this.cls = cls; }
+    eq(o){ return o.txt === this.txt && o.cls === this.cls; }
+    toDOM(){ const s = document.createElement('span'); s.className = this.cls; s.textContent = this.txt; return s; }
+    ignoreEvent(){ return false; }
+  }
+  const hide = Decoration.replace({});
+  const mk = Decoration.mark({ class:'cm-mk' });
+  const M = cls => Decoration.mark({ class:cls });
+  const LN = cls => Decoration.line({ class:cls });
+  const INL = [
+    [/\*\*([^*\n]+)\*\*/g, 2, 'cm-b'],
+    [/__([^_\n]+)__/g, 2, 'cm-u'],
+    [/==([^=\n]+)==/g, 2, 'cm-hl'],
+    [/\[\[([^\[\]\n]+)\]\]/g, 2, 'cm-link'],
+  ];
+  function build(view){
+    const out = [], st = view.state, doc = st.doc;
+    const active = new Set();
+    for (const r of st.selection.ranges){ const a = doc.lineAt(r.from).number, b = doc.lineAt(r.to).number; for (let n = a; n <= b; n++) active.add(n); }
+    const seen = new Set();
+    for (const { from, to } of view.visibleRanges){
+      for (let pos = from; pos <= to; ){
+        const line = doc.lineAt(pos); pos = line.to + 1;
+        if (seen.has(line.number)) continue; seen.add(line.number);
+        const t = line.text, f = line.from, on = active.has(line.number);
+        if (line.number === 1){ if (t) out.push(LN('cm-ln-title').range(f)); continue; }
+        const tt = t.trim(); let m;
+        if (m = tt.match(IMG_RE)){                           // 사진: 커서 줄이면 원문 + 사진, 아니면 사진만
+          if (on){ out.push(mk.range(f, line.to)); out.push(Decoration.widget({ widget:new ImgW(m[1]), side:1, block:false }).range(line.to)); }
+          else out.push(Decoration.replace({ widget:new ImgW(m[1]) }).range(f, line.to));
+          continue;
+        }
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(tt)){
+          if (on) out.push(mk.range(f, line.to)); else out.push(Decoration.replace({ widget:new TextW('', 'cm-hr') }).range(f, line.to));
+          continue;
+        }
+        if (m = t.match(/^(\s*)(#{1,3})(\s+)/)){
+          out.push(LN('cm-ln-h' + m[2].length).range(f));
+          const a = f + m[1].length, b = a + m[2].length + m[3].length;
+          out.push((on ? mk : hide).range(a, b));
+        } else if (m = t.match(/^(\s*)((?:[-•]\s+)?)\[([ xX])\](\s)/)){
+          const a = f + m[1].length, bx = a + m[2].length, done = m[3] !== ' ';
+          if (done) out.push(LN('cm-ln-done').range(f));
+          if (on) out.push(M('cm-chk').range(a, bx + 4));
+          else out.push(Decoration.replace({ widget:new ChkW(done, bx + 1) }).range(a, bx + 4));
+        } else if (m = t.match(/^(\s*)([-•])(\s)/)){
+          const a = f + m[1].length;
+          if (on) out.push(M('cm-num').range(a, a + 1)); else out.push(Decoration.replace({ widget:new TextW('•', 'cm-bul') }).range(a, a + 1));
+        } else { const nm = numMarker(t); if (nm) out.push(M('cm-num').range(f + nm.indent.length, f + nm.indent.length + nm.mk.length)); }
+        for (const [re, k, cls] of INL){
+          re.lastIndex = 0;
+          while ((m = re.exec(t))){
+            const a = f + m.index, b = a + m[0].length;
+            out.push((on ? mk : hide).range(a, a + k));
+            out.push(M(cls).range(a + k, b - k));
+            out.push((on ? mk : hide).range(b - k, b));
+          }
+        }
+        TAG_RE.lastIndex = 0;
+        while ((m = TAG_RE.exec(t))){ const a = f + m.index + m[1].length; out.push(M('cm-tag').range(a, a + 1 + m[2].length)); }
+      }
+    }
+    try { return Decoration.set(out, true); } catch(e){ return Decoration.none; }
+  }
+  return ViewPlugin.fromClass(class {
+    constructor(view){ this.decorations = build(view); }
+    update(u){ if (u.docChanged || u.viewportChanged || u.selectionSet) this.decorations = build(u.view); }
+  }, { decorations: v => v.decorations });
+}
+function mountNoteEditor(keep){
+  const host = document.getElementById('noteCm');
+  if (!host || !CMX || !modal || modal.type !== 'note'){ cmDestroy(); return; }
+  if (keep && cmView){ host.appendChild(keep); return; }
+  cmDestroy();
+  const { EditorState, EditorView, keymap, history, undo, redo, placeholder } = CMX;
+  if (!cmLive) cmLive = cmBuildLive();
+  cmView = new EditorView({ parent: host, state: EditorState.create({ doc: modal.draft.body || '', extensions: [
+    history(),
+    keymap.of([{ key:'Mod-z', run:undo, preventDefault:true }, { key:'Mod-y', run:redo, preventDefault:true }, { key:'Mod-Shift-z', run:redo, preventDefault:true }]),
+    EditorView.lineWrapping,
+    placeholder('첫 줄이 제목이 돼요.\n그 아래에 내용을 적으세요.'),
+    EditorView.contentAttributes.of({ 'data-f':'body', spellcheck:'false', autocorrect:'off', autocapitalize:'sentences', 'aria-label':'메모 본문' }),
+    cmLive,
+    EditorView.updateListener.of(u => {
+      if (u.docChanged){ if (modal && modal.type === 'note' && modal.draft) modal.draft.body = u.state.doc.toString(); cmAfterChange(); }
+      const typed = u.transactions.some(tr => tr.isUserEvent('input.type') || tr.isUserEvent('delete') || tr.isUserEvent('input.paste'));
+      if (typed) updateSlash(cmView.contentDOM);
+      else if (u.selectionSet && slashAt >= 0 && slashQuery() == null) closeSlash();
+    }),
+  ] }) });
+  cmShimify(cmView.contentDOM);
 }
 function expandToNote(n){ let fid = n.folderId; let g = 0; while (fid && g++ < 50){ ui.folderOpen.add(fid); const f = folderById(fid); fid = f ? f.parentId : ''; } }
 function mdMark(kind){
@@ -3636,17 +3837,17 @@ function openLightbox(src){
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ const lb = document.querySelector('.lightbox'); if (lb){ lb.remove(); e.stopImmediatePropagation(); } } }, true);
 document.addEventListener('change', e => { if (e.target.id === 'imgPick'){ addImages(e.target.files); e.target.value = ''; } });
+const inBodyEl = t => !!(t && t.closest && (t.closest('[data-f="body"]') || t.closest('#noteCm')));
 document.addEventListener('paste', e => {                   // 캡처(Win+Shift+S) → Ctrl+V
-  const t = e.target;
-  if (!(modal && modal.type === 'note' && t.dataset && t.dataset.f === 'body')) return;
+  if (!(modal && modal.type === 'note' && inBodyEl(e.target))) return;
   const files = [...((e.clipboardData && e.clipboardData.items) || [])].filter(i => i.kind === 'file' && i.type.startsWith('image/')).map(i => i.getAsFile());
-  if (files.length){ e.preventDefault(); addImages(files); }
-});
-document.addEventListener('dragover', e => { if (e.target.dataset && e.target.dataset.f === 'body' && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  if (files.length){ e.preventDefault(); e.stopPropagation(); addImages(files); }
+}, true);
+document.addEventListener('dragover', e => { if (inBodyEl(e.target) && e.dataTransfer && [...e.dataTransfer.types].includes('Files')){ e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('drop', e => {
-  if (!(e.target.dataset && e.target.dataset.f === 'body' && e.dataTransfer && e.dataTransfer.files.length)) return;
-  e.preventDefault(); addImages(e.dataTransfer.files);
-});
+  if (!(inBodyEl(e.target) && e.dataTransfer && e.dataTransfer.files.length)) return;
+  e.preventDefault(); e.stopPropagation(); addImages(e.dataTransfer.files);
+}, true);
 async function encryptBytes(aes, bytes, type){
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, aes, bytes));

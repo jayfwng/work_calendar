@@ -1,6 +1,6 @@
 // 오프라인에서도 앱이 열리도록 앱 파일만 캐시한다. 동기화 요청(Supabase)은 캐시하지 않는다.
-const CACHE = 'workcal-v31';
-const ASSETS = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'workcal-v32';
+const ASSETS = ['./', './index.html', './config.js', './vendor/codemirror.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

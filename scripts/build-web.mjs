@@ -4,5 +4,5 @@ import { rmSync, mkdirSync, cpSync } from 'node:fs';
 const out = 'www';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
-for (const f of ['index.html', 'config.js', 'manifest.webmanifest', 'icons']) cpSync(f, `${out}/${f}`, { recursive: true });
+for (const f of ['index.html', 'config.js', 'vendor', 'manifest.webmanifest', 'icons']) cpSync(f, `${out}/${f}`, { recursive: true });
 console.log('web files copied to www/');
