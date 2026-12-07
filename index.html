@@ -801,7 +801,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.28';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.29';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1587,7 +1587,7 @@ function renderModal(){
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
       ${row(['M'], '새 메모')}
-      ${row(['P'], '템플릿 드롭다운으로 새 일정')}
+      ${row(['P'], '오늘 일지 쓰기')}
       ${row([mod,'Enter'], '편집 창에서 저장')}${row([mod,'S'], '편집 창에서 저장')}
       ${row(['Esc'], '편집 창 닫기')}${row(['더블클릭'], '달력 날짜 → 빠른 추가 (예: 14:00 미팅)')}${row(['더블클릭'], '달력 속 일정 → 수정')}
       <h3>메모 편집 중</h3>
@@ -2768,7 +2768,7 @@ function treePanel(){
       <button class="btn sm" data-act="new-folder" data-parent="" title="새 폴더">${ICON.folderPlus}폴더</button>
       <span class="spacer"></span>
       <button class="btn sm" data-act="ntpl-menu" title="템플릿으로 새 메모">템플릿</button>
-      <button class="btn sm" data-act="daily-note" title="오늘 일지 열기">${ICON.cal}일지</button>
+      <button class="btn sm" data-act="daily-note" title="오늘 일지 열기 (P)">${ICON.cal}일지</button>
       <button class="btn sm ${ui.notesTrash?'primary':''}" data-act="notes-trash" title="휴지통" aria-label="휴지통">${ICON.trash}</button>
     </div>
     <div class="tree-search">
@@ -3732,7 +3732,7 @@ document.addEventListener('keydown', e => {
     ArrowLeft:() => stepPeriod(-1), ArrowRight:() => stepPeriod(1),
     BracketLeft:() => toggleSide(),
     KeyN:() => openQuickEvent(),
-    KeyP:() => { openEvent(null, fabDate()); setTimeout(() => { const sel = document.querySelector('[data-tpl-select]'); if (sel){ sel.focus(); if (sel.showPicker) try { sel.showPicker(); } catch(err){} } }, 40); },
+    KeyP:() => { openDailyNote(); if (isDesk() && !(modal && modal.type === 'note')) openNote(ui.noteSel); },   // 오늘 일지 바로 쓰기
     KeyR:() => { if (syncCfg.key) sync(true); else toast('동기화가 꺼져 있어요'); },
   }[e.code];
   if (act){ e.preventDefault(); act(); }
