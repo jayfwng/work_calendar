@@ -813,7 +813,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.30';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.31';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1766,8 +1766,49 @@ function saveTemplate(){
                category:(d.category||'').trim(), fav:!!d.fav,
                tasks:cleanList(d.tasks).map(x=>x.text), items:cleanList(d.items).map(x=>x.text) };
   const i = state.templates.findIndex(t => t.id === d.id);
+  const old = i >= 0 ? state.templates[i] : null;
+  const targets = old ? state.events.filter(e => e.templateId === tp.id && !e.done && lastDay(e) >= todayStr()) : [];
+  if (targets.length) undoPoint();
   if (i >= 0) state.templates[i] = tp; else state.templates.push(tp);
-  save(); closeModal(); render(); toast('템플릿을 저장했어요');
+  const n = old ? applyTplChanges(old, tp, targets) : 0;
+  save(); closeModal(); render();
+  if (n) toastUndo(`템플릿을 저장하고 오늘 이후 일정 ${n}개에도 반영했어요`); else toast('템플릿을 저장했어요');
+}
+/* 템플릿을 고치면 그 템플릿으로 만든 오늘·앞으로의(끝나지 않은) 일정에도 반영.
+   체크한 상태와 일정에서 직접 추가한 항목·메모는 그대로 두고, 템플릿에서 바뀐 부분만 맞춘다. */
+function syncTplList(list, oldTexts, newTexts){
+  const key = t => String(t||'').trim();
+  const byText = new Map(); for (const x of list) if (!byText.has(key(x.text))) byText.set(key(x.text), x);
+  const oldSet = new Set(oldTexts.map(key));
+  const out = newTexts.map(t => byText.get(key(t)) || mkItem(t));
+  for (const x of list){
+    if (out.includes(x)) continue;
+    if (!oldSet.has(key(x.text)) || x.done) out.push(x);   // 일정에서 직접 추가한 항목, 이미 체크한 항목은 남김
+  }
+  return out;
+}
+function applyTplChanges(old, tp, targets){
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  let n = 0;
+  for (const e of targets){
+    const before = JSON.stringify(e);
+    if (!same(old.tasks, tp.tasks)) e.tasks = syncTplList(e.tasks || [], old.tasks || [], tp.tasks || []);
+    if (!same(old.items, tp.items)) e.items = syncTplList(e.items || [], old.items || [], tp.items || []);
+    if ((old.memo||'') !== (tp.memo||'')){
+      if ((e.memo||'') === (old.memo||'')) e.memo = tp.memo || '';
+      else {                                                   // 일정 메모를 따로 고쳤으면 템플릿에 새로 생긴 줄만 덧붙임
+        const had = new Set(String(old.memo||'').split('\n').map(l => l.trim()));
+        const cur = new Set(String(e.memo||'').split('\n').map(l => l.trim()));
+        const add = String(tp.memo||'').split('\n').filter(l => l.trim() && !had.has(l.trim()) && !cur.has(l.trim()));
+        if (add.length) e.memo = (e.memo ? e.memo.replace(/\s+$/, '') + '\n' : '') + add.join('\n');
+      }
+    }
+    if (old.name !== tp.name && e.title === old.name) e.title = tp.name;
+    if (normC(old.color) !== normC(tp.color) && normC(e.color) === normC(old.color)) e.color = tp.color;
+    if ((old.time||'') !== (tp.time||'') && (e.time||'') === (old.time||'')) e.time = tp.time || '';
+    if (JSON.stringify(e) !== before) n++;
+  }
+  return n;
 }
 
 /* ---------- 렌더 ---------- */
