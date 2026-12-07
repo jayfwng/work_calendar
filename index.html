@@ -801,7 +801,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.29';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.30';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1049,7 +1049,13 @@ function setLabel(color, name){
   else { if (!name) return; state.labels.push({ id:'lb-' + color.slice(1), color, name }); }
   save();
 }
-const allColors = () => [...COLORS, ...(state.settings.customColors || []).filter(c => !COLORS.includes(c))];
+const allColors = () => {                                  // 기본 색 + 이 기기에서 추가한 색 + 다른 기기에서 이름 붙인 색 + 일정·템플릿에 쓰인 색
+  const out = [...COLORS];
+  for (const c of [...(state.settings.customColors || []), ...state.labels.filter(l => l.name).map(l => l.color), ...state.events.map(e => e.color), ...state.templates.map(t => t.color)]){
+    const h = normC(c); if (/^#[0-9a-f]{6}$/.test(h) && !out.includes(h)) out.push(h);
+  }
+  return out;
+};
 const isHiddenColor = c => (state.settings.hiddenColors || []).includes(normC(c));
 const visEv = e => !isHiddenColor(e.color);
 const shownOn = date => eventsOn(date).filter(visEv);
@@ -1417,7 +1423,9 @@ function listEditor(kind, label, arr){
 function colorField(cur){
   const custom = (state.settings.customColors || []).filter(c => !COLORS.includes(c));
   const all = [...COLORS, ...custom];
-  const sw = c => labelOf(c) ? `<button class="sw sw-named ${c===cur?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" title="${esc(labelOf(c))}"><span class="dot"></span>${esc(labelOf(c))}${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>` : `<button class="sw ${c===cur?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" aria-label="색상 ${c}">${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>`;
+  for (const c of [...state.labels.filter(l => l.name).map(l => l.color), normC(cur)])   // 다른 기기에서 이름 붙인 색·지금 일정의 색도 고를 수 있게
+    if (/^#[0-9a-f]{6}$/.test(c) && !all.includes(c)) all.push(c);
+  const sw = c => labelOf(c) ? `<button class="sw sw-named ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" title="${esc(labelOf(c))}"><span class="dot"></span>${esc(labelOf(c))}${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>` : `<button class="sw ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" aria-label="색상 ${c}">${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>`;
   return `<div class="field"><div class="label">색상</div><div class="swatches">${all.map(sw).join('')}
     <label class="sw sw-add" title="색 직접 고르기"><span>+</span><input type="color" data-color-add value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#2f6fed'}"></label></div>
     ${/^#[0-9a-f]{6}$/i.test(cur) ? `<div class="sw-name" style="--c:${esc(cur)}"><span class="dot"></span><input class="inp" data-label-color="${esc(normC(cur))}" value="${esc(labelOf(cur))}" maxlength="30" placeholder="이 색의 이름 (예: 업무, 개인, 입찰)" aria-label="선택한 색의 이름"></div>` : ''}</div>`;
