@@ -765,6 +765,24 @@ nav.tabs button.on{font-weight:600}
 .cm-img:not([src]){width:200px;height:110px}
 .cm-imgw.miss{display:inline-block;color:var(--muted);font-size:13px;border:1px dashed var(--line);padding:8px 10px;border-radius:6px}
 .cm-hr{display:inline-block;width:100%;height:0;border-top:1px solid var(--line);vertical-align:middle}
+
+/* ---------- 색 이름 (캘린더) (v2.27) ---------- */
+.dot{flex:none}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center}
+.lg-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:4px 11px 4px 9px;font:inherit;font-size:13px;cursor:pointer}
+.lg-chip .dot,.sw-named .dot,.lb-tag .dot,.sw-name .dot,.lb-row .dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.lg-chip:hover{border-color:var(--c)}
+.lg-chip.off{color:var(--muted);background:transparent;text-decoration:line-through}
+.lg-chip.off .dot{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.lg-all{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:4px 6px}
+.sw.sw-named{width:auto;height:28px;border-radius:999px;padding:0 11px 0 8px;display:inline-flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--text);font:inherit;font-size:13px;border:2px solid transparent}
+.sw.sw-named.on{border-color:var(--c);font-weight:600}
+.sw-name{display:flex;align-items:center;gap:8px;margin-top:8px}
+.sw-name .inp{flex:1;padding:7px 10px;font-size:14px}
+.lb-tag{display:inline-flex;align-items:center;gap:4px}
+.lb-row{gap:10px}
+.lb-row .inp{flex:1;min-width:0;padding:7px 10px;font-size:14px}
+.lb-row .lb-n{font-size:12px;color:var(--muted);min-width:34px;text-align:right}
 </style>
 </head>
 <body>
@@ -783,7 +801,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.26';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.27';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -861,7 +879,8 @@ function defaultState(){
     }],
     noteTemplates:[{ id:'ntpl-bid', name:'입찰 프로세스', updatedAt:0, body:'입찰 프로세스\n1. 현장 설명회\n  1) 현장설명서 첨부\n  2) 참석 여부 체크\n2. 견적\n3. 서류 준비\n4. 제출 / 개찰\n\n[ ] 공고번호 기록\n[ ] 마감 시간 재확인' }],
     deleted:{},                 // 동기화용 삭제 기록 { id: 삭제시각 }
-    settings:{ weekStart:1, theme:'system', customColors:[], noteFont:'m' }
+    labels:[],                  // 색 이름(아이폰 캘린더처럼): { id:'lb-<색>', color, name }
+    settings:{ weekStart:1, theme:'system', customColors:[], noteFont:'m', hiddenColors:[] }
   };
 }
 function legacyNoteBody(nt){   // {steps:[{text,desc}], memo} 형태를 본문 텍스트로 변환
@@ -918,8 +937,11 @@ function normalize(s){
       trashed:!!f.trashed, trashedAt:+f.trashedAt||0, updatedAt:+f.updatedAt||0,
       ...(Number.isFinite(f.order) ? { order:f.order } : {})
     })),
+    labels: (Array.isArray(s.labels) ? s.labels : []).filter(l => l && /^#[0-9a-f]{6}$/i.test(l.color)).map(l => ({
+      id: 'lb-' + l.color.slice(1).toLowerCase(), color: l.color.toLowerCase(), name: String(l.name||'').slice(0, 30), updatedAt: +l.updatedAt||0 })),
     deleted: (s.deleted && typeof s.deleted === 'object') ? { ...s.deleted } : {},
     settings: (() => { const st = { ...d.settings, ...(s.settings||{}) };
+      st.hiddenColors = Array.isArray(st.hiddenColors) ? st.hiddenColors.filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toLowerCase()) : [];
       st.customColors = Array.isArray(st.customColors) ? st.customColors.filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toLowerCase()) : [];
       return st; })()
   };
@@ -937,10 +959,10 @@ function persist(){
 /* 바뀐 항목에 수정 시각을, 사라진 항목에 삭제 기록을 남긴다 (동기화 병합용) */
 const stripTs = o => { const { updatedAt, ...rest } = o; return JSON.stringify(rest); };
 let snap = new Map();
-function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases]) snap.set(x.id, stripTs(x)); }
+function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels]) snap.set(x.id, stripTs(x)); }
 function stamp(){
   const now = Date.now(), seen = new Set();
-  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases]){
+  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels]){
     seen.add(x.id);
     if (snap.get(x.id) !== stripTs(x)) x.updatedAt = now;
   }
@@ -1016,6 +1038,27 @@ function reorderDay(date, id, to){
 const isSpan = e => !!(e.end && e.end > e.date);                      // 여러 날에 걸친 기간 일정
 const coversDay = (e, date) => e.date === date || (isSpan(e) && e.date <= date && date <= e.end);
 const lastDay = e => (isSpan(e) ? e.end : e.date);                    // 밀린 판단용: 종료일 기준
+/* 색 이름(캘린더): 색마다 이름을 붙이고, 이름 붙은 색은 달력에서 보이기/숨기기 */
+const normC = c => String(c||'').toLowerCase();
+const labelOf = c => { const l = state.labels.find(x => x.color === normC(c)); return l ? l.name : ''; };
+function setLabel(color, name){
+  color = normC(color); name = String(name||'').trim().slice(0, 30);
+  if (!/^#[0-9a-f]{6}$/.test(color)) return;
+  const l = state.labels.find(x => x.color === color);
+  if (l){ if (l.name === name) return; l.name = name; }
+  else { if (!name) return; state.labels.push({ id:'lb-' + color.slice(1), color, name }); }
+  save();
+}
+const allColors = () => [...COLORS, ...(state.settings.customColors || []).filter(c => !COLORS.includes(c))];
+const isHiddenColor = c => (state.settings.hiddenColors || []).includes(normC(c));
+const visEv = e => !isHiddenColor(e.color);
+const shownOn = date => eventsOn(date).filter(visEv);
+function labelLegend(){                                   // 월별 위: 이름 붙은 색 목록 (누르면 보이기/숨기기)
+  const named = allColors().map(c => ({ c, n: labelOf(c) })).filter(x => x.n);
+  if (!named.length) return '';
+  const hid = (state.settings.hiddenColors || []).length;
+  return `<div class="cal-legend" role="group" aria-label="색 이름별 보기">${named.map(x => `<button class="lg-chip ${isHiddenColor(x.c)?'off':''}" style="--c:${x.c}" data-act="toggle-color" data-v="${x.c}" aria-pressed="${!isHiddenColor(x.c)}" title="${isHiddenColor(x.c)?'보이기':'숨기기'}"><span class="dot"></span>${esc(x.n)}</button>`).join('')}${hid ? `<button class="lg-all" data-act="show-all-colors">모두 보기</button>` : ''}</div>`;
+}
 const eventsOn = date => state.events.filter(e => coversDay(e, date)).sort(cmpEv);
 function progress(ev){
   const all = [...ev.tasks, ...ev.items];
@@ -1040,7 +1083,7 @@ function card(ev, opt = {}){
       <button class="check ${ev.done?'on':''}" data-act="toggle-ev" data-id="${ev.id}" aria-label="${ev.done?'완료 취소':'완료 처리'}">${ICON.check}</button>
       <button class="card-main" data-act="edit-ev" data-id="${ev.id}">
         <span class="card-title">${esc((ev.title||'').trim()) || '(제목 없음)'}</span>
-        <span class="card-meta">${esc(meta.join(' · '))}${isSpan(ev) ? ` <span class="tag span-tag">기간 ${fmtShort(ev.date)}~${fmtShort(ev.end)}</span>` : ''}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
+        <span class="card-meta">${esc(meta.join(' · '))}${isSpan(ev) ? ` <span class="tag span-tag">기간 ${fmtShort(ev.date)}~${fmtShort(ev.end)}</span>` : ''}${labelOf(ev.color) ? ` <span class="tag lb-tag" style="--c:${esc(ev.color)}"><span class="dot"></span>${esc(labelOf(ev.color))}</span>` : ''}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
         ${p.total ? `<span class="bar"><i style="width:${p.pct}%"></i></span>` : ''}
       </button>
       ${opt.overdue ? `<button class="btn sm" data-act="ev-today" data-id="${ev.id}" title="오늘 날짜로 옮기기">오늘로</button>` : ''}
@@ -1092,11 +1135,11 @@ function overdueSection(overdue){
 /* ---------- 화면: 오늘 ---------- */
 function viewToday(){
   const t = todayStr();
-  const evs = eventsOn(t);
+  const evs = shownOn(t);
   const doneN = evs.filter(e => e.done).length;
-  const overdue = state.events.filter(e => lastDay(e) < t && !e.done).sort(cmpEv);
+  const overdue = state.events.filter(e => lastDay(e) < t && !e.done && visEv(e)).sort(cmpEv);
   const until = ymd(addDays(new Date(), 7));
-  const upcoming = state.events.filter(e => e.date > t && e.date <= until).sort(cmpEv);
+  const upcoming = state.events.filter(e => e.date > t && e.date <= until && visEv(e)).sort(cmpEv);
   const pct = evs.length ? Math.round(doneN/evs.length*100) : 0;
   return `
   <header class="top"><div><div class="eyebrow">오늘 할 일</div><h1>${fmtLong(t)}</h1></div>${syncPill()}</header>
@@ -1124,7 +1167,7 @@ function viewWeek(){
     : `${start.getMonth()+1}월 ${start.getDate()}일 – ${end.getMonth()+1}월 ${end.getDate()}일`;
   let total = 0, done = 0, days = '';
   for (let i = 0; i < 7; i++){
-    const d = addDays(start, i), ds = ymd(d), evs = eventsOn(ds);
+    const d = addDays(start, i), ds = ymd(d), evs = shownOn(ds);
     total += evs.length; done += evs.filter(e => e.done).length;
     days += `<section class="day ${ds===t?'today':''}">
       <div class="day-h"><span class="dn ${dowClass(d)}">${d.getDate()}</span><span class="dw ${dowClass(d)}">${DOW[d.getDay()]}요일</span>
@@ -1155,31 +1198,32 @@ function viewMonth(){
   for (let i = 0; i < 7; i++){ const dw = (state.settings.weekStart + i) % 7; head += `<div class="dow ${dw===0?'sun':dw===6?'sat':''}">${DOW[dw]}</div>`; }
   let grid = '';
   for (let i = 0; i < cells; i++){
-    const d = addDays(start, i), ds = ymd(d), evs = eventsOn(ds);
+    const d = addDays(start, i), ds = ymd(d), evs = shownOn(ds);
     const desk = isDesk();
     const shown = desk ? evs : evs.slice(0, 3);                         // 데스크톱은 전부 그린 뒤 fitMonthCells가 칸 높이에 맞춰 자른다
     const chips = shown.map(e => {
       const span = isSpan(e);
       const tpfx = (desk && e.time && (!span || ds === e.date)) ? e.time + ' ' : '';
       const mark = span ? (ds === e.date ? '▶ ' : ds === e.end ? '◀ ' : '· ') : '';
-      return `<i class="chip ${e.done?'done':''}${span?' span':''}" style="--c:${esc(e.color)}" data-ev="${e.id}" title="${esc(e.title)}${span?` (${esc(fmtShort(e.date))}~${esc(fmtShort(e.end))})`:''} · 더블클릭해서 수정">${tpfx}${mark}${esc(e.title)}</i>`;
+      return `<i class="chip ${e.done?'done':''}${span?' span':''}" style="--c:${esc(e.color)}" data-ev="${e.id}" title="${labelOf(e.color)?'['+esc(labelOf(e.color))+'] ':''}${esc(e.title)}${span?` (${esc(fmtShort(e.date))}~${esc(fmtShort(e.end))})`:''} · 더블클릭해서 수정">${tpfx}${mark}${esc(e.title)}</i>`;
     }).join('');
     const more = !desk && evs.length > 3 ? `<i class="more">+${evs.length - 3}</i>` : '';
     const dy = diary.get(ds);
     grid += `<button class="cell ${d.getMonth()!==m-1?'other':''} ${ds===t?'today':''} ${ds===ui.selDate?'sel':''}" data-act="sel-date" data-date="${ds}" aria-label="${fmtLong(ds)} 일정 ${evs.length}개${dy?', 일지 있음':''}">
       <span class="n-row"><span class="n ${dowClass(d)}">${d.getDate()}</span>${dy?`<span class="diary-ic" data-diary="${dy}" title="일지 보기 (더블클릭)">${ICON.notes}</span>`:''}</span>${chips}${more}</button>`;
   }
-  const sel = eventsOn(ui.selDate);
+  const sel = shownOn(ui.selDate);
   const monthEvs = state.events.filter(e => e.date.startsWith(ui.monthAnchor));
   return `
   <header class="top"><div><div class="eyebrow">월별 · 이번 달 ${monthEvs.filter(e=>e.done).length}/${monthEvs.length} 완료</div><h1>${y}년 ${m}월</h1></div>
     <div class="navbtns"><button class="icon-btn" data-act="month-prev" aria-label="이전 달">${ICON.left}</button>
     <button class="btn sm" data-act="month-today">오늘</button>
     <button class="icon-btn" data-act="month-next" aria-label="다음 달">${ICON.right}</button></div></header>
+  ${labelLegend()}
   <div class="mgrid">${head}${grid}</div>
   ${monthTip()}
   <div class="month-foot">
-    ${overdueSection(state.events.filter(e => lastDay(e) < todayStr() && !e.done).sort(cmpEv))}
+    ${overdueSection(state.events.filter(e => lastDay(e) < todayStr() && !e.done && visEv(e)).sort(cmpEv))}
     <div class="sec-h"><span>${fmtLong(ui.selDate)}</span><button class="btn sm" data-act="new-ev" data-date="${ui.selDate}">+ 일정</button></div>
     ${diary.get(ui.selDate) ? `<button class="diary-row" data-act="open-diary" data-id="${diary.get(ui.selDate)}">${ICON.notes}<span>이 날의 일지 보기</span></button>` : ''}
     ${sel.length ? list(sel) : '<div class="empty">이 날은 일정이 없어요.</div>'}
@@ -1204,6 +1248,14 @@ function viewSettings(){
     </div>`).join('');
   return `
   <header class="top"><div><div class="eyebrow">설정</div><h1>템플릿 · 환경설정</h1></div></header>
+  <div class="sec-h"><span>색 이름 (캘린더)</span></div>
+  <div class="panel">${allColors().map(c => { const n = state.events.filter(e => normC(e.color) === c).length, hid = isHiddenColor(c);
+    return `<div class="prow lb-row" style="--c:${c}"><span class="dot"></span>
+      <input class="inp" data-label-color="${c}" value="${esc(labelOf(c))}" maxlength="30" placeholder="이름 없음 (예: 업무, 개인)" aria-label="색 이름">
+      <span class="lb-n">${n}개</span>
+      <button class="btn sm ${hid?'':'primary'}" data-act="toggle-color" data-v="${c}" aria-pressed="${!hid}">${hid?'숨김':'보임'}</button></div>`; }).join('')}</div>
+  <p class="note">색마다 이름을 붙이면 월별 위에 이름표가 생기고, 누르면 그 색 일정만 숨기거나 다시 보여요. 이름은 다른 기기와 동기화돼요.</p>
+
   <div class="sec-h">
     <button class="sec-toggle" data-act="tpl-toggle" aria-expanded="${ui.tplOpen}">${ui.tplOpen?ICON.up:ICON.down}<span>반복 업무 템플릿</span><span class="catn">${state.templates.length}</span></button>
     ${ui.tplOpen?'<button class="btn sm" data-act="new-tpl">+ 새 템플릿</button>':''}
@@ -1346,9 +1398,10 @@ function listEditor(kind, label, arr){
 function colorField(cur){
   const custom = (state.settings.customColors || []).filter(c => !COLORS.includes(c));
   const all = [...COLORS, ...custom];
-  const sw = c => `<button class="sw ${c===cur?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" aria-label="색상 ${c}">${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>`;
+  const sw = c => labelOf(c) ? `<button class="sw sw-named ${c===cur?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" title="${esc(labelOf(c))}"><span class="dot"></span>${esc(labelOf(c))}${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>` : `<button class="sw ${c===cur?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" aria-label="색상 ${c}">${custom.includes(c) ? `<span class="sw-del" data-act="color-del" data-v="${c}" title="이 색 삭제">×</span>` : ''}</button>`;
   return `<div class="field"><div class="label">색상</div><div class="swatches">${all.map(sw).join('')}
-    <label class="sw sw-add" title="색 직접 고르기"><span>+</span><input type="color" data-color-add value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#2f6fed'}"></label></div></div>`;
+    <label class="sw sw-add" title="색 직접 고르기"><span>+</span><input type="color" data-color-add value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#2f6fed'}"></label></div>
+    ${/^#[0-9a-f]{6}$/i.test(cur) ? `<div class="sw-name" style="--c:${esc(cur)}"><span class="dot"></span><input class="inp" data-label-color="${esc(normC(cur))}" value="${esc(labelOf(cur))}" maxlength="30" placeholder="이 색의 이름 (예: 업무, 개인, 입찰)" aria-label="선택한 색의 이름"></div>` : ''}</div>`;
 }
 function addCustomColor(hex){
   hex = (hex || '').toLowerCase();
@@ -1749,8 +1802,8 @@ function viewSide(){
 /* 오른쪽 오늘 할 일 (컴퓨터) — 끌어서 놓거나 ▲▼로 우선순위 변경 */
 function viewTodo(){
   const t = todayStr(), sd = ui.selDate || t, isToday = sd === t;
-  const evs = eventsOn(sd), doneN = evs.filter(e => e.done).length;
-  const overdue = isToday ? state.events.filter(e => lastDay(e) < t && !e.done).sort(cmpEv) : [];
+  const evs = shownOn(sd), doneN = evs.filter(e => e.done).length;
+  const overdue = isToday ? state.events.filter(e => lastDay(e) < t && !e.done && visEv(e)).sort(cmpEv) : [];
   const pct = evs.length ? Math.round(doneN / evs.length * 100) : 0;
   return `
   <div class="top" style="margin:0 0 12px"><div><div class="eyebrow">${isToday ? '오늘 할 일' : '선택한 날짜'} · ${doneN}/${evs.length} 완료</div><h2>${fmtLong(sd)}</h2></div>
@@ -2046,6 +2099,12 @@ document.addEventListener('click', e => {
     case 'undo': doUndo(); break;
     case 'tip-close': try { localStorage.setItem('workcal.tip1','1'); } catch(err){} render(); break;
     case 'color': modal.draft.color = el.dataset.v; renderModal(); break;
+    case 'toggle-color': {
+      const c = normC(el.dataset.v), h = state.settings.hiddenColors || (state.settings.hiddenColors = []);
+      const i = h.indexOf(c); if (i >= 0) h.splice(i, 1); else h.push(c);
+      persist(); render(); break;
+    }
+    case 'show-all-colors': state.settings.hiddenColors = []; persist(); render(); break;
     case 'color-del': {
       e.stopPropagation();
       state.settings.customColors = (state.settings.customColors||[]).filter(c => c !== el.dataset.v);
@@ -2435,6 +2494,7 @@ document.addEventListener('change', e => {
     if (row){ row.cells[t.dataset.col] = t.value; save(); render(); }
     return;
   }
+  if (t.dataset.labelColor){ setLabel(t.dataset.labelColor, t.value); render(); return; }   // 편집 창은 다시 그리지 않음(저장 버튼 클릭이 끊기지 않게)
   if (t.dataset.act === 'db-groupby'){ const db = dbById(t.dataset.id); if (db){ db.groupBy = t.value; save(); render(); } return; }
   if (t.dataset.timePart && modal){ recomputeTime(); return; }
   if (!modal) return;
@@ -3952,10 +4012,10 @@ async function rpc(fn, body){
 }
 
 const byId = (p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0;
-const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), deleted:s.deleted });
+const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), deleted:s.deleted });
 function canon(d){
   const del = {}; Object.keys(d.deleted).sort().forEach(k => del[k] = d.deleted[k]);
-  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), d:del });
+  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), d:del });
 }
 function mergeData(a, b){
   const deleted = { ...a.deleted };
@@ -3967,7 +4027,7 @@ function mergeData(a, b){
     for (const it of [...x, ...y]){ const c = m.get(it.id); if (!c || (it.updatedAt||0) > (c.updatedAt||0)) m.set(it.id, it); }
     return [...m.values()].filter(it => !(deleted[it.id] != null && deleted[it.id] >= (it.updatedAt||0))).sort(byId);
   };
-  return { events: pick(a.events, b.events), templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), deleted };
+  return { events: pick(a.events, b.events), templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), deleted };
 }
 
 function scheduleSync(){
@@ -3989,11 +4049,11 @@ async function sync(manual){
       let merged = local, rdata = null;
       if (remote){
         const r = normalize(await decryptJSON(aes, remote.data));
-        rdata = { events:r.events, templates:r.templates, notes:r.notes, folders:r.folders, noteTemplates:r.noteTemplates, databases:r.databases, deleted:r.deleted };
+        rdata = { events:r.events, templates:r.templates, notes:r.notes, folders:r.folders, noteTemplates:r.noteTemplates, databases:r.databases, labels:r.labels||[], deleted:r.deleted };
         merged = mergeData(local, rdata);
       }
       if (canon(merged) !== canon(local)){                       // 다른 기기 변경분 반영
-        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.deleted = merged.deleted;
+        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.deleted = merged.deleted;
         persist(); snapshot();
       }
       if (!rdata || canon(merged) !== canon(rdata)){             // 서버로 올릴 게 있으면 업로드
