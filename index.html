@@ -420,7 +420,7 @@ textarea.note-body-ta{font-size:var(--note-fs)}
 .note-loc select{flex:1;min-width:0;padding:7px 10px;font-size:14px}
 .hl-wrap{position:relative}
 .hl-ta{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--text);scrollbar-gutter:stable}
-.hl-ta::selection{background:var(--accent-weak)}
+.hl-ta::selection{background:color-mix(in srgb,var(--accent) 26%,transparent);color:transparent}   /* 반투명: 아래 깔린 글자가 비쳐 보이게 */
 .hl-backdrop{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;color:var(--text);
   white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;border:1px solid transparent;border-radius:10px;
   padding:9px 11px;font-size:var(--note-fs);line-height:1.65;tab-size:2;font-family:inherit;letter-spacing:normal;scrollbar-gutter:stable}
@@ -731,7 +731,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.22';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.23';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
