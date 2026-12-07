@@ -801,7 +801,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.27';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.28';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1053,11 +1053,30 @@ const allColors = () => [...COLORS, ...(state.settings.customColors || []).filte
 const isHiddenColor = c => (state.settings.hiddenColors || []).includes(normC(c));
 const visEv = e => !isHiddenColor(e.color);
 const shownOn = date => eventsOn(date).filter(visEv);
+let lgTimer = 0;
+function toggleColor(c){
+  const h = state.settings.hiddenColors || (state.settings.hiddenColors = []);
+  const i = h.indexOf(c); if (i >= 0) h.splice(i, 1); else h.push(c);
+  persist(); render();
+}
+function soloColor(c){                                     // 그 색 일정만 보이게 (이미 그 색만 보이면 모두 보기로 되돌림)
+  c = normC(c);
+  const every = [...new Set([...allColors(), ...state.events.map(e => normC(e.color))])].filter(x => /^#[0-9a-f]{6}$/.test(x));
+  const others = every.filter(x => x !== c);
+  const isSolo = !isHiddenColor(c) && others.every(isHiddenColor);
+  state.settings.hiddenColors = isSolo ? [] : others;
+  persist(); render();
+  toast(isSolo ? '모든 일정을 다시 보여요' : `'${labelOf(c) || '이 색'}' 일정만 보여요 · 다시 두 번 누르면 모두 보기`);
+}
+document.addEventListener('dblclick', e => {
+  const chip = e.target.closest && e.target.closest('.lg-chip'); if (!chip) return;
+  clearTimeout(lgTimer); soloColor(chip.dataset.v);
+});
 function labelLegend(){                                   // 월별 위: 이름 붙은 색 목록 (누르면 보이기/숨기기)
   const named = allColors().map(c => ({ c, n: labelOf(c) })).filter(x => x.n);
   if (!named.length) return '';
   const hid = (state.settings.hiddenColors || []).length;
-  return `<div class="cal-legend" role="group" aria-label="색 이름별 보기">${named.map(x => `<button class="lg-chip ${isHiddenColor(x.c)?'off':''}" style="--c:${x.c}" data-act="toggle-color" data-v="${x.c}" aria-pressed="${!isHiddenColor(x.c)}" title="${isHiddenColor(x.c)?'보이기':'숨기기'}"><span class="dot"></span>${esc(x.n)}</button>`).join('')}${hid ? `<button class="lg-all" data-act="show-all-colors">모두 보기</button>` : ''}</div>`;
+  return `<div class="cal-legend" role="group" aria-label="색 이름별 보기">${named.map(x => `<button class="lg-chip ${isHiddenColor(x.c)?'off':''}" style="--c:${x.c}" data-act="toggle-color" data-v="${x.c}" aria-pressed="${!isHiddenColor(x.c)}" title="${isHiddenColor(x.c)?'보이기':'숨기기'} · 두 번 누르면 이 일정만 보기"><span class="dot"></span>${esc(x.n)}</button>`).join('')}${hid ? `<button class="lg-all" data-act="show-all-colors">모두 보기</button>` : ''}</div>`;
 }
 const eventsOn = date => state.events.filter(e => coversDay(e, date)).sort(cmpEv);
 function progress(ev){
@@ -2100,9 +2119,11 @@ document.addEventListener('click', e => {
     case 'tip-close': try { localStorage.setItem('workcal.tip1','1'); } catch(err){} render(); break;
     case 'color': modal.draft.color = el.dataset.v; renderModal(); break;
     case 'toggle-color': {
-      const c = normC(el.dataset.v), h = state.settings.hiddenColors || (state.settings.hiddenColors = []);
-      const i = h.indexOf(c); if (i >= 0) h.splice(i, 1); else h.push(c);
-      persist(); render(); break;
+      const c = normC(el.dataset.v);
+      if (el.classList.contains('lg-chip')){                 // 이름표: 한 번 누르면 숨기기/보이기, 두 번 누르면 그 색만 보기
+        clearTimeout(lgTimer); lgTimer = setTimeout(() => toggleColor(c), 230); break;
+      }
+      toggleColor(c); break;
     }
     case 'show-all-colors': state.settings.hiddenColors = []; persist(); render(); break;
     case 'color-del': {
