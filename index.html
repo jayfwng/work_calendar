@@ -795,6 +795,14 @@ nav.tabs button.on{font-weight:600}
 .ce-row .inp{flex:1;min-width:0;padding:6px 10px;font-size:14px}
 .ce-base{font-size:12px;color:var(--muted);min-width:64px;text-align:center}
 .ce-note{font-size:12px;color:var(--muted);margin:6px 0 2px}
+
+/* 편집창 열 맞춤 (v2.32): 들여쓰기 11px/칸, 번호·글머리·체크 칸 고정 폭, 넘어간 줄은 글자 열에 맞춤 */
+.note-cm .cm-ind{display:inline-block;overflow:hidden;vertical-align:top;white-space:pre}
+.note-cm .cm-box{display:inline-block;text-indent:0;white-space:pre}
+.note-cm .cm-num{font-weight:600}
+.note-cm .cm-bul{display:inline-block;width:24px;text-indent:0;font-weight:700;color:var(--accent)}
+.note-cm .cm-chkw{width:17px;height:17px;margin:0 8px 0 0;vertical-align:-3px}
+.md-view .md-mk.num{min-width:1.4em}
 </style>
 </head>
 <body>
@@ -813,7 +821,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.31';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.32';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -3522,8 +3530,15 @@ function cmBuildLive(){
     [/==([^=\n]+)==/g, 2, 'cm-hl'],
     [/\[\[([^\[\]\n]+)\]\]/g, 2, 'cm-link'],
   ];
+  let mCtx = null;
+  const measure = (txt, font) => { if (!mCtx) mCtx = document.createElement('canvas').getContext('2d'); mCtx.font = font; return mCtx.measureText(txt).width; };
+  const IND = 11;                                            // 들여쓰기 한 칸 = 11px (보기 화면과 같음)
   function build(view){
     const out = [], st = view.state, doc = st.doc;
+    const cs = getComputedStyle(view.contentDOM), fs = parseFloat(cs.fontSize) || 15;
+    const numFont = `600 ${cs.fontSize} ${cs.fontFamily}`;
+    const box = w => Decoration.mark({ class:'cm-box', attributes:{ style:`min-width:${w}px` } });
+    const hang = P => Decoration.line({ attributes:{ style:`padding-left:${P}px;text-indent:-${P}px` } });
     const active = new Set();
     for (const r of st.selection.ranges){ const a = doc.lineAt(r.from).number, b = doc.lineAt(r.to).number; for (let n = a; n <= b; n++) active.add(n); }
     const seen = new Set();
@@ -3534,6 +3549,8 @@ function cmBuildLive(){
         const t = line.text, f = line.from, on = active.has(line.number);
         if (line.number === 1){ if (t) out.push(LN('cm-ln-title').range(f)); continue; }
         const tt = t.trim(); let m;
+        const ind = Math.min(t.match(/^ */)[0].length, 20), indW = ind * IND;
+        if (ind && tt) out.push(Decoration.mark({ class:'cm-ind', attributes:{ style:`width:${indW}px` } }).range(f, f + ind));
         if (m = tt.match(IMG_RE)){                           // 사진: 커서 줄이면 원문 + 사진, 아니면 사진만
           if (on){ out.push(mk.range(f, line.to)); out.push(Decoration.widget({ widget:new ImgW(m[1]), side:1, block:false }).range(line.to)); }
           else out.push(Decoration.replace({ widget:new ImgW(m[1]) }).range(f, line.to));
@@ -3548,14 +3565,23 @@ function cmBuildLive(){
           const a = f + m[1].length, b = a + m[2].length + m[3].length;
           out.push((on ? mk : hide).range(a, b));
         } else if (m = t.match(/^(\s*)((?:[-•]\s+)?)\[([ xX])\](\s)/)){
-          const a = f + m[1].length, bx = a + m[2].length, done = m[3] !== ' ';
+          const a = f + m[1].length, bx = a + m[2].length, done = m[3] !== ' ', W = 25;
           if (done) out.push(LN('cm-ln-done').range(f));
-          if (on) out.push(M('cm-chk').range(a, bx + 4));
+          out.push(hang(indW + W).range(f));
+          if (on) out.push(box(W).range(a, bx + 4)), out.push(M('cm-chk').range(a, bx + 4));
           else out.push(Decoration.replace({ widget:new ChkW(done, bx + 1) }).range(a, bx + 4));
         } else if (m = t.match(/^(\s*)([-•])(\s)/)){
-          const a = f + m[1].length;
-          if (on) out.push(M('cm-num').range(a, a + 1)); else out.push(Decoration.replace({ widget:new TextW('•', 'cm-bul') }).range(a, a + 1));
-        } else { const nm = numMarker(t); if (nm) out.push(M('cm-num').range(f + nm.indent.length, f + nm.indent.length + nm.mk.length)); }
+          const a = f + m[1].length, e2 = a + 1 + m[3].length, W = 24;
+          out.push(hang(indW + W).range(f));
+          if (on) out.push(box(W).range(a, e2), M('cm-num').range(a, a + 1)); else out.push(Decoration.replace({ widget:new TextW('•', 'cm-bul') }).range(a, e2));
+        } else {
+          const nm = numMarker(t);
+          if (nm){                                             // 번호: 번호 칸 폭을 고정해서 1. / 10. / ① 뒤 글자 열을 맞춤
+            const a = f + nm.indent.length, W = Math.ceil(Math.max(1.4 * fs, measure(nm.mk.trim(), numFont)) + 8);
+            out.push(hang(indW + W).range(f));
+            out.push(box(W).range(a, a + nm.mk.length), M('cm-num').range(a, a + nm.mk.length));
+          } else if (ind && tt && !/^#{1,3}\s/.test(tt)) out.push(hang(indW).range(f));
+        }
         for (const [re, k, cls] of INL){
           re.lastIndex = 0;
           while ((m = re.exec(t))){
