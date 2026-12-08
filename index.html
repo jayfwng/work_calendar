@@ -807,6 +807,12 @@ nav.tabs button.on{font-weight:600}
 /* 보기 화면 체크박스를 글자 줄 가운데에 (v2.33) */
 .md-view .md-chk input{margin-top:calc((1.75em - 17px) / 2)}
 .md-view .md-chk{align-items:flex-start}
+
+/* 완료 일정 보이기/숨기기 버튼 (v2.34) */
+.btn.done-tg{gap:5px;color:var(--muted)}
+.btn.done-tg svg{width:14px;height:14px}
+.btn.done-tg.on{color:var(--accent);background:var(--accent-weak);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+@media (max-width:520px){ .btn.done-tg{font-size:0;gap:0;padding:0 8px} .btn.done-tg svg{width:16px;height:16px} }
 </style>
 </head>
 <body>
@@ -825,7 +831,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.33';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.34';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1247,7 +1253,7 @@ function viewMonth(){
   for (let i = 0; i < 7; i++){ const dw = (state.settings.weekStart + i) % 7; head += `<div class="dow ${dw===0?'sun':dw===6?'sat':''}">${DOW[dw]}</div>`; }
   let grid = '';
   for (let i = 0; i < cells; i++){
-    const d = addDays(start, i), ds = ymd(d), evs = shownOn(ds);
+    const d = addDays(start, i), ds = ymd(d), evs = shownOn(ds).filter(e => state.settings.showDone || !e.done);   // 완료 일정은 기본으로 달력 칸에서 숨김
     const desk = isDesk();
     const shown = desk ? evs : evs.slice(0, 3);                         // 데스크톱은 전부 그린 뒤 fitMonthCells가 칸 높이에 맞춰 자른다
     const chips = shown.map(e => {
@@ -1266,6 +1272,7 @@ function viewMonth(){
   return `
   <header class="top"><div><div class="eyebrow">월별 · 이번 달 ${monthEvs.filter(e=>e.done).length}/${monthEvs.length} 완료</div><h1>${y}년 ${m}월</h1></div>
     <div class="navbtns"><button class="icon-btn" data-act="month-prev" aria-label="이전 달">${ICON.left}</button>
+    <button class="btn sm done-tg ${state.settings.showDone?'on':''}" data-act="toggle-done" aria-pressed="${!!state.settings.showDone}" title="달력에 완료한 일정 ${state.settings.showDone?'숨기기':'보이기'}">${ICON.check}완료 ${state.settings.showDone?'보이는 중':'숨김'}</button>
     <button class="btn sm" data-act="month-today">오늘</button>
     <button class="icon-btn" data-act="month-next" aria-label="다음 달">${ICON.right}</button></div></header>
   ${labelLegend()}
@@ -2205,6 +2212,7 @@ document.addEventListener('click', e => {
       }
       toggleColor(c); break;
     }
+    case 'toggle-done': state.settings.showDone = !state.settings.showDone; persist(); render(); toast(state.settings.showDone ? '달력에 완료한 일정도 보여요' : '달력에서 완료한 일정을 숨겼어요 · 날짜를 누르면 목록에서 볼 수 있어요'); break;
     case 'show-all-colors': state.settings.hiddenColors = []; persist(); render(); break;
     case 'color-del': {
       e.stopPropagation();
