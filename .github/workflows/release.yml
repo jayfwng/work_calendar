@@ -96,7 +96,9 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build:web
-          npx tauri build --config "{\"version\":\"$VERSION_NAME\"}"
+          # Tauri 는 semver(예: 2.34.0)만 받으므로 '2.34' → '2.34.0' 으로 바꿔 넘긴다(앞자리 0 제거)
+          SEMVER=$(echo "$VERSION_NAME" | awk -F. '{printf "%d.%d.%d", $1, $2, $3}')
+          npx tauri build --config "{\"version\":\"$SEMVER\"}"
           mkdir -p dist
           cp src-tauri/target/release/bundle/nsis/*-setup.exe "dist/work-calendar-setup-$VERSION_NAME.exe"
       - uses: actions/upload-artifact@v4
