@@ -803,6 +803,10 @@ nav.tabs button.on{font-weight:600}
 .note-cm .cm-bul{display:inline-block;width:24px;text-indent:0;font-weight:700;color:var(--accent)}
 .note-cm .cm-chkw{width:17px;height:17px;margin:0 8px 0 0;vertical-align:-3px}
 .md-view .md-mk.num{min-width:1.4em}
+
+/* 보기 화면 체크박스를 글자 줄 가운데에 (v2.33) */
+.md-view .md-chk input{margin-top:calc((1.75em - 17px) / 2)}
+.md-view .md-chk{align-items:flex-start}
 </style>
 </head>
 <body>
@@ -821,7 +825,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.32';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.33';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
