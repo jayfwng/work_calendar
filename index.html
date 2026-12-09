@@ -95,6 +95,8 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .card-row{display:flex;align-items:center;gap:2px;padding:6px 4px 6px 6px;min-height:40px}
 .check{flex:none;width:28px;height:28px;margin:0 6px 0 4px;border-radius:8px;border:2px solid var(--line);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
 .check svg{width:16px;height:16px;stroke-width:3}
+.to-today{flex:none;margin:0 6px 0 -2px;padding:3px 8px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap}
+.to-today:hover{background:var(--accent);color:#fff}
 .check.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .card-main{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 .card-title{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
@@ -831,7 +833,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.34';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.35';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1136,12 +1138,12 @@ function card(ev, opt = {}){
     <div class="card-row">
       ${rk ? `<span class="handle" title="끌어서 순서 바꾸기">${ICON.grip}</span><span class="rank">${rk}</span>` : ''}
       <button class="check ${ev.done?'on':''}" data-act="toggle-ev" data-id="${ev.id}" aria-label="${ev.done?'완료 취소':'완료 처리'}">${ICON.check}</button>
+      ${(!ev.done && lastDay(ev) < todayStr()) ? `<button class="to-today" data-act="ev-today" data-id="${ev.id}" title="오늘 날짜로 옮기기">오늘로</button>` : ''}
       <button class="card-main" data-act="edit-ev" data-id="${ev.id}">
         <span class="card-title">${esc((ev.title||'').trim()) || '(제목 없음)'}</span>
         <span class="card-meta">${esc(meta.join(' · '))}${isSpan(ev) ? ` <span class="tag span-tag">기간 ${fmtShort(ev.date)}~${fmtShort(ev.end)}</span>` : ''}${labelOf(ev.color) ? ` <span class="tag lb-tag" style="--c:${esc(ev.color)}"><span class="dot"></span>${esc(labelOf(ev.color))}</span>` : ''}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
         ${p.total ? `<span class="bar"><i style="width:${p.pct}%"></i></span>` : ''}
       </button>
-      ${opt.overdue ? `<button class="btn sm" data-act="ev-today" data-id="${ev.id}" title="오늘 날짜로 옮기기">오늘로</button>` : ''}
       ${rk ? `<span class="ord"><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="-1" aria-label="우선순위 올리기" title="위로">${ICON.up}</button><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="1" aria-label="우선순위 내리기" title="아래로">${ICON.down}</button></span>` : ''}
       ${(p.total || ev.memo || subEventsOf(ev.id).length) ? `<button class="icon-btn" data-act="expand" data-id="${ev.id}" aria-label="체크리스트 ${open?'접기':'펼치기'}">${open?ICON.up:ICON.down}</button>` : ''}
     </div>
@@ -2003,8 +2005,11 @@ document.addEventListener('click', e => {
     case 'toggle-overdue': ui.overdueOpen = !ui.overdueOpen; render(); break;
     case 'ev-today': {
       const evm = state.events.find(x => x.id === id); if (!evm) break;
-      evm.date = todayStr(); delete evm.order;
-      save(); render(); toast('오늘로 옮겼어요');
+      undoPoint();
+      const t0 = todayStr();
+      if (isSpan(evm)){ const len = Math.round((parse(evm.end) - parse(evm.date)) / 864e5); evm.end = ymd(addDays(parse(t0), len)); }   // 기간 일정은 기간 길이 유지
+      evm.date = t0; delete evm.order;
+      save(); render(); toastUndo('오늘로 옮겼어요');
       break;
     }
     case 'edit-ev': openEvent(id); break;
