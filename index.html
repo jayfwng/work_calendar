@@ -1199,7 +1199,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.43';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.44';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -2364,7 +2364,7 @@ function renderModal(){
     <div class="sheet-h"><h2>키보드 단축키</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <div class="keys">
       <h3>이동</h3>
-      ${row(['1'], '월별')}${row(['2'], '메모')}${row(['3'], '설정')}${row(['4'], '시설 특이사항')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
+      ${row(['1'], '월별')}${row(['2'], '시설 특이사항')}${row(['3'], '메모')}${row(['4'], '설정')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
       ${row(['←','↑','→','↓'], '월별: 날짜 칸 이동')}${row(['Enter'], '월별: 선택한 날짜에 빠른 추가')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
@@ -2950,7 +2950,7 @@ function statsBody(){
 }
 
 function viewSide(){
-  const items = [['month','월별','1'],['facility','시설 특이사항','4'],['notes','메모','2'],['settings','설정','3']];
+  const items = [['month','월별','1'],['facility','시설 특이사항','2'],['notes','메모','3'],['settings','설정','4']];
   return `
   <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
   <button class="btn primary side-new" data-act="new-ev-here" title="새 일정 (N)">${ICON.plus}<span class="lbl">새 일정</span><kbd>N</kbd></button>
@@ -5016,7 +5016,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Slash' && e.shiftKey){ e.preventDefault(); openHelp(); return; }
   if (e.shiftKey) return;
   const act = {
-    Digit1:() => goView('month'), Digit2:() => goView('notes'), Digit3:() => goView('settings'), Digit4:() => goView('facility'),
+    Digit1:() => goView('month'), Digit2:() => goView('facility'), Digit3:() => goView('notes'), Digit4:() => goView('settings'),
     KeyM:() => openNote(null),       // 새 메모
     ArrowLeft:() => stepPeriod(-1), ArrowRight:() => stepPeriod(1),
     BracketLeft:() => toggleSide(),
