@@ -352,8 +352,8 @@ textarea.inp{min-height:70px;resize:vertical}
   .notes-pane.empty-pane{display:grid;place-items:center}
   .pane-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px}
   .pane-head h2{font-size:22px;margin:2px 0 0;letter-spacing:-.01em}
-  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr) 0}
-  :root[data-view="notes"] .todo,:root[data-view="settings"] .todo{display:none}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="facility"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr) 0}
+  :root[data-view="notes"] .todo,:root[data-view="settings"] .todo,:root[data-view="facility"] .todo{display:none}
   :root[data-view="notes"] main{display:flex;flex-direction:column}
 }
 @media (min-width:640px){ .notes-list{grid-template-columns:1fr 1fr} }
@@ -597,7 +597,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
   :root.side-collapsed .side-item,:root.side-collapsed .side-new{padding:7px 12px}
   main{grid-column:1;grid-row:2;height:auto;min-height:0}
   .todo{grid-column:1;grid-row:3;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line);padding:16px 28px 24px}
-  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="facility"] .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 }
 /* 우선순위 바꾸기 (오른쪽 오늘 할 일) */
 .handle{flex:none;width:18px;align-self:stretch;display:grid;place-items:center;color:var(--muted);cursor:grab;opacity:.55}
@@ -912,7 +912,7 @@ nav.tabs button.on{font-weight:600}
 .tree-search .inp{background:var(--surface);border-radius:10px}
 .notes-tree .tree-row.sel{box-shadow:inset 3px 0 var(--accent)}
 @media(min-width:1024px){
- :root[data-view="settings"] main>*{max-width:820px;margin-inline:auto}
+ :root[data-view="settings"] main>*,:root[data-view="facility"] main>*{max-width:820px;margin-inline:auto}
  .notes-tree .tree-row{min-height:38px}
  .pane-head{padding-bottom:12px;border-bottom:1px solid var(--line)}
 }
@@ -1143,6 +1143,41 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .label-entry .btn{padding-inline:7px}
  .week .day-h{gap:4px}
 }
+/* 시설 특이사항 */
+.fac-list{margin-bottom:4px}
+.fac-item{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-top:1px solid var(--line)}
+.fac-item:first-child{border-top:0}
+.fac-item .grow{flex:1;min-width:0}
+.fac-head{font-weight:600;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.fac-detail{color:var(--muted);font-size:13.5px;margin-top:2px;overflow-wrap:anywhere}
+.fac-prev{color:var(--muted);font-size:12.5px;margin-top:3px;text-decoration:line-through;opacity:.8;overflow-wrap:anywhere}
+.fac-meta{color:var(--muted);font-size:12px;margin-top:4px}
+.fac-badge{flex:none;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;margin-top:1px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.fac-badge.new{background:var(--danger);color:#fff}
+.fac-badge.changed{background:#e8833a;color:#fff}
+.fac-badge.resolved{background:var(--accent-weak);color:var(--ok)}
+.fac-item.resolved .fac-head{text-decoration:line-through;color:var(--muted);font-weight:500}
+.fac-cal{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:12.5px}
+.fac-cal svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.fac-cal.on{color:var(--ok);font-weight:600;padding:6px 4px}
+.fac-count{font-weight:500;font-size:12.5px}
+.fac-none{padding:12px 14px;color:var(--muted);font-size:14px}
+.fac-summary{grid-template-columns:repeat(4,1fr)}
+.fac-pending{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--accent-weak);font-size:14px}
+.fac-pending .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:3px}
+.fac-raw{margin:24px 0}
+.fac-raw summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+.fac-raw pre{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;font-family:inherit;overflow-wrap:anywhere}
+.fac-ta{min-height:220px;font-size:14px;line-height:1.5}
+.fac-preview{margin-top:12px;font-size:13.5px}
+.fac-preview ul{margin:2px 0 8px;padding-left:20px}
+.fac-preview li{margin:2px 0;overflow-wrap:anywhere}
+.fac-pv-due{color:var(--accent);font-weight:600;white-space:nowrap}
+.fac-pv-skip{color:var(--muted);font-size:12.5px;margin-top:6px}
+.fac-pv-skip span{background:var(--surface2);border-radius:5px;padding:0 5px}
+.fac-warn{color:var(--danger);font-size:13.5px}
+.navbtns .btn.primary svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:2px}
+@media(max-width:600px){ .fac-item{flex-wrap:wrap} .fac-cal{margin-left:auto} .fac-summary .stat span{font-size:12px} }
 </style>
 </head>
 <body>
@@ -1164,7 +1199,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.42';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.43';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1206,6 +1241,7 @@ const ICON = {
   restore:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>',
   move:'<svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l3 3 3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  facility:'<svg viewBox="0 0 24 24"><path d="M4 21V5l7-2v18M11 8h9v13M2 21h20M7 8v.01M7 12v.01M7 16v.01M14 12h3M14 16h3"/></svg>',
   db:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>',
 };
 
@@ -1243,6 +1279,7 @@ function defaultState(){
       ]
     }],
     noteTemplates:[{ id:'ntpl-bid', name:'입찰 프로세스', updatedAt:0, body:'입찰 프로세스\n1. 현장 설명회\n  1) 현장설명서 첨부\n  2) 참석 여부 체크\n2. 견적\n3. 서류 준비\n4. 제출 / 개찰\n\n[ ] 공고번호 기록\n[ ] 마감 시간 재확인' }],
+    reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw }
     deleted:{},                 // 동기화용 삭제 기록 { id: 삭제시각 }
     labels:[],                  // 색 이름(아이폰 캘린더처럼): { id:'lb-<색>', color, name }
     settings:{ weekStart:1, theme:'system', customColors:[], noteFont:'m', hiddenColors:[] }
@@ -1310,6 +1347,8 @@ function normalize(s){
     })),
     labels: (Array.isArray(s.labels) ? s.labels : []).filter(l => l && /^#[0-9a-f]{6}$/i.test(l.color)).map(l => ({
       id: 'lb-' + l.color.slice(1).toLowerCase(), color: l.color.toLowerCase(), name: String(l.name||'').slice(0, 30), updatedAt: +l.updatedAt||0 })),
+    reports: (Array.isArray(s.reports) ? s.reports : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r => ({
+      id:'rp-' + r.date, date:r.date, raw:String(r.raw||''), updatedAt:+r.updatedAt||0 })),
     deleted: (s.deleted && typeof s.deleted === 'object') ? { ...s.deleted } : {},
     settings: (() => { const st = { ...d.settings, ...(s.settings||{}) };
       st.hiddenColors = Array.isArray(st.hiddenColors) ? st.hiddenColors.filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toLowerCase()) : [];
@@ -1462,10 +1501,10 @@ function persist(skipRecovery=false){
 /* 바뀐 항목에 수정 시각을, 사라진 항목에 삭제 기록을 남긴다 (동기화 병합용) */
 const stripTs = o => { const { updatedAt, ...rest } = o; return JSON.stringify(rest); };
 let snap = new Map();
-function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels]) snap.set(x.id, stripTs(x)); }
+function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports]) snap.set(x.id, stripTs(x)); }
 function stamp(){
   const now = Date.now(), seen = new Set();
-  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels]){
+  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports]){
     seen.add(x.id);
     const prev = snap.get(x.id);
     if (prev === stripTs(x)) continue;
@@ -2157,6 +2196,7 @@ function renderModal(){
   let body;
   if (['copies','trash-events'].includes(modal.type)) body = recoveryBody();
   else if (modal.type === 'stats') body = statsBody();
+  else if (modal.type === 'fac-paste') body = facPasteBody();
   else if (modal.type === 'manage-templates') body = templateSettings();
   else if (modal.type === 'manage-labels') body = labelSettings();
   else if (modal.type === 'finder') body = finderBody(modal.late);
@@ -2324,7 +2364,7 @@ function renderModal(){
     <div class="sheet-h"><h2>키보드 단축키</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <div class="keys">
       <h3>이동</h3>
-      ${row(['1'], '월별')}${row(['2'], '메모')}${row(['3'], '설정')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
+      ${row(['1'], '월별')}${row(['2'], '메모')}${row(['3'], '설정')}${row(['4'], '시설 특이사항')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
       ${row(['←','↑','→','↓'], '월별: 날짜 칸 이동')}${row(['Enter'], '월별: 선택한 날짜에 빠른 추가')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
@@ -2543,17 +2583,258 @@ function applyTplChanges(old, tp, targets){
   return n;
 }
 
+/* ---------- 시설 특이사항 (협력업체 일일 보고) ----------
+   보고 원문을 날짜별로 저장하고, 화면에서 동(N1·E1 …)별 항목으로 나눈다.
+   바로 전 보고와 비교해 신규 / 계속 / 내용 변경 / 해결을 표시하고,
+   날짜·시간이 적힌 항목은 버튼 하나로 캘린더 일정에 넣는다. */
+const FAC_BLD = /^\s*[*•·\-]?\s*\[?([A-Za-z]{1,3})\s?(\d{1,2})\]?\s*(?:[:：)]|\s[-–]\s)\s*(.*)$/;   // * N1 : / N1: / N 1 : / [E2] - 등
+const FAC_COLOR = COLORS[5];
+const hashStr = s => { let h = 2166136261; for (const c of s){ h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+function facItem(text){
+  text = text.trim().replace(/^[*•·\-ㄴ]\s*/, '').trim();
+  if (!text) return null;
+  const i = text.indexOf('[');
+  let head = i >= 0 ? text.slice(0, i).trim() : text, detail = '';
+  if (i >= 0){ const j = text.indexOf(']', i); detail = (j >= 0 ? text.slice(i+1, j) + ' ' + text.slice(j+1) : text.slice(i+1)).trim(); }
+  if (!head){ head = detail; detail = ''; }
+  return { text, head, detail };
+}
+function parseFacility(raw, skipped){
+  const blds = [];
+  let cur = null, gap = false;
+  for (const line of String(raw || '').split(/\r?\n/)){
+    const m = line.match(FAC_BLD);
+    if (m){
+      const name = (m[1] + m[2]).toUpperCase();
+      cur = blds.find(b => b.name === name);
+      if (!cur){ cur = { name, items:[] }; blds.push(cur); }
+      const it = facItem(m[3]); if (it) cur.items.push(it);
+      gap = false; continue;
+    }
+    if (!line.trim()){ gap = true; continue; }
+    if (!cur){ skipped && skipped.push(line.trim()); continue; }
+    if (gap && !/^\s/.test(line)){ cur = null; skipped && skipped.push(line.trim()); continue; }   // 빈 줄 뒤 들여쓰기 없는 줄은 보고 밖의 글
+    gap = false;
+    const it = facItem(line); if (it) cur.items.push(it);
+  }
+  return blds;
+}
+const facNorm = s => String(s).toLowerCase()
+  .replace(/\d{1,2}\s*\/\s*\d{1,2}/g, '').replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, '').replace(/\d{1,2}:\d{2}/g, '')
+  .replace(/작일|금일|익일|명일|어제|오늘|내일|예정/g, '').replace(/\(\s*\d+\s*건\s*\)/g, '')
+  .replace(/[\s,.~·\-()[\]]/g, '');
+function facSim(a, b){
+  const x = facNorm(a.head).length >= 2 ? facNorm(a.head) : facNorm(a.text);
+  const y = facNorm(b.head).length >= 2 ? facNorm(b.head) : facNorm(b.text);
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+  if (Math.min(x.length, y.length) >= 4 && (x.includes(y) || y.includes(x))) return .9;
+  const grams = s => { const m = new Map(); for (let i = 0; i < s.length-1; i++){ const g = s.slice(i, i+2); m.set(g, (m.get(g)||0)+1); } return m; };
+  const gx = grams(x), gy = grams(y);
+  let hit = 0; for (const [g, n] of gx) hit += Math.min(n, gy.get(g)||0);
+  return 2*hit / Math.max(1, (x.length-1) + (y.length-1));
+}
+function facMatch(prev, cur){            // 전날 항목과 오늘 항목을 비슷한 것끼리 1:1로 짝짓기
+  const pairs = [];
+  cur.forEach((c, i) => prev.forEach((p, j) => { const s = facSim(p, c); if (s >= .55) pairs.push([s, i, j]); }));
+  pairs.sort((a, b) => b[0]-a[0]);
+  const out = new Map(), used = new Set();
+  for (const [, i, j] of pairs) if (!out.has(i) && !used.has(j)){ out.set(i, j); used.add(j); }
+  return out;
+}
+function facDue(text, reportDate){       // 항목에 적힌 예정일·시간 → { date, time }
+  const base = parse(reportDate), dates = [];
+  const fix = (mo, d) => {
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return;
+    const dt = new Date(base.getFullYear(), mo-1, d), diff = (dt - base) / 864e5;
+    if (diff > 180) dt.setFullYear(dt.getFullYear()-1); else if (diff < -180) dt.setFullYear(dt.getFullYear()+1);
+    dates.push(ymd(dt));
+  };
+  for (const m of text.matchAll(/(?<![\d:])(\d{1,2})\s*\/\s*(\d{1,2})(?![\d:])/g)) fix(+m[1], +m[2]);
+  for (const m of text.matchAll(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/g)) fix(+m[1], +m[2]);
+  if (/금일|오늘/.test(text)) dates.push(reportDate);
+  if (/익일|명일|내일/.test(text)) dates.push(ymd(addDays(base, 1)));
+  const tm = text.match(/(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)/);
+  const time = tm ? pad(+tm[1]) + ':' + tm[2] : '';
+  const ahead = dates.filter(d => d >= reportDate).sort();
+  if (ahead.length) return { date: ahead[0], time };
+  if (time && !dates.length) return { date: reportDate, time };
+  return null;
+}
+function facAnalyze(){
+  const reps = [...(state.reports||[])].sort((a, b) => a.date < b.date ? -1 : 1);
+  const byDate = new Map();
+  let prev = null;
+  for (const r of reps){
+    const blds = parseFacility(r.raw);
+    for (const b of blds){
+      const pb = prev && prev.blds.find(x => x.name === b.name);
+      const pairs = facMatch(pb ? pb.items : [], b.items);
+      b.items.forEach((it, i) => {
+        it.due = facDue(it.text, r.date);
+        const j = pairs.get(i);
+        if (j != null){
+          const p = pb.items[j]; p.next = it; it.prev = p; it.since = p.since; it.days = p.days + 1;
+          it.status = facNorm(p.text) === facNorm(it.text) ? 'cont' : 'changed';
+        } else { it.since = r.date; it.days = 1; it.status = prev ? 'new' : 'first'; }
+      });
+    }
+    if (prev) for (const pb of prev.blds){
+      const gone = pb.items.filter(p => !p.next);
+      if (!gone.length) continue;
+      let b = blds.find(x => x.name === pb.name);
+      if (!b){ b = { name: pb.name, items:[] }; blds.push(b); }
+      b.resolved = gone;
+    }
+    const rec = { report:r, blds, prev };
+    byDate.set(r.date, rec); prev = rec;
+  }
+  return { reps, byDate };
+}
+const facEventId = (bld, it) => 'fac-' + hashStr(bld + '|' + facNorm(it.head || it.text) + '|' + it.due.date);
+function facAddEvent(bld, it, reportDate){
+  const id = facEventId(bld, it);
+  if (state.events.some(e => e.id === id)) return false;
+  delete state.deleted[id];
+  const [ev] = normalize({ events:[{
+    id, title:`[${bld}] ${it.head.replace(/^\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}\s*/, '') || it.head}`, date:it.due.date, time:it.due.time, color:FAC_COLOR, category:'시설',
+    memo:`${it.text}\n— 시설 특이사항 ${fmtShort(reportDate)} 보고`
+  }] }).events;
+  state.events.push(ev);
+  return true;
+}
+function facCurrent(an){
+  const dates = an.reps.map(r => r.date);
+  const d = dates.includes(ui.facDate) ? ui.facDate : dates[dates.length-1];
+  return d ? an.byDate.get(d) : null;
+}
+const FAC_BADGE = { new:['신규','new'], cont:['계속','cont'], changed:['내용 변경','changed'], first:['첫 보고','cont'], resolved:['해결','resolved'] };
+function facItemHtml(bld, it, i, rec, resolved){
+  const [label, cls] = FAC_BADGE[resolved ? 'resolved' : it.status];
+  const meta = resolved
+    ? `${fmtShort(it.since)}부터 ${it.days}회 보고 · 이번 보고에서 빠짐`
+    : it.days > 1 ? `${fmtShort(it.since)}부터 · ${it.days}회 연속 보고` : '';
+  const before = !resolved && it.status === 'changed' && it.prev ? `<div class="fac-prev">전날: ${esc(it.prev.text)}</div>` : '';
+  let cal = '';
+  if (!resolved && it.due){
+    const on = state.events.some(e => e.id === facEventId(bld, it));
+    const when = fmtShort(it.due.date) + (it.due.time ? ' ' + it.due.time : '');
+    cal = on ? `<span class="fac-cal on" title="캘린더에 들어가 있어요">${ICON.check}${esc(when)}</span>`
+      : `<button class="btn sm fac-cal" data-act="fac-cal" data-b="${esc(bld)}" data-i="${i}" title="${esc(when)} 일정으로 캘린더에 넣기">${ICON.cal}${esc(when)}</button>`;
+  }
+  return `<div class="fac-item ${cls}">
+    <span class="fac-badge ${cls}">${label}</span>
+    <div class="grow"><div class="fac-head">${esc(it.head)}</div>
+      ${it.detail ? `<div class="fac-detail">${esc(it.detail)}</div>` : ''}${before}
+      ${meta ? `<div class="fac-meta">${esc(meta)}</div>` : ''}</div>
+    ${cal}</div>`;
+}
+function viewFacility(){
+  const an = facAnalyze(), rec = facCurrent(an);
+  const head = (title, nav) => `<header class="top"><div><div class="eyebrow">시설 특이사항 보고</div><h1>${title}</h1></div>${nav||''}</header>`;
+  if (!rec) return head('시설 특이사항') + `<div class="empty">협력업체에서 온 일일 보고를 그대로 붙여 넣으면<br>동(N1·N2·E1 …)별로 나눠서 전날과 비교해 드려요.<br>
+    <button class="btn primary sm" data-act="fac-paste">보고 붙여넣기</button></div>`;
+  const dates = an.reps.map(r => r.date), at = dates.indexOf(rec.report.date);
+  const nav = `<div class="navbtns">
+    <button class="icon-btn" data-act="fac-go" data-date="${dates[at-1]||''}" ${at > 0 ? '' : 'disabled'} aria-label="이전 보고">${ICON.left}</button>
+    <button class="icon-btn" data-act="fac-go" data-date="${dates[at+1]||''}" ${at < dates.length-1 ? '' : 'disabled'} aria-label="다음 보고">${ICON.right}</button>
+    <button class="btn sm primary" data-act="fac-paste">${ICON.plus}보고 붙여넣기</button></div>`;
+  const all = rec.blds.flatMap(b => b.items), gone = rec.blds.flatMap(b => b.resolved || []);
+  const n = s => all.filter(it => it.status === s).length;
+  const pending = rec.blds.flatMap(b => b.items.filter(it => it.due && !state.events.some(e => e.id === facEventId(b.name, it))));
+  const longest = all.filter(it => it.days >= 5).length;
+  const sections = rec.blds.map(b => `
+    <div class="sec-h"><span>${esc(b.name)}</span><span class="fac-count">${b.items.length}건${b.resolved ? ` · 해결 ${b.resolved.length}` : ''}</span></div>
+    <div class="panel fac-list">${b.items.map((it, i) => facItemHtml(b.name, it, i, rec, false)).join('') || '<div class="fac-none">특이사항 없음</div>'}
+      ${(b.resolved||[]).map(it => facItemHtml(b.name, it, 0, rec, true)).join('')}</div>`).join('');
+  return head(fmtLong(rec.report.date), nav) + `
+  <section class="summary fac-summary">
+    <div class="stat"><b>${all.length}</b><span>전체 항목</span></div>
+    <div class="stat ${n('new')?'warn':''}"><b>${n('new')}</b><span>신규</span></div>
+    <div class="stat"><b>${n('cont') + n('changed')}</b><span>계속${n('changed') ? ` (변경 ${n('changed')})` : ''}</span></div>
+    <div class="stat"><b>${gone.length}</b><span>해결</span></div>
+  </section>
+  ${rec.prev ? `<p class="note">${fmtShort(rec.prev.report.date)} 보고와 비교했어요.${longest ? ` 5회 이상 이어진 항목이 ${longest}건 있어요.` : ''}</p>` : '<p class="note">첫 보고라서 비교할 전날 보고가 없어요.</p>'}
+  ${pending.length ? `<div class="fac-pending"><span>날짜가 적힌 항목 ${pending.length}건을 아직 캘린더에 넣지 않았어요.</span><button class="btn sm" data-act="fac-cal-all">${ICON.cal}모두 캘린더에 넣기</button></div>` : ''}
+  ${sections}
+  <details class="fac-raw"><summary>보고 원문</summary><pre>${esc(rec.report.raw)}</pre>
+    <div class="actions"><button class="btn danger sm" data-act="fac-del">이 보고 삭제</button><span class="spacer"></span><button class="btn sm" data-act="fac-edit">원문 수정</button></div></details>`;
+}
+function openFacPaste(date){
+  const r = date && (state.reports||[]).find(x => x.date === date);
+  modal = { type:'fac-paste', isNew:!r, draft:{ date: r ? r.date : todayStr(), raw: r ? r.raw : '' } };
+  pushModalState(); renderModal();
+  setTimeout(() => { const el = document.querySelector('[data-f="raw"]'); el && el.focus(); }, 30);
+}
+function facPasteBody(){
+  const d = modal.draft;
+  return `<div class="sheet-h"><h2>${modal.isNew ? '시설 특이사항 보고 붙여넣기' : '보고 원문 수정'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
+    <div class="field"><div class="label">보고 날짜</div><input class="inp" type="date" data-f="date" value="${esc(d.date)}"></div>
+    <div class="field"><div class="label">보고 내용</div><textarea class="inp fac-ta" data-f="raw" spellcheck="false" placeholder="* N1 : 5층 TPS실 에어컨 실내기 팬 소음[A/S 견적서 접수]&#10;         9층 E/L홀 유리거울 파손&#10;* N2 : ...">${esc(d.raw)}</textarea></div>
+    <p class="hint">메신저로 받은 보고를 그대로 붙여 넣으세요. 「* N1 :」처럼 동 이름으로 시작하는 줄부터 읽고, 원문은 그대로 보관돼서 나중에 고칠 수 있어요.</p>
+    <div id="facPreview" class="fac-preview">${facPreviewHtml(d.raw, d.date)}</div>
+    <div class="actions"><span class="spacer"></span><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="fac-save">저장</button></div>`;
+}
+function facPreviewHtml(raw, date){        // 저장 전에 어떻게 읽혔는지 미리 보기
+  if (!String(raw||'').trim()) return '';
+  const skipped = [], blds = parseFacility(raw, skipped);
+  if (!blds.length) return `<div class="fac-warn">동 이름(N1·E2 …)으로 시작하는 줄을 찾지 못했어요. 「N1 : 내용」 형태인지 확인해 주세요.</div>`;
+  const ok = /^\d{4}-\d{2}-\d{2}$/.test(date||'');
+  return `<div class="label">미리보기 · ${blds.length}개 동, ${blds.reduce((n, b) => n + b.items.length, 0)}건</div>` +
+    blds.map(b => `<div class="fac-pv-b"><b>${esc(b.name)}</b><ul>${b.items.map(it => {
+      const due = ok && facDue(it.text, date);
+      return `<li>${esc(it.head)}${it.detail ? ` <span class="fac-detail">[${esc(it.detail)}]</span>` : ''}${due ? ` <span class="fac-pv-due">📅 ${esc(fmtShort(due.date) + (due.time ? ' ' + due.time : ''))}</span>` : ''}</li>`; }).join('')}</ul></div>`).join('') +
+    (skipped.length ? `<div class="fac-pv-skip">항목으로 읽지 않은 줄 (원문에는 남아요): ${skipped.map(s => `<span>${esc(s)}</span>`).join(' · ')}</div>` : '');
+}
+function saveFacPaste(){
+  const d = modal.draft, raw = d.raw.replace(/\s+$/, '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)){ toast('보고 날짜를 확인해 주세요'); return; }
+  const blds = parseFacility(raw);
+  if (!blds.length){ toast('「N1 :」처럼 동 이름으로 시작하는 줄을 찾지 못했어요'); return; }
+  state.reports ||= [];
+  const id = 'rp-' + d.date, old = state.reports.find(r => r.id === id);
+  if (old && old.raw !== raw && modal.isNew && !confirm(`${fmtShort(d.date)} 보고가 이미 있어요. 새 내용으로 바꿀까요?`)) return;
+  if (old) old.raw = raw; else { delete state.deleted[id]; state.reports.push({ id, date:d.date, raw }); }
+  ui.facDate = d.date; ui.view = 'facility';
+  let added = 0;                                            // 날짜·시간이 적힌 항목은 바로 캘린더에 등록
+  const rec = facAnalyze().byDate.get(d.date);
+  if (rec) for (const b of rec.blds) for (const it of b.items) if (it.due && facAddEvent(b.name, it, d.date)) added++;
+  save(); closeModal(); render();
+  toast(`${blds.length}개 동, ${blds.reduce((n, b) => n + b.items.length, 0)}건 저장${added ? ` · 일정 ${added}건 캘린더에 등록` : ''}`);
+}
+function facCalAct(el){
+  const rec = facCurrent(facAnalyze());
+  if (!rec) return;
+  undoPoint();
+  let n = 0;
+  for (const b of rec.blds) b.items.forEach((it, i) => {
+    if (!it.due) return;
+    if (el.dataset.act === 'fac-cal' && !(b.name === el.dataset.b && i === Number(el.dataset.i))) return;
+    if (facAddEvent(b.name, it, rec.report.date)) n++;
+  });
+  if (!n) return;
+  save(); render(); toastUndo(n > 1 ? `${n}건을 캘린더에 넣었어요` : '캘린더에 넣었어요');
+}
+function facDelete(){
+  const rec = facCurrent(facAnalyze());
+  if (!rec || !confirm(`${fmtShort(rec.report.date)} 보고를 삭제할까요? 캘린더에 넣은 일정은 그대로 남아요.`)) return;
+  undoPoint();
+  state.reports = state.reports.filter(r => r.id !== rec.report.id);
+  ui.facDate = '';
+  save(); render(); toastUndo('보고를 삭제했어요');
+}
+
 /* ---------- 렌더 ---------- */
-const TABS = [['month','월별'],['notes','메모'],['settings','설정']];
+const TABS = [['month','월별'],['facility','시설'],['notes','메모'],['settings','설정']];
 function render(){
   showWarnings(); closeCellPop();
   const app = document.getElementById('app');
   const diary = ui.view === 'month' ? diaryMap() : null;
-  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : viewSettings();
+  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : ui.view === 'facility' ? viewFacility() : viewSettings();
   document.getElementById('tabs').innerHTML = TABS.map(([v,l]) =>
     `<button class="${ui.view===v?'on':''}" data-act="tab" data-v="${v}" ${ui.view===v?'aria-current="page"':''}>${ICON[v]}<span>${l}</span></button>`).join('');
   const fab = document.getElementById('fab');
-  fab.style.display = (ui.view === 'settings' || ui.view === 'notes') ? 'none' : '';
+  fab.style.display = (ui.view === 'settings' || ui.view === 'notes' || ui.view === 'facility') ? 'none' : '';
   fab.innerHTML = ICON.plus+'일정';
   document.documentElement.dataset.view = ui.view;
   document.documentElement.dataset.notefont = state.settings.noteFont || 'm';
@@ -2669,7 +2950,7 @@ function statsBody(){
 }
 
 function viewSide(){
-  const items = [['month','월별','1'],['notes','메모','2'],['settings','설정','3']];
+  const items = [['month','월별','1'],['facility','시설 특이사항','4'],['notes','메모','2'],['settings','설정','3']];
   return `
   <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
   <button class="btn primary side-new" data-act="new-ev-here" title="새 일정 (N)">${ICON.plus}<span class="lbl">새 일정</span><kbd>N</kbd></button>
@@ -2711,7 +2992,7 @@ function applyTheme(){
 }
 let toastTimer;
 let undoSnap = null;
-const UNDO_KEYS = ['events','templates','notes','folders'];
+const UNDO_KEYS = ['events','templates','notes','folders','reports'];
 function undoPoint(){ undoSnap = {}; for (const k of UNDO_KEYS) undoSnap[k] = JSON.parse(JSON.stringify(state[k])); }
 function toastUndo(msg){
   const el = document.getElementById('toast');
@@ -2904,6 +3185,12 @@ document.addEventListener('click', e => {
       break;
     case 'pill': ui.view = 'settings'; render(); break;
     case 'help': openHelp(); break;
+    case 'fac-paste': openFacPaste(null); break;
+    case 'fac-edit': openFacPaste(facCurrent(facAnalyze())?.report.date); break;
+    case 'fac-save': saveFacPaste(); break;
+    case 'fac-go': if (el.dataset.date){ ui.facDate = el.dataset.date; scrollTop(); render(); } break;
+    case 'fac-cal': case 'fac-cal-all': facCalAct(el); break;
+    case 'fac-del': facDelete(); break;
     case 'new-note': openNote(null, el.dataset.folder || ''); break;
     case 'view-note': openNoteView(id); break;
     case 'edit-note': openNote(id); break;
@@ -3453,6 +3740,7 @@ document.addEventListener('input', e => {
     const end = document.querySelector('[data-f=end]');
     if (end) end.min = t.value;
   }
+  if (t.dataset.f && modal.type === 'fac-paste'){ modal.draft[t.dataset.f] = t.value; const pv = document.getElementById('facPreview'); if (pv) pv.innerHTML = facPreviewHtml(modal.draft.raw, modal.draft.date); return; }
   if (t.dataset.f){ modal.draft[t.dataset.f] = t.value; if (t.dataset.f === 'body'){ if (t.value.includes('img:') || document.querySelector('#imgStrip img')) renderImgStrip(); const hl = document.getElementById('noteHl'); if (hl){ schedulePreview(); hl.innerHTML = highlightSource(t.value); hl.scrollTop = t.scrollTop; } updateSlash(t); } }
   else if (t.dataset.timePart){ recomputeTime(); }
   else if (t.dataset.nstep){ modal.draft.steps[Number(t.dataset.i)][t.dataset.nstep] = t.value; }
@@ -4715,7 +5003,7 @@ document.addEventListener('keydown', e => {
     if (inBody && mod && e.shiftKey && e.code === 'KeyH'){ e.preventDefault(); wrapSel('==','=='); return; }
     if (mod && (e.key === 'Enter' || e.code === 'KeyS')){
       e.preventDefault();
-      if (modal.type === 'event') saveEvent(); else if (modal.type === 'template') saveTemplate(); else if (modal.type === 'note') saveNote(); else if (modal.type === 'folder') saveFolder();
+      if (modal.type === 'event') saveEvent(); else if (modal.type === 'template') saveTemplate(); else if (modal.type === 'note') saveNote(); else if (modal.type === 'folder') saveFolder(); else if (modal.type === 'fac-paste') saveFacPaste();
     }
     return;
   }
@@ -4728,7 +5016,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Slash' && e.shiftKey){ e.preventDefault(); openHelp(); return; }
   if (e.shiftKey) return;
   const act = {
-    Digit1:() => goView('month'), Digit2:() => goView('notes'), Digit3:() => goView('settings'),
+    Digit1:() => goView('month'), Digit2:() => goView('notes'), Digit3:() => goView('settings'), Digit4:() => goView('facility'),
     KeyM:() => openNote(null),       // 새 메모
     ArrowLeft:() => stepPeriod(-1), ArrowRight:() => stepPeriod(1),
     BracketLeft:() => toggleSide(),
@@ -5034,10 +5322,10 @@ async function rpc(fn, body){
 }
 
 const byId = (p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0;
-const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), deleted:s.deleted });
+const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), reports:[...(s.reports||[])].sort(byId), deleted:s.deleted });
 function canon(d){
   const del = {}; Object.keys(d.deleted).sort().forEach(k => del[k] = d.deleted[k]);
-  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), d:del });
+  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), rp:[...(d.reports||[])].sort(byId), d:del });
 }
 function mergeData(a, b){
   const deleted = { ...a.deleted };
@@ -5049,7 +5337,7 @@ function mergeData(a, b){
     for (const it of [...x, ...y]){ const c = m.get(it.id); if (!c || (it.updatedAt||0) > (c.updatedAt||0)) m.set(it.id, it); }
     return [...m.values()].filter(it => !(deleted[it.id] != null && deleted[it.id] >= (it.updatedAt||0))).sort(byId);
   };
-  return { events: pick(a.events, b.events), templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), deleted };
+  return { events: pick(a.events, b.events), templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), reports: pick(a.reports||[], b.reports||[]), deleted };
 }
 
 function scheduleSync(){
@@ -5071,11 +5359,11 @@ async function sync(manual){
       let merged = local, rdata = null;
       if (remote){
         const r = normalize(await decryptJSON(aes, remote.data));
-        rdata = { events:r.events, templates:r.templates, notes:r.notes, folders:r.folders, noteTemplates:r.noteTemplates, databases:r.databases, labels:r.labels||[], deleted:r.deleted };
+        rdata = { events:r.events, templates:r.templates, notes:r.notes, folders:r.folders, noteTemplates:r.noteTemplates, databases:r.databases, labels:r.labels||[], reports:r.reports||[], deleted:r.deleted };
         merged = mergeData(local, rdata);
       }
       if (canon(merged) !== canon(local)){                       // 다른 기기 변경분 반영
-        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.deleted = merged.deleted;
+        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.reports = merged.reports; state.deleted = merged.deleted;
         persist(); snapshot();
       }
       if (!rdata || canon(merged) !== canon(rdata)){             // 서버로 올릴 게 있으면 업로드
