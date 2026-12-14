@@ -80,9 +80,6 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .overall .bar i{background:var(--ok)}
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px;font-size:14px;font-weight:700;color:var(--muted)}
 .sec-h.warn{color:var(--danger)}
-.sec-toggle{border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:4px 0;margin:-4px 0;font:inherit;color:inherit;border-radius:8px}
-.sec-toggle svg{width:16px;height:16px}
-.sec-toggle .catn{font-size:11px;font-weight:600;color:var(--muted);background:var(--surface2);border-radius:9px;padding:0 7px}
 .overdue-h{width:100%;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0;font:inherit}
 .overdue-h .od-right{display:inline-flex;align-items:center;gap:2px;font-size:13px}
 .overdue-h svg{width:16px;height:16px}
@@ -884,6 +881,40 @@ nav.tabs button.on{font-weight:600}
  .chip{padding-inline:1px;letter-spacing:-.03em}
  .priority-dot{width:5px;height:5px;margin-right:1px}
 }
+/* 일정 관리와 메모 탐색 */
+.settings-link{width:100%;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;border:0;border-top:1px solid var(--line);padding:16px;gap:14px}
+.settings-link .d{display:block;margin-top:4px}
+.settings-link>svg{width:18px;height:18px;color:var(--muted)}
+.settings-link:hover,.settings-link:focus-visible{background:var(--accent-weak)}
+.settings-icon{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;color:var(--accent);background:var(--accent-weak)}
+.settings-icon svg{width:21px;height:21px}
+.settings-icon i{width:10px;height:10px;border-radius:50%;background:#238c72}
+.settings-icon i+i{margin-left:-2px;background:#568ade}
+.settings-icon i:last-child{background:#e69a39}
+.tpl-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 14px}
+.tpl-actions .note{margin:0}
+.tpl-actions button{flex:none}
+.sheet:has(.tpl-actions,.lb-row) .prow{padding:12px 10px;gap:7px}
+.sheet:has(.tpl-actions) .grow{overflow-wrap:anywhere}
+.sheet:has(.tpl-actions) .btn{white-space:nowrap}
+.notes-tree .tree-toolbar{flex-wrap:wrap;gap:6px}
+.notes-tree .tree-toolbar:has([data-act="new-note"]){display:grid;grid-template-columns:1fr 1fr auto}
+.notes-tree .tree-toolbar:has([data-act="new-note"]) .spacer{display:none}
+.notes-tree .tree-toolbar [data-act="new-folder"]{grid-column:span 2}
+.notes-tree .tree-toolbar .btn{justify-content:center;min-height:36px}
+.tree-search .inp{background:var(--surface);border-radius:10px}
+.notes-tree .tree-row.sel{box-shadow:inset 3px 0 var(--accent)}
+@media(min-width:1024px){
+ :root[data-view="settings"] main>*{max-width:820px;margin-inline:auto}
+ .notes-tree .tree-row{min-height:38px}
+ .pane-head{padding-bottom:12px;border-bottom:1px solid var(--line)}
+}
+@media(max-width:440px){
+ .template-row{display:grid;grid-template-columns:auto 1fr auto auto}
+ .template-row [data-act="use-tpl"]{grid-area:2/2/3/5;justify-self:start}
+ .template-row [data-act="edit-tpl"]{grid-area:1/4}
+ .template-row .grow{grid-area:1/2}
+}
 </style>
 </head>
 <body>
@@ -902,7 +933,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.39';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.40';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1088,8 +1119,6 @@ const ui = {
   selDate: todayStr(),
   expanded: new Set(),
   overdueOpen: false,        // 밀린 업무 섹션 펼침 여부
-  tplFilter: '',             // 설정 템플릿 분류 필터
-  tplOpen: false,            // 설정: 템플릿 섹션 펼침 여부
   folderOpen: new Set(['fld-proc']),   // 펼친 폴더
   noteSel: '',               // 컴퓨터 화면에서 선택한 노트
   dbSel: '',                 // 컴퓨터 화면에서 선택한 데이터베이스
@@ -1396,39 +1425,55 @@ function viewMonth(){
 }
 
 /* ---------- 화면: 설정 ---------- */
-function viewSettings(){
-  const s = state.settings;
+function settingsHeader(title){
+  return `<div class="sheet-h"><h2>${title}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>`;
+}
+function labelSettings(){
+  return `${settingsHeader('색상 라벨 설정')}
+  <p class="note">색상에 이름을 붙이면 달력 위에 라벨이 표시돼요. 이름은 자동 저장되고, 보임 버튼으로 일정을 숨길 수 있어요.</p>
+  <div class="panel">${allColors().map(c => { const n = state.events.filter(e => normC(e.color) === c).length, hid = isHiddenColor(c);
+    return `<div class="prow lb-row" style="--c:${c}"><span class="dot"></span>
+      <input class="inp" data-label-color="${c}" value="${esc(labelOf(c))}" maxlength="30" placeholder="이름 없음" aria-label="색상 라벨 ${c}">
+      <span class="lb-n">${n}개</span>
+      <button class="btn sm ${hid?'':'primary'}" data-act="toggle-color" data-v="${c}" aria-pressed="${!hid}">${hid?'숨김':'보임'}</button></div>`; }).join('')}</div>
+  `;
+}
+function templateSettings(){
   const cats = tplCategories();
-  const filter = ui.tplFilter || '';
+  const filter = modal.filter || '';
   const list = state.templates.filter(t => !filter || (filter === '__none' ? !(t.category||'').trim() : (t.category||'').trim() === filter));
-  const chip = (v, label, n) => `<button class="catchip ${filter===v?'on':''}" data-act="tpl-filter" data-v="${v}">${esc(label)}${n!=null?` <span class="catn">${n}</span>`:''}</button>`;
+  const chip = (v, label, n) => `<button class="catchip ${filter===v?'on':''}" data-act="tpl-filter" data-v="${esc(v)}">${esc(label)}${n!=null?` <span class="catn">${n}</span>`:''}</button>`;
   const noneN = state.templates.filter(t => !(t.category||'').trim()).length;
   const filters = cats.length || noneN ? `<div class="catbar">${chip('', '전체', state.templates.length)}${cats.map(c => chip(c, c, state.templates.filter(t=>(t.category||'').trim()===c).length)).join('')}${noneN?chip('__none','미분류',noneN):''}</div>` : '';
   const tpls = list.map(tp => `
-    <div class="prow" style="--c:${esc(tp.color)}"><span class="dot"></span>
+    <div class="prow template-row" style="--c:${esc(tp.color)}"><span class="dot"></span>
       <div class="grow"><div class="t">${esc(tp.name)||'(이름 없음)'} ${tp.category?`<span class="tag">${esc(tp.category)}</span>`:''}</div><div class="d">업무 ${tp.tasks.length}개 · 준비물 ${tp.items.length}개</div></div>
-      <button class="icon-btn ${tp.fav?'star-on':''}" data-act="tpl-star" data-id="${tp.id}" title="${tp.fav?'즐겨찾기 해제':'즐겨찾기 (바로 추가 버튼)'}" aria-label="즐겨찾기">${tp.fav?'★':'☆'}</button>
+      <button class="icon-btn ${tp.fav?'star-on':''}" data-act="tpl-star" data-id="${tp.id}" title="${tp.fav?'즐겨찾기 해제':'즐겨찾기 (바로 추가 버튼)'}" aria-pressed="${tp.fav}" aria-label="즐겨찾기">${tp.fav?'★':'☆'}</button>
       <button class="btn sm" data-act="use-tpl" data-id="${tp.id}">일정 만들기</button>
       <button class="icon-btn" data-act="edit-tpl" data-id="${tp.id}" aria-label="템플릿 편집">${ICON.edit}</button>
     </div>`).join('');
-  return `
-  <header class="top"><div><div class="eyebrow">설정</div><h1>템플릿 · 환경설정</h1></div></header>
-  <div class="sec-h"><span>색 이름 (캘린더)</span></div>
-  <div class="panel">${allColors().map(c => { const n = state.events.filter(e => normC(e.color) === c).length, hid = isHiddenColor(c);
-    return `<div class="prow lb-row" style="--c:${c}"><span class="dot"></span>
-      <input class="inp" data-label-color="${c}" value="${esc(labelOf(c))}" maxlength="30" placeholder="이름 없음 (예: 업무, 개인)" aria-label="색 이름">
-      <span class="lb-n">${n}개</span>
-      <button class="btn sm ${hid?'':'primary'}" data-act="toggle-color" data-v="${c}" aria-pressed="${!hid}">${hid?'숨김':'보임'}</button></div>`; }).join('')}</div>
-  <p class="note">색마다 이름을 붙이면 월별 위에 이름표가 생기고, 누르면 그 색 일정만 숨기거나 다시 보여요. 이름은 다른 기기와 동기화돼요.</p>
-
-  <div class="sec-h">
-    <button class="sec-toggle" data-act="tpl-toggle" aria-expanded="${ui.tplOpen}">${ui.tplOpen?ICON.up:ICON.down}<span>반복 업무 템플릿</span><span class="catn">${state.templates.length}</span></button>
-    ${ui.tplOpen?'<button class="btn sm" data-act="new-tpl">+ 새 템플릿</button>':''}
-  </div>
-  ${ui.tplOpen ? `${filters}
+  return `${settingsHeader('템플릿 설정')}
+  <div class="tpl-actions"><span class="note">★ 즐겨찾기는 바로 추가에 표시돼요.</span>
+    <button class="btn sm primary" data-act="new-tpl">+ 새 템플릿</button></div>
+  ${filters}
   <div class="panel">${tpls || '<div class="prow"><div class="grow d">이 분류에 템플릿이 없어요.</div></div>'}</div>
-  <p class="note">종류(분류)를 정해 두면 자재·입찰처럼 모아서 볼 수 있어요. ★로 즐겨찾기한 템플릿은 메뉴의 “바로 추가” 버튼으로 나와요.</p>` : ''}
-
+  `;
+}
+function settingsLink(action, icon, title, desc){
+  return `<button class="prow settings-link" data-act="${action}" aria-haspopup="dialog">
+    <span class="settings-icon" aria-hidden="true">${icon}</span>
+    <span class="grow"><span class="t">${title}</span><span class="d">${desc}</span></span>${ICON.right}
+  </button>`;
+}
+function viewSettings(){
+  const s = state.settings;
+  return `
+  <header class="top"><h1>설정</h1></header>
+  <div class="sec-h">일정 관리</div>
+  <div class="panel">
+    ${settingsLink('manage-templates', ICON.cal, '템플릿 설정', `${state.templates.length}개 · 분류 및 즐겨찾기`)}
+    ${settingsLink('manage-labels', '<i></i><i></i><i></i>', '색상 라벨 설정', '색상별 이름 및 일정 표시 관리')}
+  </div>
   ${syncSection()}
   ${deskSection()}
 
@@ -1530,7 +1575,7 @@ function openTemplate(id){
   const draft = tp
     ? { ...tp, tasks: tp.tasks.map(mkItem), items: tp.items.map(mkItem) }
     : { id:uid(), name:'', color:COLORS[2], time:'', memo:'', category:'', fav:false, tasks:[], items:[] };
-  modal = { type:'template', isNew:!tp, draft };
+  modal = { type:'template', isNew:!tp, draft, parent:modal?.type === 'manage-templates' ? modal : null };
   pushModalState();
   renderModal();
 }
@@ -1664,7 +1709,9 @@ function renderModal(){
   if (!modal){ cmDestroy(); root.innerHTML = ''; return; }
   const d = modal.draft;
   let body;
-  if (modal.type === 'finder') body = finderBody(modal.late);
+  if (modal.type === 'manage-templates') body = templateSettings();
+  else if (modal.type === 'manage-labels') body = labelSettings();
+  else if (modal.type === 'finder') body = finderBody(modal.late);
   else if (modal.type === 'event'){
     body = `
     <div class="sheet-h"><h2>${modal.isNew?'새 일정':'일정 편집'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
@@ -1892,12 +1939,14 @@ window.addEventListener('popstate', () => {
     if (modal.type === 'note'){ saveNote(true); return; }
     if (!confirm(DISCARD_Q)){ pushModalState(); return; }
   }
-  modal = null; renderModal();
+  closeModal(true);
 });
-function closeModal(){
+function closeModal(fromHistory = false){
+  if (modal?.type === 'manage-labels') document.activeElement?.blur();
   closeSlash(); closeLinkMenu();
+  if (modal?.parent){ modal = modal.parent; pushModalState(); renderModal(); return; }
   modal = null; renderModal();
-  if (history.state && history.state.modal) history.back();
+  if (!fromHistory && history.state && history.state.modal) history.back();
 }
 const cleanList = arr => arr.map(x => ({...x, text:x.text.trim()})).filter(x => x.text);
 
@@ -1983,6 +2032,7 @@ function saveTemplate(){
   const targets = old ? state.events.filter(e => e.templateId === tp.id && !e.done && lastDay(e) >= todayStr()) : [];
   if (targets.length) undoPoint();
   if (i >= 0) state.templates[i] = tp; else state.templates.push(tp);
+  if (modal.parent) modal.parent.filter = '';
   const n = old ? applyTplChanges(old, tp, targets) : 0;
   save(); closeModal(); render();
   if (n) toastUndo(`템플릿을 저장하고 오늘 이후 일정 ${n}개에도 반영했어요`); else toast('템플릿을 저장했어요');
@@ -2257,10 +2307,20 @@ document.addEventListener('click', e => {
     case 'set-week': state.settings.weekStart = Number(el.dataset.v); save(); render(); break;
     case 'set-theme': state.settings.theme = el.dataset.v; save(); render(); break;
     case 'new-tpl': openTemplate(null); break;
-    case 'tpl-toggle': ui.tplOpen = !ui.tplOpen; render(); break;
-    case 'tpl-filter': ui.tplFilter = (ui.tplFilter === el.dataset.v) ? '' : el.dataset.v; render(); break;
+    case 'manage-templates':
+    case 'manage-labels':
+      modal = {type:act}; pushModalState(); renderModal(); break;
+    case 'tpl-filter': modal.filter = el.dataset.v; renderModal(); break;
     case 'tpl-star': {
-      const tp = tplById(id); if (tp){ tp.fav = !tp.fav; save(); render(); toast(tp.fav ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요'); }
+      const tp = tplById(id);
+      if (!tp) break;
+      tp.fav = !tp.fav;
+      save(); render();
+      el.textContent = tp.fav ? '★' : '☆';
+      el.classList.toggle('star-on', tp.fav);
+      el.setAttribute('aria-pressed', String(tp.fav));
+      el.title = tp.fav ? '즐겨찾기 해제' : '즐겨찾기';
+      toast(tp.fav ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요');
       break;
     }
     case 'edit-tpl': openTemplate(id); break;
@@ -2418,7 +2478,18 @@ document.addEventListener('click', e => {
       if (el.classList.contains('lg-chip')){                 // 이름표: 한 번 누르면 숨기기/보이기, 두 번 누르면 그 색만 보기
         clearTimeout(lgTimer); lgTimer = setTimeout(() => toggleColor(c), 230); break;
       }
-      toggleColor(c); break;
+      if (modal?.type === 'manage-labels' && !labelOf(c) && state.settings.hiddenColors?.includes(NONE)){
+        // 미분류 묶음을 개별 색상으로 풀어 한 색상만 다시 표시한다.
+        state.settings.hiddenColors = allColors().filter(x => x !== c && isHiddenColor(x));
+        persist(); render();
+      } else toggleColor(c);
+      if (modal?.type === 'manage-labels'){
+        const visible = !isHiddenColor(c);
+        el.classList.toggle('primary', visible);
+        el.setAttribute('aria-pressed', String(visible));
+        el.textContent = visible ? '보임' : '숨김';
+      }
+      break;
     }
     case 'toggle-done': state.settings.showDone = !state.settings.showDone; persist(); render(); toast(state.settings.showDone ? '달력에 완료한 일정도 보여요' : '달력에서 완료한 일정을 숨겼어요 · 날짜를 누르면 목록에서 볼 수 있어요'); break;
     case 'show-all-colors': state.settings.hiddenColors = []; persist(); render(); break;
