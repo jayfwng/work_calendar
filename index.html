@@ -833,7 +833,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.36';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.37';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -3632,6 +3632,13 @@ function cmBuildLive(){
     update(u){ if (u.docChanged || u.viewportChanged || u.selectionSet) this.decorations = build(u.view); }
   }, { decorations: v => v.decorations });
 }
+function cmEnter(v){                                       // Enter: 목록 이어쓰기, 아니면 줄바꿈 (안드로이드는 이 키맵이 없으면 줄바꿈이 안 됨)
+  if (v.composing) return false;
+  const sm = document.getElementById('slashMenu'); if (sm && !sm.hidden) return false;   // 메뉴 선택은 문서 키 처리에 맡김
+  if (smartEnter(v.contentDOM)) return true;
+  v.dispatch(v.state.replaceSelection('\n'), { scrollIntoView: true, userEvent: 'input' });
+  return true;
+}
 function mountNoteEditor(keep){
   const host = document.getElementById('noteCm');
   if (!host || !CMX || !modal || modal.type !== 'note'){ cmDestroy(); return; }
@@ -3641,7 +3648,7 @@ function mountNoteEditor(keep){
   if (!cmLive) cmLive = cmBuildLive();
   cmView = new EditorView({ parent: host, state: EditorState.create({ doc: modal.draft.body || '', extensions: [
     history(),
-    keymap.of([{ key:'Mod-z', run:undo, preventDefault:true }, { key:'Mod-y', run:redo, preventDefault:true }, { key:'Mod-Shift-z', run:redo, preventDefault:true }]),
+    keymap.of([{ key:'Enter', run: cmEnter }, { key:'Mod-z', run:undo, preventDefault:true }, { key:'Mod-y', run:redo, preventDefault:true }, { key:'Mod-Shift-z', run:redo, preventDefault:true }]),
     EditorView.lineWrapping,
     placeholder('첫 줄이 제목이 돼요.\n그 아래에 내용을 적으세요.'),
     EditorView.contentAttributes.of({ 'data-f':'body', spellcheck:'false', autocorrect:'off', autocapitalize:'sentences', 'aria-label':'메모 본문' }),
@@ -3833,7 +3840,7 @@ document.addEventListener('keydown', e => {
   if (modal){
     const inBody = modal.type === 'note' && t.dataset && t.dataset.f === 'body';
     if (inBody && e.key === 'Tab'){ e.preventDefault(); if (!indentNumbered(t, e.shiftKey)) indentBody(t, e.shiftKey); return; }
-    if (inBody && e.key === 'Enter' && !mod && !e.isComposing){ if (smartEnter(t)){ e.preventDefault(); } return; }
+    if (inBody && e.key === 'Enter' && !mod && !e.isComposing){ if (!e.defaultPrevented && smartEnter(t)){ e.preventDefault(); } return; }   // 편집기 키맵이 이미 처리했으면 건너뜀
     if (inBody && mod && e.shiftKey && (e.code === 'Digit7' || e.code === 'Digit8' || e.code === 'Digit9')){ e.preventDefault(); mdMark(e.code === 'Digit7' ? 'num' : e.code === 'Digit8' ? 'bul' : 'chk'); return; }
     if (inBody && mod && !e.shiftKey && e.code === 'KeyB'){ e.preventDefault(); wrapSel('**','**'); return; }
     if (inBody && mod && !e.shiftKey && e.code === 'KeyU'){ e.preventDefault(); wrapSel('__','__'); return; }
