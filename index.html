@@ -1199,7 +1199,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.43';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.45';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -2364,7 +2364,7 @@ function renderModal(){
     <div class="sheet-h"><h2>키보드 단축키</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <div class="keys">
       <h3>이동</h3>
-      ${row(['1'], '월별')}${row(['2'], '메모')}${row(['3'], '설정')}${row(['4'], '시설 특이사항')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
+      ${row(['1'], '월별')}${row(['2'], '시설 특이사항')}${row(['3'], '메모')}${row(['4'], '설정')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
       ${row(['←','↑','→','↓'], '월별: 날짜 칸 이동')}${row(['Enter'], '월별: 선택한 날짜에 빠른 추가')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
@@ -2588,7 +2588,27 @@ function applyTplChanges(old, tp, targets){
    바로 전 보고와 비교해 신규 / 계속 / 내용 변경 / 해결을 표시하고,
    날짜·시간이 적힌 항목은 버튼 하나로 캘린더 일정에 넣는다. */
 const FAC_BLD = /^\s*[*•·\-]?\s*\[?([A-Za-z]{1,3})\s?(\d{1,2})\]?\s*(?:[:：)]|\s[-–]\s)\s*(.*)$/;   // * N1 : / N1: / N 1 : / [E2] - 등
-const FAC_COLOR = COLORS[5];
+const FAC_OLD_COLOR = '#0ea5a4';                 // v2.43까지 쓰던 색(기본 청록, 다른 라벨과 겹침)
+const FAC_LABEL = '시설';
+function facColor(){                                  // '시설' 라벨 색. 없으면 다른 라벨과 겹치지 않는 색으로 새로 만든다
+  const named = state.labels.find(l => l.name === FAC_LABEL);
+  if (named) return named.color;
+  const taken = new Set([...state.labels.filter(l => l.name).map(l => l.color), ...COLORS, ...(state.settings.customColors||[])]);
+  const color = ['#b45309','#be185d','#4d7c0f','#0e7490','#7c2d12','#9333ea'].find(c => !taken.has(c)) || '#b45309';
+  updateLabel(color, FAC_LABEL);
+  const cc = state.settings.customColors || (state.settings.customColors = []);
+  if (!COLORS.includes(color) && !cc.includes(color)) cc.unshift(color);
+  return color;
+}
+let facMigrated = false;
+function facMigrate(){                                // 예전 색으로 등록된 시설 일정을 '시설' 라벨 색으로 옮김
+  facMigrated = true;
+  const olds = state.events.filter(e => e.id.startsWith('fac-') && e.color === FAC_OLD_COLOR);
+  if (!olds.length) return false;
+  const color = facColor();
+  for (const e of olds) e.color = color;
+  return true;
+}
 const hashStr = s => { let h = 2166136261; for (const c of s){ h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
 function facItem(text){
   text = text.trim().replace(/^[*•·\-ㄴ]\s*/, '').trim();
@@ -2697,7 +2717,7 @@ function facAddEvent(bld, it, reportDate){
   if (state.events.some(e => e.id === id)) return false;
   delete state.deleted[id];
   const [ev] = normalize({ events:[{
-    id, title:`[${bld}] ${it.head.replace(/^\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}\s*/, '') || it.head}`, date:it.due.date, time:it.due.time, color:FAC_COLOR, category:'시설',
+    id, title:`[${bld}] ${it.head.replace(/^\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}\s*/, '') || it.head}`, date:it.due.date, time:it.due.time, color:facColor(), category:'시설',
     memo:`${it.text}\n— 시설 특이사항 ${fmtShort(reportDate)} 보고`
   }] }).events;
   state.events.push(ev);
@@ -2827,6 +2847,7 @@ function facDelete(){
 /* ---------- 렌더 ---------- */
 const TABS = [['month','월별'],['facility','시설'],['notes','메모'],['settings','설정']];
 function render(){
+  if (!facMigrated && facMigrate()){ save(); }
   showWarnings(); closeCellPop();
   const app = document.getElementById('app');
   const diary = ui.view === 'month' ? diaryMap() : null;
@@ -2950,7 +2971,7 @@ function statsBody(){
 }
 
 function viewSide(){
-  const items = [['month','월별','1'],['facility','시설 특이사항','4'],['notes','메모','2'],['settings','설정','3']];
+  const items = [['month','월별','1'],['facility','시설 특이사항','2'],['notes','메모','3'],['settings','설정','4']];
   return `
   <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
   <button class="btn primary side-new" data-act="new-ev-here" title="새 일정 (N)">${ICON.plus}<span class="lbl">새 일정</span><kbd>N</kbd></button>
@@ -5016,7 +5037,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Slash' && e.shiftKey){ e.preventDefault(); openHelp(); return; }
   if (e.shiftKey) return;
   const act = {
-    Digit1:() => goView('month'), Digit2:() => goView('notes'), Digit3:() => goView('settings'), Digit4:() => goView('facility'),
+    Digit1:() => goView('month'), Digit2:() => goView('facility'), Digit3:() => goView('notes'), Digit4:() => goView('settings'),
     KeyM:() => openNote(null),       // 새 메모
     ArrowLeft:() => stepPeriod(-1), ArrowRight:() => stepPeriod(1),
     BracketLeft:() => toggleSide(),
