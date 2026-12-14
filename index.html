@@ -19,8 +19,8 @@
 <style>
 :root{
   /* 현장 업무수첩: 녹회색 종이 · 녹흑 잉크 · 안전 녹색 */
-  --bg:#f4f7f6; --surface:#ffffff; --surface2:#e8ebe6; --text:#1c2420; --muted:#5f6b66;
-  --line:#dce5e1; --accent:#13795b; --accent-weak:#e1f0ea; --danger:#c2412d; --ok:#13795b;
+  --bg:#f4f7f8; --surface:#fff; --surface2:#e9eff1; --text:#162932; --muted:#50636c; --control:#99aaaf;
+  --line:#d4dfe2; --accent:#076a58; --accent-weak:#dcf3eb; --danger:#b43228; --ok:#08765d;
   --sun:#c2412d; --sat:#2d5fb8; --shadow:none;
   color-scheme:light;
   --inset-top:max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
@@ -28,15 +28,15 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#121614; --surface:#1a1f1c; --surface2:#232a26; --text:#e6eae7; --muted:#9ba6a1;
-    --line:#2c3430; --accent:#4cc497; --accent-weak:#173328; --danger:#ff7b66; --ok:#4cc497;
-    --sun:#ff7b66; --sat:#7ea6ff; --shadow:none; color-scheme:dark;
+    --bg:#10181e; --surface:#19242c; --surface2:#26353e; --text:#f2f7fa; --muted:#b0c2cb; --control:#718591;
+    --line:#354751; --accent:#63e0bc; --accent-weak:#173f39; --danger:#ff9489; --ok:#63e0bc;
+    --sun:#ff9489; --sat:#97bdff; --shadow:none; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#121614; --surface:#1a1f1c; --surface2:#232a26; --text:#e6eae7; --muted:#9ba6a1;
-  --line:#2c3430; --accent:#4cc497; --accent-weak:#173328; --danger:#ff7b66; --ok:#4cc497;
-  --sun:#ff7b66; --sat:#7ea6ff; --shadow:none; color-scheme:dark;
+  --bg:#10181e; --surface:#19242c; --surface2:#26353e; --text:#f2f7fa; --muted:#b0c2cb; --control:#718591;
+  --line:#354751; --accent:#63e0bc; --accent-weak:#173f39; --danger:#ff9489; --ok:#63e0bc;
+  --sun:#ff9489; --sat:#97bdff; --shadow:none; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text)}
@@ -83,26 +83,25 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .overdue-h{width:100%;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0;font:inherit}
 .overdue-h .od-right{display:inline-flex;align-items:center;gap:2px;font-size:13px}
 .overdue-h svg{width:16px;height:16px}
-.od-hint{font-size:12px;color:var(--muted);padding:2px 2px 4px}
 .empty{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
 .empty .btn{margin-top:10px}
 
 /* card */
 .card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
 .card-row{display:flex;align-items:center;gap:2px;padding:6px 4px 6px 6px;min-height:40px}
-.check{flex:none;width:28px;height:28px;margin:0 6px 0 4px;border-radius:8px;border:2px solid var(--line);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.check{flex:none;width:28px;height:28px;margin:0 6px 0 4px;border-radius:8px;border:2px solid var(--control);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
 .check svg{width:16px;height:16px;stroke-width:3}
 .to-today{flex:none;margin:0 6px 0 -2px;padding:3px 8px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:600;line-height:1.3;cursor:pointer;white-space:nowrap}
 .to-today:hover{background:var(--accent);color:#fff}
 .check.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .card-main{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
-.card-title{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.card-title{font-weight:650;font-size:16px;line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card.done .card-title{text-decoration:line-through;color:var(--muted)}
-.card-meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;background:var(--surface2);color:var(--muted);margin-left:2px}
+.card-meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere;line-height:1.65}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:6px;background:var(--surface2);color:var(--muted);margin-left:2px}
 .bar{display:block;height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-top:5px}
 .bar i{display:block;height:100%;background:var(--c,var(--accent));border-radius:4px}
-.sub{padding:2px 14px 10px 46px;border-top:1px dashed var(--line)}
+.sub{padding:2px 14px 10px 18px;border-top:1px dashed var(--line)}
 .sub-h{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 2px;display:flex;justify-content:space-between}
 .sub-item{display:flex;align-items:flex-start;gap:9px;padding:5px 0;font-size:14px;cursor:pointer}
 .sub-item input{flex:none;width:18px;height:18px;accent-color:var(--ok);margin:1px 0 0;cursor:pointer}
@@ -149,10 +148,10 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .cell .n{font-size:12px;font-weight:600;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;margin-left:1px}
 .cell.today .n{background:var(--accent);color:#fff!important}
 .cell.sel{background:var(--accent-weak)}
-.cell.other{opacity:.38}
+.cell.other{background:var(--bg)}.cell.other .n{color:var(--muted)!important;font-weight:400}
 .chip{display:block;font-style:normal;font-size:10.5px;line-height:15px;padding:0 3px;border-radius:3px;background:var(--surface2);
   background:color-mix(in srgb,var(--c) 18%,transparent);border-left:2px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip.done{opacity:.5;text-decoration:line-through}
+.chip.done{color:var(--muted);background:var(--surface2);text-decoration:line-through}
 .chip.span{background:color-mix(in srgb,var(--c) 26%,transparent);border-left-width:3px;font-weight:600}
 .more{font-style:normal;font-size:10px;color:var(--muted);padding-left:3px}
 .cell-pop{position:fixed;z-index:55;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(16,24,40,.18);padding:8px 10px;max-width:300px;min-width:150px}
@@ -169,13 +168,13 @@ h1,h2,.sheet-h h2,.pane-head h2{text-wrap:balance}
 .prow:first-child{border-top:0}
 .prow .grow{flex:1;min-width:0}
 .prow .t{font-weight:600}
-.prow .d{font-size:12px;color:var(--muted)}
+.prow .d{font-size:13px;line-height:1.6;color:var(--muted)}
 .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:var(--surface);padding:6px 12px;font-size:13px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent);color:#fff}
-.note{font-size:12px;color:var(--muted);margin:8px 2px 0}
+.note{font-size:13px;line-height:1.6;color:var(--muted);margin:8px 2px 0}
 kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--bg);
   font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-align:center;color:var(--text)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;align-items:center;font-size:14px;margin:4px 0 8px}
@@ -186,24 +185,24 @@ kbd{display:inline-block;min-width:24px;padding:2px 7px;border:1px solid var(--l
 
 /* nav + fab */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:20;padding-bottom:var(--inset-bottom)}
-nav.tabs .inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
-nav.tabs button{background:none;border:0;color:var(--muted);font-size:11px;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-nav.tabs button.on{color:var(--accent);font-weight:700}
+nav.tabs .inner{max-width:760px;margin:0 auto;display:flex;align-items:center;padding:5px 12px;gap:10px}
+#tabs{display:flex;flex:1;gap:4px}
+#tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--muted);font-size:13px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#tabs button.on{color:var(--accent);background:var(--accent-weak);font-weight:700}
 nav.tabs svg{width:22px;height:22px}
-.fab{position:fixed;right:max(16px,calc(50vw - 364px));bottom:calc(78px + var(--inset-bottom));width:54px;height:54px;border-radius:50%;
-  background:var(--accent);color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.22);display:grid;place-items:center;z-index:21;cursor:pointer}
-.fab svg{width:26px;height:26px}
-
+.fab{border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 13px;height:46px;font-weight:650;background:var(--accent);border:0;cursor:pointer}
+.fab svg{width:20px;height:20px}
 /* sheet */
-.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.backdrop{position:fixed;inset:0;background:rgba(8,22,32,.52);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:640px;max-height:calc(100vh - var(--inset-top) - 24px);overflow:auto;border-radius:18px 18px 0 0;padding:6px 16px calc(16px + var(--inset-bottom))}
 @media (min-width:700px){.backdrop{align-items:center}.sheet{border-radius:18px;max-height:88vh}}
 .sheet-h{position:sticky;top:0;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:10px 0;z-index:1}
-.sheet-h h2{font-size:18px;margin:0}
+.sheet-h h2{font-size:20px;margin:0}
 .field{margin:12px 0}
-.label{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
-.inp{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;outline:none}
-.inp:focus{border-color:var(--accent)}
+.label{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.inp{width:100%;border:1px solid color-mix(in srgb,var(--control) 65%,var(--line));background:var(--bg);border-radius:10px;padding:9px 11px;outline:none}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+.inp::placeholder{color:var(--muted);opacity:1}
 textarea.inp{min-height:70px;resize:vertical}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .label-sub{font-weight:400;color:var(--muted)}
@@ -229,7 +228,7 @@ textarea.inp{min-height:70px;resize:vertical}
 .le-row .num{flex:none;width:20px;text-align:right;font-size:12px;color:var(--muted)}
 .actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
 .actions .spacer{flex:1}
-.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
 .wdsel{display:flex;gap:5px;flex-wrap:wrap}
 .wdsel button{flex:1;min-width:38px;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:9px;cursor:pointer;font-size:14px;color:var(--muted)}
 .wdsel button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
@@ -244,7 +243,7 @@ textarea.inp{min-height:70px;resize:vertical}
 .notes-tree{display:flex;flex-direction:column;min-height:0;flex:1}
 .tree-toolbar{display:flex;gap:6px;align-items:center;padding:0 0 10px}
 .tree-search{display:flex;gap:4px;align-items:center;margin:0 0 8px}
-.tree-search .inp{padding:7px 10px;font-size:13px}
+.tree-search .inp{padding:10px 12px;font-size:14px}
 .md-view mark,.note-view mark{background:#ffe88a;color:#4a3b00;border-radius:3px;padding:0 2px}
 :root[data-theme="dark"] .md-view mark{background:#6b5a12;color:#ffe88a}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .md-view mark{background:#6b5a12;color:#ffe88a} }
@@ -529,7 +528,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
 .tip .icon-btn{width:28px;height:28px;margin-top:-3px}
 @media (min-width:1024px){ main:has(.mgrid) .tip{flex:none;margin:0 0 10px} }
 .toast-act:hover{background:rgba(255,255,255,.12)}
-@media (max-width:420px){ .top h1{font-size:20px} .cell{min-height:60px} .chip{font-size:9.5px} }
+@media (max-width:420px){ .top h1{font-size:20px} .cell{min-height:64px} }
 
 /* ---------- 컴퓨터 화면 (가로 1024px 이상): 왼쪽 메뉴 · 가운데 달력 · 오른쪽 오늘 할 일 ---------- */
 .side,.todo{display:none}
@@ -548,13 +547,13 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
   .brand{font-weight:800;font-size:16px;letter-spacing:-.02em;white-space:nowrap}
   .side-new{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 12px;width:100%;padding:9px 10px}
   .side-new kbd{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3);color:#fff}
-  .side-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--muted);text-align:left;font-size:14px;white-space:nowrap}
+  .side-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:10px;padding:9px 10px;cursor:pointer;color:var(--muted);text-align:left;font-size:15px;white-space:nowrap}
   .side-item:hover{background:var(--surface2);color:var(--text)}
   .side-item.on{background:var(--accent-weak);color:var(--accent);font-weight:700}
   .side-item svg{flex:none}
   .side-item .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .side-item kbd{font-size:11px;min-width:20px;padding:1px 5px;opacity:.7}
-  .side-sec{font-size:12px;font-weight:700;color:var(--muted);margin:16px 10px 4px;white-space:nowrap}
+  .side-item kbd{font-size:12px;min-width:20px;padding:1px 5px}
+  .side-sec{font-size:13px;font-weight:700;color:var(--muted);margin:16px 10px 4px;white-space:nowrap}
   .side-item .dot{width:10px;height:10px;margin:0 5px}
   .side-foot{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:4px}
   :root.side-collapsed .side{padding:14px 10px}
@@ -571,11 +570,11 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
   main:has(.mgrid){display:flex;flex-direction:column}       /* 월별: 달력이 남는 높이를 채움 */
   main:has(.mgrid) .top{flex:none}
   .month-foot{display:none}                                  /* 오른쪽에 오늘 할 일이 있으니 하단 목록 제거 */
-  .mgrid{flex:1;min-height:0;gap:4px;padding:10px;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}   /* 요일 줄은 글자 높이만 */
+  .mgrid{flex:1;min-height:calc(42px + var(--weeks) * 66px);grid-template-rows:auto;grid-auto-rows:minmax(0,1fr)}   /* 요일 줄은 글자 높이만 */
   .cell{min-height:0;overflow:hidden;padding:6px 5px;gap:3px}
   .mgrid .cell > *{flex:0 0 auto}            /* 칩이 flex로 찌그러지지 않게 (안 그러면 잘려 보임) */
   .cell .n{font-size:14px;width:26px;height:26px}
-  .chip{font-size:12.5px;line-height:19px;padding:1px 6px;border-radius:4px}
+  .chip{font-size:13px;line-height:20px;padding:1px 4px;font-weight:500}
   .cell .more{font-size:11px}
   .top h1{font-size:26px}
 }
@@ -767,7 +766,8 @@ nav.tabs button.on{font-weight:600}
 
 /* ---------- 색 이름 (캘린더) (v2.27) ---------- */
 .dot{flex:none}
-.cal-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center}
+.cal-legend{display:flex;gap:7px;flex:none;overflow-x:auto;scrollbar-width:thin;padding:2px;margin:0 0 12px;align-items:center}
+.cal-legend button{flex:none;white-space:nowrap;min-height:32px}
 .lg-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:4px 11px 4px 9px;font:inherit;font-size:13px;cursor:pointer}
 .lg-chip .dot,.sw-named .dot,.lb-tag .dot,.sw-name .dot,.lb-row .dot{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
 .lg-chip:hover{border-color:var(--c)}
@@ -814,8 +814,7 @@ nav.tabs button.on{font-weight:600}
 @media (max-width:520px){ .btn.done-tg{font-size:0;gap:0;padding:0 8px} .btn.done-tg svg{width:16px;height:16px} }
 .late-age{font-size:12px;color:var(--danger);font-weight:600}
 .late-age.old{background:var(--danger);color:white;border-radius:5px;padding:2px 5px}
-.od-tools,.finder-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.od-tools{flex:none;justify-content:space-between}
+.finder-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .finder-tools .inp{flex:1 1 120px;min-width:0}
 .finder-row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
 .finder-row input{width:20px;height:20px;flex:none}
@@ -827,19 +826,19 @@ nav.tabs button.on{font-weight:600}
 .month-top h1{margin:0;white-space:nowrap}
 .month-status{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;grid-row:2;grid-column:1/-1}
 .month-top .navbtns{align-items:center;grid-column:2;grid-row:1}
-.find-btn,.od-tools .btn{color:var(--accent);border-color:transparent;background:var(--accent-weak);font-weight:600}
+.find-btn{color:var(--accent);border-color:transparent;background:var(--accent-weak);font-weight:600}
 .mgrid,.stat,.sheet,.quick{box-shadow:0 3px 14px #123d2b08}
 .mgrid{padding:0;gap:0;overflow:hidden}
-.dow{background:color-mix(in srgb,var(--accent) 5%,var(--surface));padding:9px 0;font-weight:600}
-.mgrid .cell{border-radius:0;border-top:1px solid var(--line)}
+.dow{background:var(--surface2);padding:10px 0;font-size:14px;font-weight:700;color:var(--text)}
+.mgrid .cell{container-type:inline-size;border-radius:0;border-top:1px solid var(--line)}
 .mgrid .cell:not(:nth-child(7n)){border-right:1px solid var(--line)}
-.mgrid .cell.sel{background:color-mix(in srgb,var(--accent) 6%,var(--surface));box-shadow:inset 0 0 0 2px var(--accent);border-radius:7px}
+.mgrid .cell.sel{background:var(--accent-weak);box-shadow:inset 0 0 0 2px var(--accent);border-radius:7px}
 .cell.today .n{border-radius:50%}
 .side-item,.side-new,.overall,.stat,.card{border-radius:12px}
 .side-new{min-height:42px}
 .side-item.on{box-shadow:inset 3px 0 var(--accent)}
 .card-title,.card-meta{max-width:100%}
-.priority,.late-age{border-radius:5px;padding:2px 5px;font-size:11px;font-weight:700;display:inline-block;vertical-align:middle}
+.priority,.late-age{border-radius:5px;padding:2px 5px;font-size:12px;line-height:1.35;font-weight:700;display:inline-block;vertical-align:middle}
 .urgent,.late-age{--tone:var(--danger)}
 .important{--tone:#9b5005}
 .priority,.late-age,.late-age.old{color:var(--tone);background:color-mix(in srgb,var(--tone) 11%,var(--surface));margin-right:5px}
@@ -847,10 +846,12 @@ nav.tabs button.on{font-weight:600}
 .priority-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--tone);margin-right:3px;vertical-align:middle}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .important{--tone:#ffb568}}
 :root[data-theme=dark] .important{--tone:#ffb568}
-.late-panel{flex:none;margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
-.late-panel .overdue-h{margin:0 0 10px;font-size:15px;font-weight:700;color:var(--danger)}
-.od-tools .btn{width:100%;padding:9px}
-.od-hint{text-align:center}
+.late-panel{flex:none;margin:16px 0}
+.late-summary{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 14px;border-radius:12px;background:color-mix(in srgb,var(--danger) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--danger) 23%,var(--surface))}
+.late-summary:has([aria-expanded=true]){margin-bottom:10px}
+.late-summary .overdue-h{flex:1;gap:7px;justify-content:flex-start;margin:0;min-height:38px;font-size:15px;font-weight:700;color:var(--danger)}
+.late-summary .btn{border-color:transparent;background:transparent;color:var(--danger);font-weight:600;padding:7px 5px}
+.late-summary .btn:hover{background:var(--surface)}
 .sheet:has(#matches){padding:10px 20px max(20px,var(--inset-bottom));box-shadow:0 18px 60px #081c1d24}
 #find-count{margin:14px 0 6px;font-weight:600;color:var(--accent)}
 .finder-tools.bulk-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;background:var(--bg);border-radius:12px;align-items:stretch}
@@ -867,10 +868,16 @@ nav.tabs button.on{font-weight:600}
  .card:hover,.btn:not(:disabled):hover{border-color:var(--accent)}
 }
 @media(min-width:1024px) and (max-width:1120px){.month-top h1{font-size:21px}.month-top .navbtns{gap:3px}.month-top{column-gap:6px}}
-@media(min-width:1300px){
- .month-top{grid-template-columns:auto 1fr auto}
- .month-status{grid-column:2;grid-row:1;justify-content:flex-start}
+@media(min-width:1024px){
+ .month-top{grid-template-columns:auto 1fr auto;container-type:inline-size}
  .month-top .navbtns{grid-column:3}
+ @container (min-width:680px){
+  .month-status{grid-column:2;grid-row:1;justify-content:flex-start}
+ }
+ @container (max-width:460px){
+  .month-top .btn.done-tg{font-size:0;gap:0;padding-inline:9px}
+  .month-top .btn.done-tg svg{width:16px;height:16px}
+ }
 }
 @media(max-width:520px){
  .month-top h1{font-size:21px}
@@ -923,11 +930,6 @@ nav.tabs button.on{font-weight:600}
  .resizing .shell{transition:none;user-select:none}
  .mgrid .chip[draggable=true]{cursor:grab}
  .mgrid .cell.drop-day{background:var(--accent-weak);box-shadow:inset 0 0 0 2px var(--accent)}
- .month-top{container-type:inline-size}
- @container (max-width:575px){
-  .month-top .month-status{grid-area:2/1/3/-1;justify-content:space-between}
-  .month-top .navbtns{grid-area:1/3}
- }
 }
 .stat-line{display:grid;grid-template-columns:minmax(80px,1fr) 1fr auto;align-items:center;gap:12px;padding:7px 0;font-size:14px;overflow-wrap:anywhere}
 .stat-line .bar,.stat .bar{height:8px;margin:6px 0}
@@ -960,6 +962,187 @@ nav.tabs button.on{font-weight:600}
  .sheet:has(.event-form) .actions{padding-inline:10px;gap:5px}
  .sheet:has(.event-form) .actions .btn{padding:10px 8px;font-size:13px}
 }
+#label-editor{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:12px;margin-top:6px}
+.label-entry{display:flex;align-items:center;gap:7px}
+.label-entry .inp{flex:1;min-width:0}
+.label-entry .btn{white-space:nowrap}
+.label-entry [hidden]{display:none}
+#label-picker,.label-swatch{flex:none;width:34px;height:34px;padding:2px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.label-swatch{background:var(--c);display:grid;place-items:center;color:white}
+.label-swatch svg{width:16px;height:16px;filter:drop-shadow(0 1px 2px #0009)}
+#label-picker::-webkit-color-swatch-wrapper{padding:0}
+#label-picker::-webkit-color-swatch{border:none;border-radius:7px}
+#label-error:not(:empty){color:var(--danger);margin-top:6px;font-size:13px}
+.event-keys{display:none}
+@media(min-width:700px){.event-keys{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}}
+.event-form :focus-visible,#label-editor :focus-visible,.label-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.event-form :is(input,select,textarea,button){scroll-margin-block:12px}
+/* 읽기 쉬운 제목, 버튼과 상태 표시 */
+:root{--raise:0 2px 4px rgb(15 38 54 / .04),0 6px 20px rgb(15 38 54 / .035)}
+body{word-break:keep-all;overflow-wrap:anywhere}
+.btn,.icon-btn,.lg-chip,.side-item,.seg button{touch-action:manipulation}
+.btn.sm{font-weight:600;min-height:34px}
+.btn:disabled{cursor:default}
+.seg button.on,.check.on,.wdsel button.on,.to-today:hover{color:var(--on-accent)!important}
+.sheet-h .icon-btn:last-child{background:var(--surface2);color:var(--text);border-radius:50%}
+.sheet-h .icon-btn:last-child:hover{color:var(--accent)}
+.backdrop:not(.inline-pane,.fullpage) .sheet{box-shadow:0 20px 75px rgb(0 0 0 / .22)}
+.sheet .sheet-h:has(h2){gap:8px}
+.sheet .sheet-h h2{min-width:0}
+.wdsel button{min-width:0;padding-inline:0}
+.sheet .panel,.panel .prow{min-width:0}
+#label-editor .label-entry .inp{min-width:0}
+.label-swatch{position:relative}
+.label-swatch svg{background:rgb(10 27 39 / .66);border-radius:6px;padding:2px;width:19px;height:19px;filter:none}
+.label-swatch:focus-visible{outline-offset:1px}
+.seg,.seg button{flex:none}
+:root[data-view=settings] main>.sec-h{color:var(--text);font-size:16px;margin-top:26px;letter-spacing:-.015em}
+:root[data-view=settings] main>.panel{box-shadow:var(--raise)}
+:root[data-view=settings] main>.panel>.prow{padding-block:15px}
+:root[data-view=settings] .prow .d{margin-top:4px}
+:root[data-view=settings] .prow .t{font-size:15px}
+:root[data-view=settings] .prow .inline .inp{min-width:0}
+.tree-toolbar .btn{font-size:14px}
+.notes-heading{margin:0 0 16px;font-size:24px;letter-spacing:-.025em}
+.notes-tree .tree-sec{font-size:13px;color:var(--muted)}
+.tree-row.sel .tw-name{font-weight:700}
+.notes-pane.empty-pane .empty{display:grid;justify-items:center;gap:10px;padding:36px 22px;border:0;background:none}
+.empty-pane .empty>svg{border-radius:16px;width:54px;height:54px;padding:13px;background:var(--accent-weak);color:var(--accent)}
+.empty-pane .empty strong{color:var(--text);font-size:19px}
+.empty-pane .empty .btn{margin-top:6px}
+.tree-row:focus-visible .tw-acts,.tree-row:has(:focus-visible) .tw-acts{display:flex;opacity:1}
+.month-top h1,.todo-head h2{letter-spacing:-.035em}
+.month-status{font-size:14px;gap:8px}
+.month-status b{color:var(--accent)}
+.month-status button{min-height:36px}
+.month-top .navbtns .icon-btn{color:var(--text)}
+.month-top .navbtns [data-act=month-today]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.month-top .done-tg.on{background:var(--accent);color:var(--on-accent)}
+.mgrid{box-shadow:var(--raise)}
+.mgrid .cell .n{font-weight:700;font-size:14px}
+.mgrid .cell.other:not(.today) .n{font-weight:500}
+.mgrid .cell.today .n{background:var(--accent);color:var(--on-accent)!important}
+.mgrid .n-row{min-height:22px}
+.cell .more{font-weight:700;font-size:12px;color:var(--accent);font-style:normal;margin-left:auto}
+.chip{color:var(--text);max-width:100%;border-radius:4px}
+.chip-time{font-weight:700}
+@container (max-width:112px){.chip-time{display:none}}
+@container (max-width:78px){
+ .chip{padding-inline:2px;font-size:12px}
+ .priority-dot{margin-right:2px}
+}
+@container (max-width:55px){
+ .chip{font-size:11px;text-overflow:clip;padding-inline:1px;line-height:17px;letter-spacing:-.02em}
+ .cell .n-row{gap:0}
+}
+.card-main{gap:4px}
+.card-main>.bar{width:100%;margin-top:2px;height:5px}
+.card-row .check{width:24px;height:24px;border-radius:7px}
+.card-main .priority{margin-right:6px;vertical-align:2px}
+.card-main .tag{font-weight:500}
+.card-row .check:hover{border-color:var(--accent)}
+.card-row .icon-btn[data-act=expand]{background:var(--surface2);height:30px;width:30px}
+.card-row .icon-btn[data-act=expand] svg{width:17px}
+.card.done{background:color-mix(in srgb,var(--surface2) 50%,var(--surface))}
+.sub-item{font-size:15px;line-height:1.55}
+.sub-h{font-size:13px;color:var(--text)}
+.selected-day{font-size:18px;color:var(--text)}
+.selected-day span+span{font-size:14px;color:var(--muted)}
+.late-summary .btn{min-height:36px}
+.late-panel .card-title,.late-panel .card-meta{word-break:normal}
+.late-summary .od-right{font-size:14px}
+.daily-progress{flex:none;display:flex;align-items:center;gap:14px;background:var(--accent-weak);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.progress-ring{height:56px;width:56px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--accent) var(--pct),color-mix(in srgb,var(--accent) 17%,var(--surface)) 0)}
+.progress-ring b{display:grid;place-items:center;width:46px;height:46px;background:var(--surface);border-radius:50%;color:var(--accent);font-size:14px}
+.daily-progress strong{font-size:17px}
+.progress-caption{font-size:13px;color:var(--muted);margin-top:2px}
+@media(min-width:1024px){
+ .brand{display:flex;align-items:center;gap:8px;font-size:17px}
+ .brand svg{width:28px;height:28px;color:var(--accent)}
+ .todo{padding:24px 16px;container-type:inline-size}
+ .todo .todo-head{align-items:center;margin:0 0 16px}
+ .todo-head .eyebrow{color:var(--accent);font-size:14px;font-weight:700}
+ .todo-head h2{font-size:23px}
+ .todo-actions{display:flex;gap:6px;align-items:center}
+ .todo-actions .icon-btn{background:var(--accent);color:var(--on-accent);border-radius:10px;width:36px;height:36px}
+ .todo>.empty{display:grid;justify-items:center;gap:10px;padding:26px 12px}
+ .todo>.empty br{display:none}
+ .todo .card{box-shadow:0 2px 5px rgb(4 27 40 / .04);margin-bottom:10px}
+ .card-row{padding:8px 7px}
+ .card-row .ord .icon-btn{height:24px;width:24px}
+ .rank{width:16px}
+ .card-row .handle{width:14px}
+ @container (max-width:360px){.todo .card-row .rank{display:none}}
+ .card .to-today{padding:6px 9px}
+ .notes-tree .tree-row{min-height:42px}
+ .notes-tree .tw-name{font-size:15px}
+ .notes-pane .pane-head{padding-bottom:16px;margin-bottom:16px}
+ .notes-pane .pane-head h2{font-size:24px}
+ .notes-tree{padding-right:18px}
+ main:has(.mgrid){padding:20px 22px 22px}
+ .month-top h1{font-size:27px}
+ .mgrid .cell{padding:5px 4px}
+ .mgrid .cell .n{font-size:15px}
+ .mgrid .cell .more{font-size:12px;padding:1px 4px;background:var(--accent-weak);border-radius:5px}
+ .mgrid .cell .n-row{height:26px}
+ @container (max-width:78px){
+  .mgrid .cell .more{padding:0 1px;font-size:11px;white-space:nowrap}
+  .mgrid .cell .n{width:22px;height:22px;margin:0;font-size:13px}
+  .mgrid .cell .diary-ic{width:12px}
+  .mgrid .n-row:has(.more) .diary-ic{display:none}
+ }
+ .mgrid .chip:hover{box-shadow:inset 0 0 0 1px var(--c)}
+}
+@media(min-width:1024px) and (orientation:landscape){
+ .side-h{justify-content:space-between;margin:3px 0 16px 6px;gap:2px}
+ .side-h button{order:1}
+ .side-item{min-height:44px}
+ .side-item.on{font-weight:700}
+ .side-sec{margin:18px 3px 5px;padding:18px 8px 0;border-top:1px solid var(--line);white-space:normal}
+ .side-foot{border-top:1px solid var(--line)}
+ .side-new{min-height:46px;font-size:15px;border-radius:10px}
+ :root.side-collapsed .side-h{margin-left:0}
+}
+@media(min-width:1024px) and (max-width:1250px) and (orientation:landscape){
+ :root{--sidew:182px}
+ .brand{gap:5px;font-size:15px}
+ .brand svg{width:22px;height:22px}
+ main:has(.mgrid){padding:14px}
+ .month-top h1{font-size:23px}
+ .month-top .navbtns{gap:3px}
+}
+@media(max-width:1023px){
+ main{padding-inline:14px;padding-bottom:calc(100px + var(--inset-bottom))}
+ .month-top{margin-top:0;row-gap:10px}
+ .btn.sm,.tree-toolbar .btn{min-height:38px}
+ .inp,.tree-search .inp,.lb-row .inp,.sw-name .inp{font-size:16px}
+ .navbtns .icon-btn{width:36px;height:38px}
+ .month-status{font-size:13px}
+ .month-status .btn{font-size:14px}
+ .mgrid .cell .n{font-size:13px}
+ .mgrid .cell{padding:4px 2px;gap:3px}
+ .mgrid .cell .chip{line-height:18px}
+ .mgrid .n-row .diary-ic{width:12px}
+ .mgrid .cell .more{margin:0;padding-left:2px}
+ .late-panel{margin:14px 0}
+ .selected-day{margin-top:16px}
+ .late-summary .btn{font-size:14px}
+ .toast{bottom:calc(90px + var(--inset-bottom));width:max-content}
+ .card-row .check{width:28px;height:28px}
+ .card-row .icon-btn[data-act=expand]{width:36px;height:36px}
+ .tree-search .inp{font-size:16px}
+}
+@media(max-width:380px){
+ main{padding-inline:10px}
+ .month-top h1{font-size:20px}
+ .month-top .navbtns{gap:2px}
+ .month-top .navbtns .icon-btn{width:32px}
+ .mgrid .cell{padding-inline:1px}
+ .seg button{padding-inline:8px}
+ .label-entry{gap:4px}
+ .label-entry .btn{padding-inline:7px}
+ .week .day-h{gap:4px}
+}
 </style>
 </head>
 <body>
@@ -969,8 +1152,9 @@ nav.tabs button.on{font-weight:600}
   <div id="splitter" role="separator" aria-orientation="vertical" aria-label="업무 패널 너비" aria-valuemin="300" tabindex="0" title="드래그로 너비 조절 · 더블클릭으로 기본값"></div>
   <aside class="todo" id="todo" aria-label="오늘 할 일"></aside>
 </div>
-<button class="fab" id="fab" aria-label="일정 추가"></button>
-<nav class="tabs"><div class="inner" id="tabs"></div></nav>
+<nav class="tabs" aria-label="주 메뉴"><div class="inner"><div id="tabs"></div>
+  <button class="fab" id="fab" aria-label="일정 추가"></button>
+</div></nav>
 <div id="warnings" role="alert"></div>
 <div id="sheet-root"></div>
 <div class="toast" id="toast"></div>
@@ -980,7 +1164,7 @@ nav.tabs button.on{font-weight:600}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.41';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.42';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -997,6 +1181,8 @@ const fmtShort = s => { const d = parse(s); return `${d.getMonth()+1}/${d.getDat
 const dowClass = d => d.getDay()===0 ? 'sun' : d.getDay()===6 ? 'sat' : '';
 
 const ICON = {
+  chart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15V9m5 6V5m5 10v-4"/></svg>',
+  logo:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="2" width="30" height="29" rx="8" fill="currentColor" stroke="none"/><path d="M8 11h16M11 6v3m10-3v3M11 19l4 4 7-8" stroke="var(--on-accent)" stroke-width="2.5"/></svg>',
   month:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg>',
   week:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M9 9v12M15 9v12"/></svg>',
   today:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
@@ -1362,13 +1548,16 @@ const lastDay = e => (isSpan(e) ? e.end : e.date);                    // 밀린 
 /* 색 이름(캘린더): 색마다 이름을 붙이고, 이름 붙은 색은 달력에서 보이기/숨기기 */
 const normC = c => String(c||'').toLowerCase();
 const labelOf = c => { const l = state.labels.find(x => x.color === normC(c)); return l ? l.name : ''; };
-function setLabel(color, name){
+function updateLabel(color, name){
   color = normC(color); name = String(name||'').trim().slice(0, 30);
   if (!/^#[0-9a-f]{6}$/.test(color)) return;
   const l = state.labels.find(x => x.color === color);
   if (l){ if (l.name === name) return; l.name = name; }
   else { if (!name) return; state.labels.push({ id:'lb-' + color.slice(1), color, name }); }
-  save();
+  return true;
+}
+function setLabel(color,name){
+  if (updateLabel(color,name)) save();
 }
 const allColors = () => {                                  // 기본 색 + 이 기기에서 추가한 색 + 다른 기기에서 이름 붙인 색 + 일정·템플릿에 쓰인 색
   const out = [...COLORS];
@@ -1445,7 +1634,7 @@ function card(ev, opt = {}){
       ${rk ? `<span class="handle" title="끌어서 순서 바꾸기">${ICON.grip}</span><span class="rank">${rk}</span>` : ''}
       <button class="check ${ev.done?'on':''}" data-act="toggle-ev" data-id="${ev.id}" aria-label="${ev.done?'완료 취소':'완료 처리'}">${ICON.check}</button>
       ${(!ev.done && lastDay(ev) < todayStr()) ? `<button class="to-today" data-act="ev-today" data-id="${ev.id}" title="오늘 날짜로 옮기기">오늘로</button>` : ''}
-      <button class="card-main" data-act="edit-ev" data-id="${ev.id}">
+      <button class="card-main" title="${esc(ev.title)}" data-act="edit-ev" data-id="${ev.id}">
         ${ageLabel(ev)}<span class="card-title">${priorityLabel(ev)}${esc((ev.title||'').trim()) || '(제목 없음)'}</span>
         <span class="card-meta">${esc(meta.join(' · '))}${isSpan(ev) ? ` <span class="tag span-tag">기간 ${fmtShort(ev.date)}~${fmtShort(ev.end)}</span>` : ''}${labelOf(ev.color) ? ` <span class="tag lb-tag" style="--c:${esc(ev.color)}"><span class="dot"></span>${esc(labelOf(ev.color))}</span>` : ''}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
         ${p.total ? `<span class="bar"><i style="width:${p.pct}%"></i></span>` : ''}
@@ -1501,10 +1690,14 @@ function moveToDate(e, date){
 function overdueSection(overdue){
   if (!overdue.length) return '';
   const open = ui.overdueOpen;
-  return `<section class="late-panel"><button class="sec-h warn overdue-h" data-act="toggle-overdue" aria-expanded="${open}">
-      <span>밀린 업무</span><span class="od-right">${overdue.length}개 ${open?ICON.up:ICON.down}</span></button>
-    <div class="od-tools"><button class="btn sm" data-act="late-list">전체보기 · 일괄 이동 →</button></div>
-    ${open ? list(overdue, { showDate:true, overdue:true }) : '<div class="od-hint">펼쳐서 완료하거나 오늘로 옮길 수 있어요</div>'}</section>`;
+  return `<section class="late-panel">
+    <div class="late-summary">
+      <button class="sec-h warn overdue-h" data-act="toggle-overdue" aria-expanded="${open}">
+        밀린 업무 <span class="od-right">${overdue.length}개 ${open?ICON.up:ICON.down}</span>
+      </button>
+      <button class="btn sm btn-ic" data-act="late-list" aria-label="밀린 업무 전체보기 및 일괄 이동">전체보기${ICON.right}</button>
+    </div>
+    ${open ? list(overdue, { showDate:true, overdue:true }) : ''}</section>`;
 }
 
 /* ---------- 화면: 오늘 ---------- */
@@ -1561,7 +1754,10 @@ function viewWeek(){
 }
 
 /* ---------- 화면: 월별 ---------- */
-function viewMonth(){
+function diaryLink(id){
+  return id ? `<button class="diary-row" data-act="open-diary" data-id="${esc(id)}">${ICON.notes}<span>이 날의 일지 보기</span></button>` : '';
+}
+function viewMonth(diary){
   const [y, m] = ui.monthAnchor.split('-').map(Number);
   const first = new Date(y, m-1, 1);
   const start = weekStartOf(first);
@@ -1569,7 +1765,6 @@ function viewMonth(){
   const offset = (first.getDay() - state.settings.weekStart + 7) % 7;
   const cells = Math.ceil((offset + daysInMonth) / 7) * 7;
   const t = todayStr();
-  const diary = diaryMap();
   let head = '';
   for (let i = 0; i < 7; i++){ const dw = (state.settings.weekStart + i) % 7; head += `<div class="dow ${dw===0?'sun':dw===6?'sat':''}">${DOW[dw]}</div>`; }
   let grid = '';
@@ -1581,30 +1776,30 @@ function viewMonth(){
       const span = isSpan(e);
       const tpfx = (desk && e.time && (!span || ds === e.date)) ? e.time + ' ' : '';
       const mark = span ? (ds === e.date ? '▶ ' : ds === e.end ? '◀ ' : '· ') : '';
-      return `<i class="chip ${e.done?'done':''}${span?' span':''}" style="--c:${esc(e.color)}" draggable="${desk}" data-ev="${e.id}" title="${labelOf(e.color)?'['+esc(labelOf(e.color))+'] ':''}${esc(e.title)}${span?` (${esc(fmtShort(e.date))}~${esc(fmtShort(e.end))})`:''} · 더블클릭해서 수정">${priorityOf(e)==='normal'?'':`<span class="priority-dot ${priorityOf(e)}" aria-label="${e.priority==='urgent'?'긴급':'중요'}"></span>`}${tpfx}${mark}${esc(e.title)}</i>`;
+      return `<i class="chip ${e.done?'done':''}${span?' span':''}" style="--c:${esc(e.color)}" draggable="${desk}" data-ev="${e.id}" title="${labelOf(e.color)?'['+esc(labelOf(e.color))+'] ':''}${esc(e.title)}${span?` (${esc(fmtShort(e.date))}~${esc(fmtShort(e.end))})`:''} · 더블클릭해서 수정">${priorityOf(e)==='normal'?'':`<span class="priority-dot ${priorityOf(e)}" aria-label="${e.priority==='urgent'?'긴급':'중요'}"></span>`}${tpfx?`<span class="chip-time">${esc(tpfx)}</span>`:''}${mark}${esc(e.title)}</i>`;
     }).join('');
     const more = !desk && evs.length > 3 ? `<i class="more">+${evs.length - 3}</i>` : '';
     const dy = diary.get(ds);
     grid += `<button class="cell ${d.getMonth()!==m-1?'other':''} ${ds===t?'today':''} ${ds===ui.selDate?'sel':''}" data-act="sel-date" data-date="${ds}" aria-label="${fmtLong(ds)} 일정 ${evs.length}개${dy?', 일지 있음':''}">
-      <span class="n-row"><span class="n ${dowClass(d)}">${d.getDate()}</span>${dy?`<span class="diary-ic" data-diary="${dy}" title="일지 보기 (더블클릭)">${ICON.notes}</span>`:''}</span>${chips}${more}</button>`;
+      <span class="n-row"><span class="n ${dowClass(d)}">${d.getDate()}</span>${dy?`<span class="diary-ic" data-diary="${esc(dy)}" title="일지 보기 (더블클릭)">${ICON.notes}</span>`:''}</span>${chips}${more}</button>`;
   }
   const sel = shownOn(ui.selDate);
   const monthEvs = state.events.filter(e => e.date.startsWith(ui.monthAnchor));
   return `
   <header class="top month-top">
     <h1>${y}년 ${m}월</h1>
-    <div class="month-status"><span>이번 달 ${monthEvs.filter(e=>e.done).length} / ${monthEvs.length} 완료</span>${searchButton}<button class="btn sm" data-act="stats">통계</button></div>
+    <div class="month-status"><span>완료 <b>${monthEvs.filter(e=>e.done).length}</b> / ${monthEvs.length}</span>${searchButton}<button class="btn sm btn-ic" data-act="stats">${ICON.chart}통계</button></div>
     <div class="navbtns"><button class="icon-btn" data-act="month-prev" aria-label="이전 달">${ICON.left}</button>
     <button class="btn sm done-tg ${state.settings.showDone?'on':''}" data-act="toggle-done" aria-pressed="${!!state.settings.showDone}" title="달력에 완료한 일정 ${state.settings.showDone?'숨기기':'보이기'}">${ICON.check}완료 ${state.settings.showDone?'보이는 중':'숨김'}</button>
     <button class="btn sm" data-act="month-today">오늘</button>
     <button class="icon-btn" data-act="month-next" aria-label="다음 달">${ICON.right}</button></div></header>
   ${labelLegend()}
-  <div class="mgrid">${head}${grid}</div>
+  <div class="mgrid" style="--weeks:${cells/7}">${head}${grid}</div>
   ${monthTip()}
   <div class="month-foot">
     ${overdueSection(state.events.filter(e => lastDay(e) < todayStr() && !e.done && visEv(e)).sort(cmpEv))}
-    <div class="sec-h"><span>${fmtLong(ui.selDate)}</span><button class="btn sm" data-act="new-ev" data-date="${ui.selDate}">+ 일정</button></div>
-    ${diary.get(ui.selDate) ? `<button class="diary-row" data-act="open-diary" data-id="${diary.get(ui.selDate)}">${ICON.notes}<span>이 날의 일지 보기</span></button>` : ''}
+    <div class="sec-h selected-day"><span>${fmtLong(ui.selDate)}</span><span>${sel.length}개</span></div>
+    ${diaryLink(diary.get(ui.selDate))}
     ${sel.length ? list(sel) : '<div class="empty">이 날은 일정이 없어요.</div>'}
   </div>`;
 }
@@ -1615,14 +1810,64 @@ function settingsHeader(title){
 }
 function labelSettings(){
   return `${settingsHeader('색상 라벨 설정')}
-  <p class="note">색상에 이름을 붙이면 달력 위에 라벨이 표시돼요. 이름은 자동 저장되고, 보임 버튼으로 일정을 숨길 수 있어요.</p>
+  <form id="label-editor">
+    <label class="label" for="label-name">새 라벨</label>
+    <div class="label-entry">
+      <input type="color" id="label-picker" aria-label="라벨 색상" value="${['#d76797','#338498','#80469d','#c27b35','#529142'].find(c=>!allColors().includes(c))||'#d76797'}">
+      <input class="inp" id="label-name" placeholder="새 라벨 이름" maxlength="30" autocomplete="off">
+      <button class="btn primary sm" type="submit">추가</button>
+      <button class="btn sm" type="reset" hidden>취소</button>
+    </div>
+    <div role="alert" id="label-error"></div>
+  </form>
+  <p class="note">색상 칸을 누르면 색을 바꿀 수 있어요. 목록에서 수정한 이름은 자동 저장돼요.</p>
   <div class="panel">${allColors().map(c => { const n = state.events.filter(e => normC(e.color) === c).length, hid = isHiddenColor(c);
-    return `<div class="prow lb-row" style="--c:${c}"><span class="dot"></span>
+    return `<div class="prow lb-row" style="--c:${c}">
+      <button class="label-swatch" data-act="edit-label" data-v="${c}" aria-label="${esc(labelOf(c)||c)} 색상 변경" title="색상 변경">${ICON.edit}</button>
       <input class="inp" data-label-color="${c}" value="${esc(labelOf(c))}" maxlength="30" placeholder="이름 없음" aria-label="색상 라벨 ${c}">
       <span class="lb-n">${n}개</span>
-      <button class="btn sm ${hid?'':'primary'}" data-act="toggle-color" data-v="${c}" aria-pressed="${!hid}">${hid?'숨김':'보임'}</button></div>`; }).join('')}</div>
-  `;
+      <button class="btn sm ${hid?'':'primary'}" data-act="toggle-color" data-v="${c}" aria-pressed="${!hid}">${hid?'숨김':'보임'}</button></div>`; }).join('')}</div>`;
 }
+function beginLabelEdit(color){
+  const form = document.getElementById('label-editor');
+  form.dataset.old = color;
+  form.querySelector('label').textContent = '라벨 변경';
+  form.querySelector('#label-picker').value = color;
+  form.querySelector('#label-name').value = labelOf(color);
+  form.querySelector('[type=submit]').textContent = '적용';
+  form.querySelector('[type=reset]').hidden = false;
+  form.querySelector('#label-error').textContent = '';
+  form.closest('.sheet').scrollTop = 0;
+  form.querySelector('#label-picker').focus();
+}
+document.addEventListener('reset', e=>{
+  if (e.target.id==='label-editor'){ e.preventDefault(); renderModal(); }
+});
+document.addEventListener('submit', e=>{
+  const form = e.target;
+  if (form.id!=='label-editor') return;
+  e.preventDefault();
+  const old = form.dataset.old, color = form.querySelector('#label-picker').value;
+  const name = form.querySelector('#label-name').value.trim();
+  const error = msg => { form.querySelector('#label-error').textContent = msg; };
+  if (!name && !old) return error('라벨 이름을 입력하세요.');
+  if (color!==old && allColors().includes(color)) return error('이미 등록된 색이에요. 다른 색을 골라 주세요.');
+  if (old && old!==color){
+    const targets = [...state.events,...state.templates].filter(x=>normC(x.color)===old);
+    if (targets.length && !confirm(`이 색을 쓰는 일정과 템플릿 ${targets.length}개의 색상도 함께 바꿀까요?`)) return;
+    targets.forEach(x=>x.color=color);
+    const prev = state.labels.find(l=>l.color===old);
+    if (prev) prev.name = '';
+    state.settings.hiddenColors = (state.settings.hiddenColors||[]).map(c=>c===old?color:c);
+    state.settings.customColors = (state.settings.customColors||[]).filter(c=>c!==old);
+  }
+  if (!COLORS.includes(color) && !state.settings.customColors.includes(color)) state.settings.customColors.unshift(color);
+  updateLabel(color,name);
+  save(); render(); renderModal();
+  const field = document.querySelector(`[data-label-color="${color}"]`);
+  field?.scrollIntoView({block:'nearest'});
+  if (storageOK) toast(old?'라벨을 변경했어요':'라벨을 추가했어요');
+});
 function templateSettings(){
   const cats = tplCategories();
   const filter = modal.filter || '';
@@ -1657,9 +1902,8 @@ function viewSettings(){
   <div class="sec-h">일정 관리</div>
   <div class="panel">
     ${settingsLink('manage-templates', ICON.cal, '템플릿 설정', `${state.templates.length}개 · 분류 및 즐겨찾기`)}
-    ${settingsLink('manage-labels', '<i></i><i></i><i></i>', '색상 라벨 설정', '색상별 이름 및 일정 표시 관리')}
+    ${settingsLink('manage-labels', '<i></i><i></i><i></i>', '색상 라벨 설정', '색상 추가·변경 및 일정 표시 관리')}
   </div>
-  ${syncSection()}
   ${deskSection()}
 
   <div class="sec-h"><span>보기</span></div>
@@ -1673,6 +1917,7 @@ function viewSettings(){
       <div class="seg">${[['system','시스템'],['light','라이트'],['dark','다크']].map(([v,l])=>`<button class="${s.theme===v?'on':''}" data-act="set-theme" data-v="${v}">${l}</button>`).join('')}</div></div>
   </div>
 
+  ${syncSection()}
   <div class="sec-h">데이터 보호</div>
   <div class="panel">
     ${settingsLink('copies',ICON.cal,'자동 백업','이 기기의 최근 백업 10개 · 전체 복원')}
@@ -1702,7 +1947,12 @@ function openEvent(id, date, tplId, title){
   pushModalState();
   if (tplId) applyTemplate(tplId, true);
   renderModal();
-  if (!ev && !tplId) setTimeout(() => { const f = document.querySelector('[data-f="title"]'); if (f){ f.focus(); const L = f.value.length; f.setSelectionRange(L, L); } }, 30);
+  const field = document.querySelector('.event-form [data-f="title"]');
+  if (!ev || isDesk()){
+    field.focus();
+    if (ev || tplId) field.select();
+    else field.setSelectionRange(field.value.length,field.value.length);
+  }
 }
 const offDate = (base, off) => ymd(addDays(parse(base), off));
 // 커스텀 시간 입력: 오전/오후 → Tab → 시 → Tab → 분. 저장은 24시간 "HH:MM".
@@ -1771,7 +2021,6 @@ function openTemplate(id){
 }
 function applyTemplate(tplId, silent){
   const d = modal.draft;
-  d.templateId = tplId;
   const tp = tplById(tplId);
   if (!tp) return;
   const hasLists = d.tasks.some(x=>x.text.trim()) || d.items.some(x=>x.text.trim());
@@ -1792,7 +2041,7 @@ function listEditor(kind, label, arr){
     ${arr.map((it,i) => `<div class="le-row"><span class="num">${i+1}</span><input class="inp" data-le="${kind}" data-i="${i}" value="${esc(it.text)}" aria-label="${label} ${i+1}">
       ${kind==='tasks' ? `<button class="icon-btn le-sub" data-act="le-subevent" data-i="${i}" title="이 항목을 서브 일정으로 추가" aria-label="서브 일정으로 추가">${ICON.cal}</button>` : ''}
       <button class="icon-btn" data-act="le-del" data-kind="${kind}" data-i="${i}" aria-label="삭제">${ICON.x}</button></div>`).join('')}
-    <div class="le-row"><span class="num"></span><input class="inp" data-le-new="${kind}" placeholder="항목 입력 후 Enter">
+    <div class="le-row"><span class="num"></span><input class="inp" data-le-new="${kind}" value="${esc(modal.pending?.[kind]||'')}" placeholder="항목 입력 후 Enter">
       <button class="icon-btn" data-act="le-add" data-kind="${kind}" aria-label="추가">${ICON.plus}</button></div></div>`;
 }
 function colorField(cur){
@@ -1815,7 +2064,7 @@ function addCustomColor(hex){
   hex = (hex || '').toLowerCase();
   if (!/^#[0-9a-f]{6}$/.test(hex) || !modal) return;
   const cc = state.settings.customColors || (state.settings.customColors = []);
-  if (!COLORS.includes(hex) && !cc.includes(hex)){ cc.unshift(hex); if (cc.length > 16) cc.length = 16; persist(); }
+  if (!COLORS.includes(hex) && !cc.includes(hex)){ cc.unshift(hex); persist(); }
   modal.draft.color = hex; renderModal();
 }
 const eventCategory = e => (e.category || tplById(e.templateId)?.category || '').trim();
@@ -1898,6 +2147,11 @@ function renderModal(){
   const root = document.getElementById('sheet-root');
   const previousSheet = root.querySelector('.sheet:has(.event-form)');
   const previousScroll = previousSheet?.scrollTop || 0;
+  const active = previousSheet?.contains(document.activeElement) ? document.activeElement : null;
+  const focusSelector = active?.dataset.f ? `[data-f="${active.dataset.f}"]` :
+    active?.matches('[data-tpl-select]') ? '[data-tpl-select]' :
+    active?.matches('[data-act=color]') ? '.sw.on' :
+    active?.matches('[data-act=wd-toggle]') ? `[data-act=wd-toggle][data-v="${active.dataset.v}"]` : null;
   if (!modal){ cmDestroy(); root.innerHTML = ''; return; }
   const d = modal.draft;
   let body;
@@ -1910,12 +2164,8 @@ function renderModal(){
     body = `
     <div class="sheet-h"><h2>${modal.isNew?'새 일정':'일정 편집'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <section class="event-form">
+    <div class="event-keys"><span><kbd>Tab</kbd> 다음 항목</span><span><kbd>Shift + Tab</kbd> 이전 항목</span><span><kbd>Ctrl + Enter</kbd> 저장</span></div>
     <div class="field"><input class="inp" data-f="title" aria-label="일정 제목" value="${esc(d.title)}" placeholder="일정 제목을 입력하세요"></div>
-    <div class="finder-tools">
-      <select class="inp" aria-label="중요도" data-f="priority">${[['normal','일반'],['important','🟠 중요'],['urgent','🔴 긴급']].map(([k,v])=>`<option value="${k}" ${priorityOf(d)===k?'selected':''}>${v}</option>`).join('')}</select>
-      <input class="inp" aria-label="업무 분류" data-f="category" list="event-cats" value="${esc(d.category)}" placeholder="${esc(tplById(d.templateId)?.category || '업무 분류')}">
-      <datalist id="event-cats">${categoryOptions()}</datalist>
-    </div>
     <div class="event-section">
     <div class="two">
       <div class="field"><div class="label">시작일</div><input class="inp" type="date" data-f="date" value="${d.date}">
@@ -1937,6 +2187,11 @@ function renderModal(){
         <option value="date" ${d.monthMode!=='weekday'?'selected':''}>같은 날짜 (매월 ${parse(d.date).getDate()}일)</option>
         <option value="weekday" ${d.monthMode==='weekday'?'selected':''}>같은 요일 (매월 ${nthWeekdayLabel(parse(d.date))})</option>
       </select><div class="hint">예: 매달 넷째 주 월요일 회의라면 “같은 요일”을 고르세요.</div></div>` : ''}` : ''}
+    </div>
+    <div class="finder-tools">
+      <select class="inp" aria-label="중요도" data-f="priority">${[['normal','일반'],['important','🟠 중요'],['urgent','🔴 긴급']].map(([k,v])=>`<option value="${k}" ${priorityOf(d)===k?'selected':''}>${v}</option>`).join('')}</select>
+      <input class="inp" aria-label="업무 분류" data-f="category" list="event-cats" value="${esc(d.category)}" placeholder="${esc(tplById(d.templateId)?.category || '업무 분류')}">
+      <datalist id="event-cats">${categoryOptions()}</datalist>
     </div>
     <div class="event-section">
     <div class="field"><div class="label">템플릿</div>
@@ -2109,7 +2364,10 @@ function renderModal(){
   const keepCm = cmView && modal.type === 'note' && cmView.dom.isConnected ? cmView.dom : null;
   if (keepCm) keepCm.remove();                               // 다시 그려도 편집 중인 내용·커서·되돌리기 유지
   root.innerHTML = `<div class="backdrop ${inline?'inline-pane':''} ${full?'fullpage':''}" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
-  if (modal.type === 'event' && previousSheet) root.querySelector('.sheet').scrollTop = previousScroll;
+  if (modal.type === 'event' && previousSheet){
+    root.querySelector('.sheet').scrollTop = previousScroll;
+    if (focusSelector) root.querySelector(focusSelector)?.focus({preventScroll:true});
+  }
   if (modal.type === 'finder') findEvents();
   if (inline) placeInline();
   if (modal.type === 'note') mountNoteEditor(keepCm); else cmDestroy();
@@ -2125,7 +2383,8 @@ window.addEventListener('resize', () => placeInline());
 /* 뒤로가기(안드로이드 버튼·브라우저)로 편집 창만 닫히게: 창을 열 때 기록을 하나 쌓는다 */
 function pushModalState(){ if (!(history.state && history.state.modal)) history.pushState({ modal:1 }, ''); }
 // 편집 중 변경 여부: 처음 그릴 때의 초안과 비교
-const draftDirty = () => !!(modal && modal.draft && modal.orig !== undefined && JSON.stringify(modal.draft) !== modal.orig);
+const draftDirty = () => !!(modal && modal.draft && modal.orig !== undefined &&
+  (JSON.stringify(modal.draft) !== modal.orig || Object.values(modal.pending||{}).some(v=>v.trim())));
 const DISCARD_Q = '저장하지 않은 변경 내용이 있어요. 저장하지 않고 닫을까요?';
 // Esc · 바깥 누르기 · X · 뒤로가기: 메모는 자동 저장, 일정·템플릿은 버릴지 확인
 function requestClose(){
@@ -2155,8 +2414,15 @@ const cleanList = arr => arr.map(x => ({...x, text:x.text.trim()})).filter(x => 
 
 function saveEvent(){
   const d = modal.draft;
-  if (!d.title.trim()){ toast('제목을 입력해 주세요'); return; }
+  if (!d.title.trim()){ document.querySelector('.event-form [data-f=title]')?.focus(); toast('제목을 입력해 주세요'); return; }
   if (!d.date){ toast('날짜를 선택해 주세요'); return; }
+  for (const input of document.querySelectorAll('.event-form [data-le-new]')){
+    if (input.value.trim()){
+      input.focus();
+      toast('Enter 또는 +로 항목을 추가하거나 입력칸을 비워 주세요');
+      return;
+    }
+  }
   const base = { id:d.id, priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
                  tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}), ...(d.end && d.end > d.date ? { end:d.end } : {}) };
   const prev = state.events.find(e => e.id === d.id);
@@ -2282,49 +2548,50 @@ const TABS = [['month','월별'],['notes','메모'],['settings','설정']];
 function render(){
   showWarnings(); closeCellPop();
   const app = document.getElementById('app');
-  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth() : ui.view === 'notes' ? viewNotes() : viewSettings();
+  const diary = ui.view === 'month' ? diaryMap() : null;
+  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : viewSettings();
   document.getElementById('tabs').innerHTML = TABS.map(([v,l]) =>
     `<button class="${ui.view===v?'on':''}" data-act="tab" data-v="${v}" ${ui.view===v?'aria-current="page"':''}>${ICON[v]}<span>${l}</span></button>`).join('');
   const fab = document.getElementById('fab');
   fab.style.display = (ui.view === 'settings' || ui.view === 'notes') ? 'none' : '';
-  fab.innerHTML = ICON.plus;
+  fab.innerHTML = ICON.plus+'일정';
   document.documentElement.dataset.view = ui.view;
   document.documentElement.dataset.notefont = state.settings.noteFont || 'm';
   document.getElementById('side').innerHTML = viewSide();
-  document.getElementById('todo').innerHTML = viewTodo();
+  document.getElementById('todo').innerHTML = viewTodo(diary);
   applyTheme();
   if (modal && modal.type === 'db') renderModal();          // 폰: 열린 DB 모달도 함께 갱신
-  if (ui.view === 'month') fitMonthCells();                 // 페인트 전에 동기로 잘라 깜빡임 방지
+  monthObserver?.disconnect();
+  if (ui.view === 'month' && isDesk()){
+    if (monthObserver) monthObserver.observe(app.querySelector('.mgrid'));
+    else fitMonthCells();
+  }
 }
 // 데스크톱 월별: 칸 높이에 들어갈 만큼만 일정 칩을 보이고 나머지는 +N 으로 접는다
 function fitMonthCells(){
   if (!isDesk() || ui.view !== 'month') return;
   document.querySelectorAll('#app .mgrid .cell').forEach(cell => {
-    const n = cell.querySelector('.n'); if (!n) return;
     const chips = [...cell.querySelectorAll('.chip')];
-    const oldMore = cell.querySelector('.more'); if (oldMore) oldMore.remove();
-    chips.forEach(c => { c.style.display = ''; });
-    if (!chips.length) return;
+    if (chips.length < 2) return;
+    const row = cell.querySelector('.n-row');
     const cs = getComputedStyle(cell);
-    const gap = parseFloat(cs.rowGap || cs.gap) || 0;
-    const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-    const avail = cell.clientHeight - padV - n.offsetHeight - gap - 4; // 날짜 숫자 아래 칩들이 쓸 수 있는 높이(+안전여백)
-    const chipH = chips[0].offsetHeight + gap;
-    if (chipH <= 0) return;
-    const full = Math.floor((avail + gap) / chipH);                   // 온전히 들어가는 칩 줄 수
-    if (full >= chips.length) return;                                 // 다 들어가면 그대로
-    const leftover = avail - full * chipH;                            // 마지막 칩 뒤 남는 높이
-    const show = Math.max(1, leftover >= 16 ? full : full - 1);       // 남는 공간에 +N 배지가 들어가면 칩을 덜 지운다
-    chips.forEach((c, i) => { if (i >= show) c.style.display = 'none'; });
-    const more = document.createElement('i');
-    more.className = 'more';
+    const gap = parseFloat(cs.rowGap) || 0;
+    const avail = cell.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - row.offsetHeight;
+    const show = Math.max(1, Math.floor(avail / (chips[0].offsetHeight + gap)));
+    chips.forEach((c,i) => { c.style.display = i < show ? '' : 'none'; });
+    let more = row.querySelector('.more');
+    if (show >= chips.length){ more?.remove(); return; }
+    if (!more){
+      more = document.createElement('i');
+      more.className = 'more';
+      row.appendChild(more);
+    }
     more.textContent = `+${chips.length - show}`;
-    cell.appendChild(more);
   });
 }
-let fitTimer;
-addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { if (ui.view === 'month') fitMonthCells(); }, 120); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (ui.view === 'month') fitMonthCells(); });
+// 패널 너비와 메뉴 접힘에 따라 달력 높이가 달라질 때도 다시 맞춘다.
+const monthObserver = window.ResizeObserver ? new ResizeObserver(fitMonthCells) : null;
+if (!monthObserver) addEventListener('resize', fitMonthCells);
 const deskMQ = matchMedia('(min-width:1024px)');
 const isDesk = () => deskMQ.matches;
 deskMQ.addEventListener && deskMQ.addEventListener('change', () => render());
@@ -2404,9 +2671,9 @@ function statsBody(){
 function viewSide(){
   const items = [['month','월별','1'],['notes','메모','2'],['settings','설정','3']];
   return `
-  <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">업무 캘린더</span></div>
+  <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
   <button class="btn primary side-new" data-act="new-ev-here" title="새 일정 (N)">${ICON.plus}<span class="lbl">새 일정</span><kbd>N</kbd></button>
-  ${items.map(([v,l,k]) => `<button class="side-item ${ui.view===v?'on':''}" data-act="tab" data-v="${v}" title="${l} (${k})">${ICON[v]}<span class="lbl">${l}</span><kbd>${k}</kbd></button>`).join('')}
+  ${items.map(([v,l,k]) => `<button class="side-item ${ui.view===v?'on':''}" ${ui.view===v?'aria-current="page"':''} data-act="tab" data-v="${v}" title="${l} (${k})">${ICON[v]}<span class="lbl">${l}</span><kbd>${k}</kbd></button>`).join('')}
   ${(() => { const favs = favTemplates(); const list = favs.length ? favs : state.templates; return list.length ? `<div class="side-sec">바로 추가${favs.length?'':' (★로 즐겨찾기 지정)'}</div>` + list.map(t =>
     `<button class="side-item side-tpl" style="--c:${esc(t.color)}" data-act="use-tpl" data-id="${t.id}" title="${esc(t.name)} 템플릿으로 새 일정"><span class="dot"></span><span class="lbl">${esc(t.name)}</span>${t.fav?'<span class="side-star">★</span>':''}</button>`).join('') : ''; })()}
   <div class="side-foot">
@@ -2417,18 +2684,22 @@ function viewSide(){
 }
 
 /* 오른쪽 오늘 할 일 (컴퓨터) — 끌어서 놓거나 ▲▼로 우선순위 변경 */
-function viewTodo(){
+function viewTodo(diary){
   const t = todayStr(), sd = ui.selDate || t, isToday = sd === t;
   const evs = shownOn(sd), doneN = evs.filter(e => e.done).length;
   const overdue = isToday ? state.events.filter(e => lastDay(e) < t && !e.done && visEv(e)).sort(cmpEv) : [];
   const pct = evs.length ? Math.round(doneN / evs.length * 100) : 0;
   return `
-  <div class="top" style="margin:0 0 12px"><div><div class="eyebrow">${isToday ? '오늘 할 일' : '선택한 날짜'} · ${doneN}/${evs.length} 완료</div><h2>${fmtLong(sd)}</h2></div>
-    <div style="display:flex;gap:4px">
+  <div class="top todo-head"><div><div class="eyebrow">${isToday ? '오늘 할 일' : '선택한 날짜'}</div><h2>${fmtLong(sd)}</h2></div>
+    <div class="todo-actions">
       ${isToday ? '' : `<button class="btn sm" data-act="todo-today" title="오늘로">오늘</button>`}
       <button class="icon-btn" data-act="new-ev" data-date="${sd}" title="이 날 일정 추가" aria-label="이 날 일정 추가">${ICON.plus}</button></div></div>
-  ${evs.length ? `<div class="overall" style="margin:0 0 14px"><div class="row"><span>진행률</span><span>${pct}%</span></div><span class="bar"><i style="width:${pct}%"></i></span></div>
-    ${evs.length > 1 ? '<div class="todo-hint">끌어서 놓거나 ▲▼로 우선순위를 바꿀 수 있어요</div>' : ''}
+  ${diaryLink(diary?.get(sd))}
+  ${evs.length ? `<div class="daily-progress">
+      <div class="progress-ring" style="--pct:${pct}%"><b>${pct}%</b></div>
+      <div><strong>${evs.length===doneN?'모두 완료':`남은 업무 ${evs.length-doneN}개`}</strong>
+        <div class="progress-caption">전체 ${evs.length}개 중 ${doneN}개 완료</div></div>
+    </div>
     <div data-drop-list="${sd}">${evs.map((e, i) => card(e, { reorder: i + 1 })).join('')}</div>`
     : `<div class="empty">${isToday ? '오늘' : '이 날은'} 할 일이 없어요.<br><button class="btn primary sm" data-act="new-ev" data-date="${sd}">일정 추가</button></div>`}
   ${overdueSection(overdue)}`;
@@ -2579,6 +2850,7 @@ document.addEventListener('click', e => {
     case 'copies':
     case 'trash-events': openRecoveryList(act); break;
     case 'restore-record': restoreRecord(Number(el.dataset.i)); break;
+    case 'edit-label': beginLabelEdit(el.dataset.v); break;
     case 'stats':
     case 'manage-templates':
     case 'manage-labels':
@@ -3140,6 +3412,7 @@ document.addEventListener('mousedown', e => {
 function addListItem(kind, text){
   const v = (text || '').trim();
   if (!v) return;
+  if (modal.pending) delete modal.pending[kind];
   modal.draft[kind].push(mkItem(v));
   renderModal();
   const inp = document.querySelector(`[data-le-new="${kind}"]`);
@@ -3171,6 +3444,15 @@ document.addEventListener('input', e => {
   }
   if (!modal) return;
   if (t.dataset.f === 'body' && cmView && t === cmView.contentDOM) return;   // 새 편집기는 자체 갱신
+  if (modal.type==='event' && t.dataset.leNew){
+    modal.pending ||= {};
+    modal.pending[t.dataset.leNew] = t.value;
+    return;
+  }
+  if (modal.type==='event' && t.dataset.f==='date'){
+    const end = document.querySelector('[data-f=end]');
+    if (end) end.min = t.value;
+  }
   if (t.dataset.f){ modal.draft[t.dataset.f] = t.value; if (t.dataset.f === 'body'){ if (t.value.includes('img:') || document.querySelector('#imgStrip img')) renderImgStrip(); const hl = document.getElementById('noteHl'); if (hl){ schedulePreview(); hl.innerHTML = highlightSource(t.value); hl.scrollTop = t.scrollTop; } updateSlash(t); } }
   else if (t.dataset.timePart){ recomputeTime(); }
   else if (t.dataset.nstep){ modal.draft.steps[Number(t.dataset.i)][t.dataset.nstep] = t.value; }
@@ -3195,8 +3477,32 @@ document.addEventListener('change', e => {
     if (t.value === 'weekly' && !(modal.draft.weekdays && modal.draft.weekdays.length)) modal.draft.weekdays = [parse(modal.draft.date).getDay()];
     renderModal();
   } else if (t.dataset.f === 'end'){ renderModal(); }
-  else if (t.dataset.f === 'monthMode' || (t.dataset.f === 'date' && modal.draft.repeat !== 'none')){ renderModal(); }
+  else if (t.dataset.f === 'monthMode' || (t.dataset.f === 'date' && ['weekly','monthly'].includes(modal.draft.repeat))){ renderModal(); }
 });
+/* 일정 입력에 필요한 항목을 먼저 순회하고 저장 뒤에 보조 버튼을 둔다. */
+function eventKeys(e,t){
+  if (modal?.type!=='event' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+  const sheet = t.closest('.sheet');
+  if (!sheet) return;
+  if (t.matches('[data-act=color]') && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    const colors = [...sheet.querySelectorAll('[data-act=color]')];
+    colors[(colors.indexOf(t)+(e.key==='ArrowLeft'?-1:1)+colors.length)%colors.length].click();
+    document.querySelector('.event-form .sw.on')?.focus();
+    return true;
+  }
+  if (e.key!=='Tab') return;
+  const primary = '[data-f],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]';
+  const fields = [...sheet.querySelectorAll('input,select,textarea,button')].filter(x=>!x.disabled && x.getClientRects().length);
+  const order = fields.filter(x=>x.matches(primary)).concat(fields.filter(x=>!x.matches(primary+', [data-act=color]')));
+  const i = order.indexOf(t);
+  if (i<0) return;
+  e.preventDefault();
+  const next = order[(i+(e.shiftKey?-1:1)+order.length)%order.length];
+  next.focus();
+  return true;
+}
+
 /* ---------- 키보드 단축키 ----------
    e.code(키 위치)로 판단해서 한글 입력 상태에서도 동작한다. */
 const isTyping = el => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -3431,6 +3737,7 @@ function treePanel(){
   const empty = !childFolders('').length && !rootNotes.length && !folderDbs('').length;
   const searching = ui.noteSearch.trim();
   return `<div class="notes-tree">
+    <h1 class="notes-heading">메모</h1>
     <div class="tree-toolbar">
       <button class="btn sm primary" data-act="new-note" data-folder="">${ICON.plus}새 메모</button>
       <button class="btn sm" data-act="new-folder" data-parent="" title="새 폴더">${ICON.folderPlus}폴더</button>
@@ -3471,7 +3778,7 @@ function notesPane(){                                    // 컴퓨터 오른쪽 
   const db = ui.dbSel && dbById(ui.dbSel);
   if (db) return `<div class="notes-pane db-pane">${dbPane(db)}</div>`;
   const sel = ui.noteSel && state.notes.find(n => n.id === ui.noteSel && !n.trashed);
-  if (!sel) return `<div class="notes-pane empty-pane"><div class="empty">왼쪽에서 메모나 표를 선택하세요.</div></div>`;
+  if (!sel) return `<div class="notes-pane empty-pane"><div class="empty">${ICON.notes}<strong>메모를 선택하세요</strong>왼쪽 목록에서 메모를 열거나 새로 작성하세요.<button class="btn btn-ic primary" data-act="new-note" data-folder="">${ICON.plus}새 메모</button></div></div>`;
   return `<div class="notes-pane">
     <div class="pane-head"><div class="pane-title"><div class="eyebrow">${esc(folderPath(sel.folderId)) || '최상위'}${sel.updatedAt?`<span class="upd">수정 ${fmtUpd(sel.updatedAt)}</span>`:''}</div><h2>${esc(noteTitle(sel))}</h2></div>
       <div style="display:flex;gap:4px;flex:none">
@@ -4394,8 +4701,9 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Tab'){ e.preventDefault(); runSlash(slashIdx); return; }
   }
   if (e.key === 'Escape' && document.getElementById('linkMenu')){ closeLinkMenu(); return; }
+  if (eventKeys(e,t)) return;
   if (e.key === 'Escape' && modal){ requestClose(); return; }
-  if (e.key === 'Enter' && !e.isComposing && t.dataset && t.dataset.leNew){ e.preventDefault(); addListItem(t.dataset.leNew, t.value); return; }
+  if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.isComposing && t.dataset && t.dataset.leNew){ e.preventDefault(); addListItem(t.dataset.leNew, t.value); return; }
   const mod = e.ctrlKey || e.metaKey;
   if (modal){
     const inBody = modal.type === 'note' && t.dataset && t.dataset.f === 'body';
