@@ -1145,8 +1145,8 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .week .day-h{gap:4px}
 }
 /* 시설 특이사항 */
-.fac-page,.fac-form{--report-font:17px;--report-detail:16px;--report-meta:14px;--report-ink:color-mix(in srgb,var(--text) 55%,var(--muted))}
-.fac-large :is(.fac-page,.fac-form){--report-font:20px;--report-detail:19px;--report-meta:16px}
+.fac-page,.fac-form,.fac-memo-form{--report-font:17px;--report-detail:16px;--report-meta:14px;--report-ink:color-mix(in srgb,var(--text) 55%,var(--muted))}
+.fac-large :is(.fac-page,.fac-form,.fac-memo-form){--report-font:20px;--report-detail:19px;--report-meta:16px}
 .fac-page{max-width:1200px;margin:auto;container-type:inline-size;font-variant-numeric:tabular-nums}
 .fac-page [hidden]{display:none}
 .fac-page .panel{box-shadow:var(--raise)}
@@ -1237,7 +1237,22 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .fac-dot{flex:none;width:7px;height:7px;margin:11px 4px 0 2px}
 .fac-badge{flex:none;align-self:flex-start;font-size:var(--report-meta);font-weight:700;border-radius:6px;padding:3px 8px;line-height:1.5;background:color-mix(in srgb,var(--mark) 12%,var(--surface));color:var(--mark)}
 .fac-badge.new,.fac-badge.changed{background:var(--mark);color:var(--surface)}
-.fac-body{min-width:0}
+/* 시설 보고 항목 메모 */
+.fac-body{flex:1;min-width:0}
+.fac-item{cursor:pointer}
+.fac-item .fac-body>.icon-btn{float:right;margin:-4px 0 2px 8px;width:36px;height:36px;background:var(--surface2);color:var(--accent)}
+.fac-item .fac-body>.icon-btn svg{width:17px;height:17px}
+.fac-item .fac-body>.icon-btn:is(:hover,:focus-visible){background:var(--accent);color:var(--on-accent)}
+.fac-memo-text{clear:both;margin-top:9px;border-radius:8px;background:var(--accent-weak);padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--report-detail);line-height:1.6;cursor:text}
+.fac-memo-text b{margin-right:10px;color:var(--accent);font-size:var(--report-meta)}
+.fac-prior{margin-top:6px;font-size:var(--report-meta)}
+.fac-prior summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.fac-memo-context{background:var(--bg);border-radius:10px;padding:12px 14px;overflow:auto;max-height:22vh;font-size:var(--report-detail);line-height:1.6}
+.fac-memo-context b{display:block;margin-bottom:4px;font-size:var(--report-meta);color:var(--accent)}
+.fac-memo-form label{margin-top:16px;color:var(--text)}
+.fac-memo-form textarea{display:block;font-size:var(--report-font);line-height:1.65}
+.sheet:has(.fac-memo-form) .actions{position:sticky;bottom:0;background:var(--surface);padding:12px 0;margin-top:4px}
+@media(hover:hover){.fac-item:hover:not(:focus){background:color-mix(in srgb,var(--accent) 3%,var(--surface))}}
 .fac-head{font-weight:600;font-size:var(--report-font);text-wrap:pretty}
 .fac-key{color:var(--accent);font-weight:700;white-space:nowrap}
 .fac-detail{color:var(--report-ink);font-size:var(--report-detail);margin-top:6px;border-left:3px solid var(--accent);padding:1px 0 1px 11px}
@@ -1274,7 +1289,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 @container (max-width:570px){
  .fac-top h1{font-size:21px}
  .fac-page .primary{padding-inline:10px;font-size:13px}
- .fac-item{display:block;padding:14px}
+ .fac-item{display:flow-root;padding:14px}
  .fac-badge,.fac-dot{float:left;margin-right:9px}
  .fac-badge{padding:3px 7px}
  .fac-head{min-height:28px}
@@ -1360,7 +1375,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.47';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.48';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1440,7 +1455,7 @@ function defaultState(){
       ]
     }],
     noteTemplates:[{ id:'ntpl-bid', name:'입찰 프로세스', updatedAt:0, body:'입찰 프로세스\n1. 현장 설명회\n  1) 현장설명서 첨부\n  2) 참석 여부 체크\n2. 견적\n3. 서류 준비\n4. 제출 / 개찰\n\n[ ] 공고번호 기록\n[ ] 마감 시간 재확인' }],
-    reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw }
+    reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw, memos? }
     deleted:{},                 // 동기화용 삭제 기록 { id: 삭제시각 }
     labels:[],                  // 색 이름(아이폰 캘린더처럼): { id:'lb-<색>', color, name }
     settings:{ weekStart:1, theme:'system', customColors:[], noteFont:'m', hiddenColors:[] }
@@ -1509,7 +1524,9 @@ function normalize(s){
     labels: (Array.isArray(s.labels) ? s.labels : []).filter(l => l && /^#[0-9a-f]{6}$/i.test(l.color)).map(l => ({
       id: 'lb-' + l.color.slice(1).toLowerCase(), color: l.color.toLowerCase(), name: String(l.name||'').slice(0, 30), updatedAt: +l.updatedAt||0 })),
     reports: (Array.isArray(s.reports) ? s.reports : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r => ({
-      id:'rp-' + r.date, date:r.date, raw:String(r.raw||''), updatedAt:+r.updatedAt||0 })),
+      id:'rp-' + r.date, date:r.date, raw:String(r.raw||''), updatedAt:+r.updatedAt||0,
+      ...(Array.isArray(r.memos) && r.memos.length ? {memos:r.memos.filter(m => m && typeof m.bld==='string' && typeof m.text==='string' && Number.isInteger(m.nth) && typeof m.body==='string' && m.body.trim())} : {})
+    })),
     deleted: (s.deleted && typeof s.deleted === 'object') ? { ...s.deleted } : {},
     settings: (() => { const st = { ...d.settings, ...(s.settings||{}) };
       st.hiddenColors = Array.isArray(st.hiddenColors) ? st.hiddenColors.filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toLowerCase()) : [];
@@ -2357,6 +2374,7 @@ function renderModal(){
   let body;
   if (['copies','trash-events'].includes(modal.type)) body = recoveryBody();
   else if (modal.type === 'stats') body = statsBody();
+  else if (modal.type === 'fac-memo') body = facMemoBody();
   else if (modal.type === 'fac-paste') body = facPasteBody();
   else if (modal.type === 'manage-templates') body = templateSettings();
   else if (modal.type === 'manage-labels') body = labelSettings();
@@ -2842,12 +2860,100 @@ function facDue(text, reportDate){       // 항목에 적힌 예정일·시간 �
   if (time && !dates.length) return { date: reportDate, time };
   return null;
 }
+// 보고별 메모. 순서가 바뀌어도 동과 원문으로 찾고, 같은 줄이 반복되면 등장 순서로 구분한다.
+function facBindMemos(report, blds){
+  const unused = new Set(report.memos || []);
+  for (const b of blds){
+    const seen = new Map();
+    b.items.forEach((it,i) => {
+      it.date = report.date; it.index = i;
+      it.nth = seen.get(it.text) || 0;
+      seen.set(it.text, it.nth + 1);
+      it.memo = report.memos?.find(m => m.bld === b.name && m.text === it.text && m.nth === it.nth);
+      if (it.memo) unused.delete(it.memo);
+    });
+    // 원문 수정 시 대괄호 속 상세 내용만 달라진 경우에도 제목이 하나로 특정될 때만 연결한다.
+    for (const it of b.items){
+      if (it.memo || !unused.size) continue;
+      const candidates = [...unused].filter(m => m.bld === b.name && m.text !== it.text && m.nth === it.nth && facItem(m.text)?.head === it.head);
+      if (candidates.length === 1 && b.items.filter(x => x.head === it.head).length === 1){
+        it.memo = candidates[0]; unused.delete(it.memo);
+      }
+    }
+  }
+  return [...unused];
+}
+function facMemoText(it){
+  if (it.memo) return `<div class="fac-memo-text"><b>메모</b>${esc(it.memo.body)}</div>`;
+  if (!it.priorMemo) return '';
+  return `<details class="fac-prior"><summary>${fmtShort(it.priorMemo.date)} 메모 보기</summary><div class="fac-memo-text">${esc(it.priorMemo.body)}</div></details>`;
+}
+function openFacMemo(row){
+  if (!row || modal) return;
+  const bld = row.closest('.fac-group').dataset.b, date = row.dataset.report;
+  const rec = facAnalyze().byDate.get(date);
+  const it = rec?.blds.find(b=>b.name===bld)?.items[Number(row.dataset.index)];
+  if (!it) return;
+  const original = it.memo?.body || '';
+  modal = { type:'fac-memo', bld, date, it, raw:rec.report.raw, original, draft:{memo:original} };
+  getSelection()?.removeAllRanges();
+  pushModalState(); renderModal();
+  const input = document.getElementById('fac-memo');
+  input.focus(); input.setSelectionRange(original.length,original.length);
+}
+function facMemoBody(){
+  const { bld, date, it, original, draft } = modal;
+  return `<div class="sheet-h"><h2>시설 메모 ${original?'수정':'추가'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
+    <div class="fac-memo-form">
+      <div class="fac-memo-context"><b>${esc(bld)} · ${fmtLong(date)} 보고</b><div>${facReadable(it.text)}</div></div>
+      ${it.priorMemo ? facMemoText({priorMemo:it.priorMemo}) : ''}
+      <label for="fac-memo" class="label">메모</label>
+      <textarea id="fac-memo" class="inp" data-f="memo" rows="5" placeholder="확인한 내용이나 다음 조치를 적어 주세요.">${esc(draft.memo)}</textarea>
+    </div>
+    <div class="actions">${original ? '<button class="btn danger" data-act="fac-memo-delete">삭제</button>' : ''}
+      <span class="spacer"></span><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="fac-memo-save">저장</button></div>`;
+}
+function saveFacMemo(remove=false){
+  const {date,bld,it,raw,original,draft} = modal;
+  const body = remove ? '' : draft.memo.trim();
+  if (!remove && !body){ toast('메모를 입력해 주세요'); document.getElementById('fac-memo').focus(); return; }
+  if (remove && !confirm('이 메모를 삭제할까요?')) return;
+  const report = state.reports.find(r => r.date === date);
+  const before = report?.memos;
+  const source = it.memo || it;
+  const current = before?.find(m => m.bld === bld && m.text === source.text && m.nth === source.nth);
+  if (!report || report.raw !== raw || (current?.body || '') !== original){
+    toast('보고나 메모가 변경됐어요. 내용을 복사한 뒤 다시 열어 주세요.'); return;
+  }
+  const memos = (before || []).filter(m => m !== current);
+  if (body) memos.push({ bld, text:it.text, nth:it.nth, body });
+  const updatedAt = report.updatedAt;
+  if (memos.length) report.memos = memos; else delete report.memos;
+  save();
+  if (!storageOK){
+    if (before) report.memos = before; else delete report.memos;
+    report.updatedAt = updatedAt; snapshot(); return;
+  }
+  closeModal();
+  // 현재 선택한 동·상태, 펼친 항목, 읽던 위치를 유지한다.
+  const row = document.querySelector(`.fac-group[data-b="${bld}"] .fac-item[data-report="${date}"][data-index="${it.index}"]`);
+  if (row){
+    row.querySelector('.fac-memo-slot').innerHTML = facMemoText({...it,memo:body ? {body} : null});
+    const button = row.querySelector('[data-act=fac-memo]');
+    button.setAttribute('aria-label',body ? '메모 수정' : '메모 추가');
+    button.title = button.getAttribute('aria-label');
+    row.title = '더블클릭으로 ' + button.title;
+    button.focus({preventScroll:true});
+  }
+  toast(remove ? '메모를 삭제했어요' : '메모를 저장했어요');
+}
 function facAnalyze(){
   const reps = [...(state.reports||[])].sort((a, b) => a.date < b.date ? -1 : 1);
   const byDate = new Map();
   let prev = null;
   for (const r of reps){
     const blds = parseFacility(r.raw);
+    const unlinked = facBindMemos(r,blds);
     for (const b of blds){
       const pb = prev && prev.blds.find(x => x.name === b.name);
       const pairs = facMatch(pb ? pb.items : [], b.items);
@@ -2856,6 +2962,11 @@ function facAnalyze(){
         const j = pairs.get(i);
         if (j != null){
           const p = pb.items[j]; p.next = it; it.prev = p; it.since = p.since; it.days = p.days + 1;
+          // 유사도만으로 다른 항목의 메모를 표시하지 않는다.
+          if ((p.memo || p.priorMemo) && p.head === it.head &&
+              pb.items.filter(x => x.head === p.head).length === 1 && b.items.filter(x => x.head === it.head).length === 1){
+            it.priorMemo = p.memo ? {date:p.date,body:p.memo.body} : p.priorMemo;
+          }
           it.status = facNorm(p.text) === facNorm(it.text) ? 'cont' : 'changed';
         } else { it.since = r.date; it.days = 1; it.status = prev ? 'new' : 'first'; }
       });
@@ -2867,7 +2978,7 @@ function facAnalyze(){
       if (!b){ b = { name: pb.name, items:[] }; blds.push(b); }
       b.resolved = gone;
     }
-    const rec = { report:r, blds, prev };
+    const rec = { report:r, blds, prev, unlinked };
     byDate.set(r.date, rec); prev = rec;
   }
   return { reps, byDate };
@@ -2904,10 +3015,13 @@ function facItemHtml(bld, it, i, missing){
   const status = missing ? 'missing' : it.status;
   const prev = status === 'changed' ? `<details class="fac-before"><summary>이전 내용</summary>${esc(it.prev.text)}</details>` : '';
   const history = it.days > 1 || missing ? `<span class="fac-history">${fmtShort(it.since)}부터 ${it.days}회 보고</span>` : '';
-  return `<li class="fac-item" data-status="${status}" ${missing ? '' : `id="fac-${bld}-${i}" tabindex="-1"`}>
+  const action = it.memo ? '메모 수정' : '메모 추가';
+  return `<li class="fac-item" data-report="${it.date}" data-index="${it.index}" title="더블클릭으로 ${action}" data-status="${status}" ${missing ? '' : `id="fac-${bld}-${i}" tabindex="-1"`}>
     ${status === 'first' ? '<span class="fac-dot"></span>' : `<span class="fac-badge ${status}">${FAC_STATUS[status]}</span>`}
-    <div class="fac-body"><div class="fac-head">${facReadable(head)}</div>
+    <div class="fac-body"><button class="icon-btn" data-act="fac-memo" title="${action}" aria-label="${action}">${ICON.edit}</button>
+    <div class="fac-head">${facReadable(head)}</div>
     ${parts.map(part=>`<div class="fac-detail">${facReadable(part)}</div>`).join('')}
+    <div class="fac-memo-slot">${facMemoText(it)}</div>
     ${history || prev ? `<div class="fac-meta">${history}${prev}</div>` : ''}</div></li>`;
 }
 // 일정 표시는 보고 시점 기준. 현재 캘린더에서 삭제된 일정은 다시 등록할 수 있다.
@@ -2977,6 +3091,7 @@ function viewFacility(){
     <button class="btn sm btn-ic" data-act="fac-size" aria-pressed="${document.documentElement.classList.contains('fac-large')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19L8 4l6 15M4 14h8M15 8h7m-3.5-3.5v7"/></svg>큰 글씨</button>
     <button class="btn sm btn-ic" data-act="fac-raw" aria-controls="fac-raw" aria-expanded="false">${ICON.notes}원문 보기</button></div>
     <div class="panel fac-raw" id="fac-raw" hidden><pre>${esc(rec.report.raw)}</pre>
+      ${rec.unlinked.length ? `<h3>원문 수정 전 항목의 메모</h3>${rec.unlinked.map(m=>`<div class="fac-memo-text"><b>${esc(m.bld)}</b>${esc(m.text)}<br>${esc(m.body)}</div>`).join('')}` : ''}
       <div class="actions"><button class="btn sm danger" data-act="fac-del">보고 삭제</button><span class="spacer"></span><button class="btn sm btn-ic" data-act="fac-edit">${ICON.edit}원문 수정</button></div></div>
     ${summary}
     <div class="fac-layout">
@@ -3093,7 +3208,7 @@ function facCalAct(el){
 }
 function facDelete(){
   const rec = facCurrent(facAnalyze());
-  if (!rec || !confirm(`${fmtShort(rec.report.date)} 보고를 삭제할까요? 캘린더에 넣은 일정은 그대로 남아요.`)) return;
+  if (!rec || !confirm(`${fmtShort(rec.report.date)} 보고${rec.report.memos?.length ? '와 항목 메모 '+rec.report.memos.length+'건을' : '를'} 삭제할까요? 캘린더에 넣은 일정은 그대로 남아요.`)) return;
   undoPoint();
   state.reports = state.reports.filter(r => r.id !== rec.report.id);
   ui.facDate = '';
@@ -3463,6 +3578,9 @@ document.addEventListener('click', e => {
       break;
     case 'pill': ui.view = 'settings'; render(); break;
     case 'help': openHelp(); break;
+    case 'fac-memo': openFacMemo(el.closest('.fac-item')); break;
+    case 'fac-memo-save': saveFacMemo(); break;
+    case 'fac-memo-delete': saveFacMemo(true); break;
     case 'fac-paste': openFacPaste(null); break;
     case 'fac-edit': openFacPaste(facCurrent(facAnalyze())?.report.date); break;
     case 'fac-save': saveFacPaste(); break;
@@ -3892,6 +4010,8 @@ function reorderFolderNear(folder, target, after){
 }
 document.addEventListener('dblclick', e => {
   if (!e.target.closest) return;
+  const row = e.target.closest('.fac-item');
+  if (row && !e.target.closest('button,details.fac-before,summary')){ e.preventDefault(); openFacMemo(row); return; }
   const dyi = e.target.closest('[data-diary]');                // 달력 숫자 옆 일지 아이콘 더블클릭 → 일지 보기
   if (dyi){ e.preventDefault(); closeQuick(); openNoteView(dyi.dataset.diary); return; }
   const chip = e.target.closest('[data-ev]');
@@ -5317,7 +5437,7 @@ document.addEventListener('keydown', e => {
     if (inBody && mod && e.shiftKey && e.code === 'KeyH'){ e.preventDefault(); wrapSel('==','=='); return; }
     if (mod && (e.key === 'Enter' || e.code === 'KeyS')){
       e.preventDefault();
-      if (modal.type === 'event') saveEvent(); else if (modal.type === 'template') saveTemplate(); else if (modal.type === 'note') saveNote(); else if (modal.type === 'folder') saveFolder(); else if (modal.type === 'fac-paste') saveFacPaste();
+      if (modal.type === 'event') saveEvent(); else if (modal.type === 'template') saveTemplate(); else if (modal.type === 'note') saveNote(); else if (modal.type === 'folder') saveFolder(); else if (modal.type === 'fac-paste') saveFacPaste(); else if (modal.type === 'fac-memo' && !e.isComposing) saveFacMemo();
     }
     return;
   }
