@@ -1036,6 +1036,8 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .cell .n-row{gap:0}
 }
 .card-main{gap:4px}
+[data-act=month-card]{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[data-act=month-card][aria-expanded=true] .card-title{color:var(--accent)}
 .card-main>.bar{width:100%;margin-top:2px;height:5px}
 .card-row .check{width:24px;height:24px;border-radius:7px}
 .card-main .priority{margin-right:6px;vertical-align:2px}
@@ -1184,6 +1186,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .ct-tag{color:var(--accent);font-size:13px;font-weight:600;max-width:100%;gap:4px}
 #ct-picks{max-height:55vh;overflow:auto}
 .ct-pick,.ct-event{width:100%;padding:13px 10px}
+.ct-pick:disabled{opacity:.48;cursor:default}
 .ct-pick[aria-pressed=true],.ct-event:hover,.ct-pick:hover,.ct-pick:focus{background:var(--accent-weak)}
 .ct-pick>span:last-child{font-size:14px;color:var(--accent);max-width:40%}
 .ct-event{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px}
@@ -1480,6 +1483,37 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .follow-btn[data-act=fac-history]{grid-column:2}
  .follow-btn[data-act=fac-event]{grid-column:3}
 }
+/* 일정 유형별 입력 */
+.type-tabs{display:flex;gap:3px;padding:4px;border-radius:11px;background:var(--surface2)}
+.type-tabs button{flex:1;padding:9px 4px;border:none;background:transparent;color:var(--muted);font-weight:600;font-size:14px;border-radius:8px;cursor:pointer}
+.type-tabs button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.event-form>.type-tabs{margin-top:12px}
+.bid-list h3,.amount-head{display:flex;align-items:center;gap:7px;font-size:16px;margin:13px 0}
+.bid-list svg{color:var(--accent);width:18px;height:18px;flex:none}
+.bid-line{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 18px;gap:10px;align-items:center;overflow-wrap:anywhere;text-align:left;padding:13px 10px}
+.bid-line+.bid-line{border-top:1px solid var(--line)}
+.bid-line strong{display:flex;align-items:center;gap:10px;min-width:0}
+.bid-line .ct-icon{font-size:15px;width:33px;height:33px;border-radius:10px}
+button.bid-line{border:0;width:100%;cursor:pointer;color:var(--text);background:none}
+button.bid-line:hover{background:var(--accent-weak)}
+.bid-heading{background:var(--surface2);color:var(--muted);font-size:14px;border-radius:8px 8px 0 0;padding-block:9px;font-weight:600}
+.sub .bid-line{font-size:14px;grid-template-columns:1fr 1fr;padding:8px 0}
+.amount-head{justify-content:space-between;flex-wrap:wrap;font-weight:600}
+.amount-head button{font-size:13px;white-space:nowrap;padding:6px 10px}
+.amount-input{position:relative;margin:10px 0 13px}
+.amount-input .inp{font-size:22px;text-align:right;font-weight:700;padding-right:42px;font-variant-numeric:tabular-nums}
+.amount-input>span{position:absolute;top:50%;transform:translateY(-50%);right:14px;pointer-events:none}
+.amount-summary{background:var(--accent-weak);color:var(--text);border-radius:10px;font-size:14px;padding:12px 15px;margin:0 0 12px}
+.amount-summary>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;line-height:1.8}
+.amount-summary>div:last-child{border-top:1px solid var(--control);padding-top:7px;margin-top:7px;color:var(--accent);font-weight:700;font-size:17px}
+@media(max-width:480px){
+ .bid-line{padding:12px 5px;gap:6px;font-size:14px}
+ .bid-line strong{gap:6px}
+ .amount-head button{font-size:12px;padding-inline:6px}
+ .amount-summary{padding:10px}
+ .amount-summary>div:last-child{font-size:15px}
+}
+@media(max-width:360px){.bid-line .ct-icon{display:none}}
 </style>
 </head>
 <body>
@@ -1501,7 +1535,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.49';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.50';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1614,6 +1648,91 @@ function priorityLabel(e){
   if (level === 'normal') return '';
   return `<span class="priority ${level}">${level === 'urgent' ? '긴급' : '중요'}</span>`;
 }
+/* 일정 유형과 부가 정보. 일반 일정은 기존 저장 형식을 그대로 쓴다. */
+const EVENT_TYPES={normal:'일반',work:'공사',contract:'계약',bid:'입찰'};
+function eventWorkFields(e){
+  const type=e.eventType;
+  if (type==='bid'){
+    const bidContacts=[0,1,2].map(i=>typeof e.bidContacts?.[i]==='string'?e.bidContacts[i]:'');
+    return {eventType:type,bidContacts};
+  }
+  const owner=e.contactId?{contactId:String(e.contactId)}:{};
+  if (type!=='work' && type!=='contract') return owner;
+  return {...owner,eventType:type,...(Number.isSafeInteger(e.amount) && e.amount>0?{amount:e.amount}:{}),...(e.vatExtra?{vatExtra:true}:{})};
+}
+function eventContactIds(e){
+  return e.eventType==='bid' ? [...new Set((e.bidContacts||[]).filter(Boolean))] : e.contactId ? [e.contactId] : [];
+}
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const totalWon=d=>d.vatExtra ? d.amount+Math.round(d.amount/10) : d.amount;
+function hasWorkDetails(e){
+  return e.eventType==='bid' ? e.bidContacts?.some(Boolean) : !!e.amount;
+}
+function workDetails(e){
+  if (!hasWorkDetails(e)) return '';
+  if (e.eventType==='bid'){
+    const rows=eventContactIds(e).map(id=>{
+      const c=contactById(id);
+      return `<div class="bid-line"><strong>${esc(c?.company||'삭제된 연락처')}</strong><span>${esc(c?.name||'미지정')}</span></div>`;
+    }).join('');
+    return `<div class="sub-h">입찰 참여 업체</div>${rows}`;
+  }
+  return `<div class="sub-h"><span>총 ${EVENT_TYPES[e.eventType]} 금액</span><strong>${won(totalWon(e))}</strong></div>`;
+}
+function typeButtons(d){
+  return `<div class="type-tabs" role="group" aria-label="일정 유형">${Object.entries(EVENT_TYPES).map(([k,v])=>
+    `<button type="button" data-act="event-type" data-v="${k}" aria-pressed="${(d.eventType||'normal')===k}">${v}</button>`).join('')}</div>`;
+}
+function bidRows(d){
+  return `<section class="event-section bid-list"><h3>${ICON.contacts}입찰 참여 업체</h3>
+    <div class="bid-line bid-heading"><span>업체명</span><span>담당자</span></div>
+    ${[0,1,2].map(i=>{
+      const id=d.bidContacts?.[i],c=contactById(id);
+      return `<button class="bid-line" data-act="ct-choose" data-slot="${i}" type="button">
+        <strong>${c?`<span class="ct-icon" aria-hidden="true">${esc(Array.from(c.company)[0])}</span>${esc(c.company)}`:id?'삭제된 연락처':ICON.plus+'업체 선택'}</strong>
+        <span>${c?esc(c.name||'미지정'):'—'}</span>${ICON.down}</button>`;
+    }).join('')}</section>`;
+}
+function amountBreakdown(d){
+  if (!d.amount) return '';
+  const sum=totalWon(d), tax=d.vatExtra?sum-d.amount:Math.round(sum/11);
+  return `<div class="amount-summary"><div><span>공급가액</span>${won(sum-tax)}</div>
+    <div><span>부가세 (10%)</span>${won(tax)}</div>
+    <div><span>총 ${EVENT_TYPES[d.eventType]} 금액</span>${won(sum)}</div></div>`;
+}
+function workFields(d){
+  if (d.eventType==='bid') return bidRows(d);
+  const owner=contactField(d);
+  if (d.eventType!=='work' && d.eventType!=='contract') return owner;
+  return owner+`<section class="event-section amount-box"><div class="amount-head">
+    <label for="work-amount">${EVENT_TYPES[d.eventType]} 금액</label>
+    <div class="type-tabs" role="group" aria-label="부가세 기준">${['포함','별도'].map((label,i)=>
+      `<button type="button" data-act="set-vat" data-v="${i}" aria-pressed="${!!d.vatExtra===!!i}">부가세 ${label}</button>`).join('')}</div></div>
+    <div class="amount-input"><input id="work-amount" class="inp" inputmode="numeric" placeholder="금액 입력" autocomplete="off" value="${d.amount?d.amount.toLocaleString('ko-KR'):''}"><span>원</span></div>
+    <div id="work-sum" aria-live="polite">${amountBreakdown(d)}</div></section>`;
+}
+function inputAmount(t){
+  const right=t.value.slice(t.selectionEnd).replace(/\D/g,'').length;
+  const digits=t.value.replace(/\D/g,'');
+  const d=modal.draft;
+  if (digits.length>12) toast('금액은 12자리까지 입력할 수 있어요');
+  else if (Number(digits)>0) d.amount=Number(digits);
+  else delete d.amount;
+  t.value=d.amount?d.amount.toLocaleString('ko-KR'):'';
+  let pos=t.value.length;
+  for (let n=0;pos>0 && n<right;pos--) if (/\d/.test(t.value[pos-1])) n++;
+  t.setSelectionRange(pos,pos);
+  document.getElementById('work-sum').innerHTML=amountBreakdown(d);
+}
+function setEventType(d,type){
+  if (type==='bid' && !d.bidContacts) d.bidContacts=[d.contactId||'','',''];
+  if (d.eventType==='bid' && type!=='bid' && !d.contactId) d.contactId=d.bidContacts.find(Boolean)||'';
+  d.eventType=type;
+}
+function bidDuplicate(d,slot,company){
+  const key=v=>v.trim().replace(/\s/g,'').toLowerCase();
+  return d.bidContacts.some((id,i)=>i!==slot && id && key(contactById(id)?.company||'')===key(company));
+}
 function normalize(s){
   const d = defaultState();
   const item = it => ({ id: it.id || uid(), text: String(it.text ?? it ?? ''), done: !!it.done });
@@ -1625,7 +1744,7 @@ function normalize(s){
       tasks:(e.tasks||[]).map(item), items:(e.items||[]).map(item),
       ...(Number.isFinite(e.order) ? { order:e.order } : {}),
       ...(e.seriesId ? { seriesId:String(e.seriesId) } : {}),
-      ...(e.contactId ? {contactId:String(e.contactId)} : {}),
+      ...eventWorkFields(e),
       ...(e.facRef ? {facRef:String(e.facRef)} : {}),
       ...(e.parentId ? { parentId:String(e.parentId) } : {}),
       ...(e.end && String(e.end) > e.date ? { end:String(e.end) } : {})
@@ -1981,30 +2100,75 @@ function progress(ev){
 function weekStartOf(d){ const diff = (d.getDay() - state.settings.weekStart + 7) % 7; return addDays(d, -diff); }
 
 /* ---------- 컴포넌트 ---------- */
+// 월별 일정 목록은 제목을 한 번 눌러 상세를 보고, 두 번 눌러 편집한다.
+// 상세만 교체해 더블클릭 대상과 목록의 스크롤·키보드 포커스를 유지한다.
+function cardDetails(ev){
+  return `<div class="sub">${workDetails(ev)}${sublist(ev,'tasks','업무 체크리스트')}${sublist(ev,'items','준비물')}${subEventsSection(ev)}${ev.memo?`<div class="memo">${esc(ev.memo)}</div>`:''}</div>`;
+}
+function showCardDetails(ev,open){
+  if (open) ui.expanded.add(ev.id); else ui.expanded.delete(ev.id);
+  for (const arrow of document.querySelectorAll('.card-row [data-act=expand]')){
+    if (arrow.dataset.id!==ev.id) continue;
+    const card=arrow.closest('.card');
+    arrow.setAttribute('aria-expanded',open);
+    arrow.setAttribute('aria-label','상세 '+(open?'접기':'펼치기'));
+    arrow.innerHTML=open?ICON.up:ICON.down;
+    card.querySelector('[data-act=month-card]')?.setAttribute('aria-expanded',open);
+    card.querySelector(':scope > .sub')?.remove();
+    if (open) card.insertAdjacentHTML('beforeend',cardDetails(ev));
+  }
+}
+const cardClicks = new WeakMap();
+function monthCardClick(btn,ev,e){
+  if (!ev || modal) return;
+  const pending=cardClicks.get(btn);
+  if (pending && (e.detail>=2 || e.pointerType==='touch')){
+    clearTimeout(pending);
+    cardClicks.delete(btn);
+    openEvent(ev.id);
+    return;
+  }
+  if (!e.detail){
+    if (btn.hasAttribute('aria-expanded')) showCardDetails(ev,!ui.expanded.has(ev.id));
+    else openEvent(ev.id);
+    return;
+  }
+  // 모바일은 편집창을 닫은 뒤 첫 탭을 세 번째 클릭으로 세기도 한다.
+  clearTimeout(pending);
+  const timer=setTimeout(()=>{
+    cardClicks.delete(btn);
+    if (btn.isConnected && !modal && btn.hasAttribute('aria-expanded')) showCardDetails(ev,!ui.expanded.has(ev.id));
+  },e.pointerType==='touch'?330:250);
+  cardClicks.set(btn,timer);
+}
 function card(ev, opt = {}){
   const p = progress(ev);
-  const open = ui.expanded.has(ev.id);
+  const hasDetails = !!(p.total || String(ev.memo||'').trim() || subEventsOf(ev.id).length || hasWorkDetails(ev));
+  const open = hasDetails && ui.expanded.has(ev.id);
+  const month = ui.view==='month';
+  const hint = month ? (hasDetails?' · 한 번 눌러 상세 보기':'')+' · 두 번 눌러 일정 편집' : '';
   const tpl = tplById(ev.templateId);
   const meta = [];
   if (opt.showDate) meta.push(isSpan(ev) ? `${fmtShort(ev.date)}–${fmtShort(ev.end)}` : fmtShort(ev.date));
   meta.push(ev.time || '종일');
   if (p.total) meta.push(`체크 ${p.done}/${p.total}`);
+  if (ev.eventType && EVENT_TYPES[ev.eventType]!==tpl?.name) meta.push(EVENT_TYPES[ev.eventType]);
   const rk = opt.reorder, contact = contactById(ev.contactId);
   return `<article class="card ${ev.done?'done':''}" style="--c:${esc(ev.color)}" ${rk ? `draggable="true" data-drag="${ev.id}"` : ''}>
     <div class="card-row">
       ${rk ? `<span class="handle" title="끌어서 순서 바꾸기">${ICON.grip}</span><span class="rank">${rk}</span>` : ''}
       <button class="check ${ev.done?'on':''}" data-act="toggle-ev" data-id="${ev.id}" aria-label="${ev.done?'완료 취소':'완료 처리'}">${ICON.check}</button>
       ${(!ev.done && lastDay(ev) < todayStr()) ? `<button class="to-today" data-act="ev-today" data-id="${ev.id}" title="오늘 날짜로 옮기기">오늘로</button>` : ''}
-      <button class="card-main" title="${esc(ev.title)}" data-act="edit-ev" data-id="${ev.id}">
+      <button class="card-main" title="${esc(ev.title+hint)}" data-act="${month?'month-card':'edit-ev'}" data-id="${esc(ev.id)}" ${month && hasDetails ? `aria-expanded="${open}"` : ''}>
         ${ageLabel(ev)}<span class="card-title">${priorityLabel(ev)}${esc((ev.title||'').trim()) || '(제목 없음)'}</span>
         <span class="card-meta">${esc(meta.join(' · '))}${isSpan(ev) ? ` <span class="tag span-tag">기간 ${fmtShort(ev.date)}~${fmtShort(ev.end)}</span>` : ''}${labelOf(ev.color) ? ` <span class="tag lb-tag" style="--c:${esc(ev.color)}"><span class="dot"></span>${esc(labelOf(ev.color))}</span>` : ''}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
         ${contact ? `<span class="ct-tag">${ICON.contacts}${esc(contactName(contact))}</span>` : ''}
         ${p.total ? `<span class="bar"><i style="width:${p.pct}%"></i></span>` : ''}
       </button>
       ${rk ? `<span class="ord"><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="-1" aria-label="우선순위 올리기" title="위로">${ICON.up}</button><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="1" aria-label="우선순위 내리기" title="아래로">${ICON.down}</button></span>` : ''}
-      ${(p.total || ev.memo || subEventsOf(ev.id).length) ? `<button class="icon-btn" data-act="expand" data-id="${ev.id}" aria-label="체크리스트 ${open?'접기':'펼치기'}">${open?ICON.up:ICON.down}</button>` : ''}
+      ${hasDetails ? `<button class="icon-btn" data-act="expand" data-id="${esc(ev.id)}" aria-expanded="${open}" aria-label="상세 ${open?'접기':'펼치기'}">${open?ICON.up:ICON.down}</button>` : ''}
     </div>
-    ${open ? `<div class="sub">${sublist(ev,'tasks','업무 체크리스트')}${sublist(ev,'items','준비물')}${subEventsSection(ev)}${ev.memo?`<div class="memo">${esc(ev.memo)}</div>`:''}</div>` : ''}
+    ${open ? cardDetails(ev) : ''}
   </article>`;
 }
 function parentChip(ev){
@@ -2034,8 +2198,8 @@ function monthTip(){                                      // 처음 한 번만 �
   let seen = false; try { seen = localStorage.getItem('workcal.tip1') === '1'; } catch(e){ seen = true; }
   if (seen) return '';
   const msg = isDesk()
-    ? '날짜 칸을 두 번 클릭하면 바로 일정을 추가할 수 있어요. 일정은 끌어서 다른 날로 옮기고, <b>?</b> 키로 단축키를 볼 수 있어요.'
-    : '날짜를 누르면 아래에 그날 일정이 나오고 <b>+ 일정</b>으로 바로 추가할 수 있어요. 일지를 쓴 날은 숫자 옆에 메모 아이콘이 붙어요.';
+    ? '날짜를 더블클릭하면 일정을 추가합니다. 오른쪽 목록에서 제목을 한 번 누르면 상세가 펼쳐지고, 두 번 누르면 일정을 편집합니다.'
+    : '날짜를 고른 뒤 아래 목록에서 일정 제목을 한 번 누르면 상세가 펼쳐지고, 두 번 누르면 일정을 편집합니다.';
   return `<div class="tip"><span>${msg}</span><button class="icon-btn" data-act="tip-close" aria-label="안내 닫기">${ICON.x}</button></div>`;
 }
 const isLate = e => !e.done && lastDay(e) < todayStr();
@@ -2274,16 +2438,21 @@ function matchingContacts(query,work=''){
     (/^[+\d()-]+$/.test(q) && phoneDigits(q) && phoneDigits(c.phone).includes(phoneDigits(q)))))
     .sort((a,b)=>contactName(a).localeCompare(contactName(b),'ko'));
 }
-const contactEvents = id => state.events.filter(e=>e.contactId===id).sort((a,b)=>b.date.localeCompare(a.date));
+const contactEvents = id => state.events.filter(e=>eventContactIds(e).includes(id)).sort((a,b)=>b.date.localeCompare(a.date));
 function contactRows(query,work,picker=false){
   const rows = matchingContacts(query,work);
   if (!rows.length) return `<div class="empty">${state.contacts.length ? '일치하는 연락처가 없습니다.' : '등록된 연락처가 없습니다.'}</div>`;
   const counts = new Map();
-  if (!picker) for (const e of state.events) if (e.contactId) counts.set(e.contactId,(counts.get(e.contactId)||0)+1);
+  if (!picker) for (const e of state.events) for (const id of eventContactIds(e)) counts.set(id,(counts.get(id)||0)+1);
   return rows.map(c=>{
     const id = esc(c.id);
     const title = `<span class="ct-icon">${esc(Array.from(c.company)[0])}</span>
       <span class="ct-name"><strong>${esc(c.company)}</strong><span>${esc(c.name || '대표 번호')}${c.work ? `<em>${esc(c.work)}</em>` : ''}</span></span>`;
+    if (picker && modal.slot!=null){
+      const d=modal.parent.draft;
+      return `<button class="ct-pick" data-act="ct-assign" data-id="${id}" aria-pressed="${d.bidContacts[modal.slot]===c.id}" ${bidDuplicate(d,modal.slot,c.company)?'disabled':''}>
+        <span class="ct-icon">${esc(Array.from(c.company)[0])}</span><strong>${esc(c.company)}</strong><span>${esc(c.name||'미지정')}</span></button>`;
+    }
     if (picker) return `<button class="ct-pick" data-act="ct-assign" data-id="${id}" aria-pressed="${modal.parent.draft.contactId===c.id}">${title}<span>${esc(c.phone)}</span></button>`;
     const n = counts.get(c.id) || 0;
     return `<article class="ct-row">
@@ -2298,8 +2467,8 @@ function contactRows(query,work,picker=false){
     </article>`;
   }).join('');
 }
-function contactSearch(value){
-  return `<input class="inp" type="search" data-ct-query value="${esc(value)}" aria-label="연락처 검색" placeholder="업체명, 담당자, 설비, 전화번호 검색">`;
+function contactSearch(value,bid=false){
+  return `<input class="inp" type="search" data-ct-query value="${esc(value)}" aria-label="연락처 검색" placeholder="${bid?'업체명, 담당자 검색':'업체명, 담당자, 설비, 전화번호 검색'}">`;
 }
 function viewContacts(){
   const works = [...new Set(state.contacts.map(c=>c.work).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -2322,12 +2491,19 @@ function contactField(d){
   </div>`;
 }
 function contactPicker(){
-  return `${settingsHeader('일정 담당자 선택')}
-    <div class="ct-filters">${contactSearch(modal.query)}<button class="btn btn-ic" data-act="ct-new">${ICON.plus}새 연락처</button></div>
-    <div id="ct-picks">${contactRows(modal.query,'',true)}</div>`;
+  const bid=modal.slot!=null;
+  return `${settingsHeader(bid?'입찰 참여 업체 선택':'일정 담당자 선택')}
+    <div class="ct-filters">${contactSearch(modal.query,bid)}<button class="btn btn-ic" data-act="ct-new">${ICON.plus}${bid?'직접 입력':'새 연락처'}</button></div>
+    <div id="ct-picks">${contactRows(modal.query,'',true)}</div>
+    ${bid && modal.parent.draft.bidContacts[modal.slot]?'<div class="actions"><button class="btn" data-act="ct-unlink">이 업체 연결 해제</button></div>':''}`;
 }
 function contactForm(){
   const d=modal.draft;
+  if (modal.parent?.slot!=null) return `${settingsHeader('입찰 참여 업체 직접 입력')}
+    <div class="ct-form"><label>업체명<input class="inp" data-f="company" value="${esc(d.company)}" required></label>
+    <label>담당자<input class="inp" data-f="name" value="${esc(d.name)}" required></label></div>
+    <div class="hint">업체 연락처에도 저장됩니다.</div>
+    <div class="actions"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="ct-save">저장 후 선택</button></div>`;
   return `${settingsHeader(modal.isNew ? '업체 연락처 추가' : '업체 연락처 수정')}
     <div class="ct-form">
     ${[['company','업체명 *','예) 중앙설비'],['name','담당자','이름 또는 직함'],['phone','전화번호','대표 번호 또는 휴대전화'],['work','담당 설비','예) 승강기, 냉난방']].map(([key,label,hint])=>`
@@ -2358,10 +2534,17 @@ function openContact(id){
 }
 function assignContact(id){
   if (id && !contactById(id)) return toast('연락처가 삭제됐어요');
-  if (modal.type==='contact-picker') modal = modal.parent;
-  if (id) modal.draft.contactId=id; else delete modal.draft.contactId;
+  if (modal.type==='contact-picker' && modal.slot!=null){
+    const {parent,slot}=modal;
+    if (id && bidDuplicate(parent.draft,slot,contactById(id).company)) return toast('이미 참여한 업체입니다');
+    parent.draft.bidContacts[slot]=id;
+    modal=parent;
+  } else {
+    if (modal.type==='contact-picker') modal = modal.parent;
+    if (id) modal.draft.contactId=id; else delete modal.draft.contactId;
+    modal.returnToContact='[data-act=ct-choose]';
+  }
   renderModal();
-  document.querySelector('[data-act=ct-choose]').focus();
 }
 function saveContact(remove=false){
   const d=modal.draft;
@@ -2374,6 +2557,13 @@ function saveContact(remove=false){
   } else {
     const warn = (key,msg)=>{ document.querySelector(`.ct-form [data-f="${key}"]`).focus(); toast(msg); };
     if (!c.company) return warn('company','업체명을 입력해 주세요');
+    if (modal.parent?.slot!=null){
+      const {parent,slot}=modal.parent;
+      if (!c.name) return warn('name','담당자를 입력해 주세요');
+      if (bidDuplicate(parent.draft,slot,c.company)) return warn('company','이미 참여한 업체입니다');
+      const existing=state.contacts.find(x=>x.company===c.company && x.name===c.name);
+      if (existing){ modal=modal.parent; assignContact(existing.id); return; }
+    }
     if (!c.name && !c.phone) return warn('name','담당자 또는 전화번호를 입력해 주세요');
     if (c.phone && (!/^\+?[\d()\s.-]+$/.test(c.phone) || phoneDigits(c.phone).length<3)) return warn('phone','전화번호를 확인해 주세요. 내선번호는 메모에 입력하세요.');
     if (state.contacts.some(x=>x.id!==c.id && x.company===c.company && x.name===c.name && phoneDigits(x.phone)===phoneDigits(c.phone) && x.work===c.work))
@@ -2383,6 +2573,7 @@ function saveContact(remove=false){
   state={...state,contacts:state.contacts.filter(x=>x.id!==c.id),deleted:{...state.deleted}};
   if (remove){
     state.events=state.events.map(e=>{
+      if (e.bidContacts?.includes(c.id)) return {...e,bidContacts:e.bidContacts.map(id=>id===c.id?'':id)};
       if (e.contactId!==c.id) return e;
       const copy={...e}; delete copy.contactId; return copy;
     });
@@ -2533,6 +2724,7 @@ function applyTemplate(tplId, silent){
 }
 function fillFromTemplate(d, tp){
   d.templateId = tp.id;
+  if (!d.eventType && (tp.id==='tpl-bid' || tp.name.trim()==='입찰')) setEventType(d,'bid');
   if (!d.title.trim()) d.title = tp.name;
   if (!d.time && tp.time) d.time = tp.time;
   if (!d.memo && tp.memo) d.memo = tp.memo;
@@ -2614,8 +2806,8 @@ function findEvents(){
     if (category && eventCategory(e) !== category) return false;
     if (status === 'late' && !isLate(e)) return false;
     if (status === 'done' && !e.done || status === 'open' && e.done) return false;
-    const owner = contactById(e.contactId);
-    return !q || [e.title,e.memo,eventCategory(e),...(owner?[owner.company,owner.name,owner.phone,owner.work]:[]),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
+    const owners=eventContactIds(e).map(contactById).filter(Boolean);
+    return !q || [e.title,e.memo,eventCategory(e),EVENT_TYPES[e.eventType]||'',...owners.flatMap(c=>[c.company,c.name,c.phone,c.work]),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
       .some(v=>String(v).toLowerCase().includes(q));
   }).sort(status === 'late' ? (a,b)=>lastDay(a).localeCompare(lastDay(b)) : (a,b)=>b.date.localeCompare(a.date));
   const matches = document.getElementById('matches');
@@ -2676,6 +2868,7 @@ function renderModal(){
     <div class="sheet-h"><h2>${modal.isNew?'새 일정':'일정 편집'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <section class="event-form">
     <div class="event-keys"><span><kbd>Tab</kbd> 다음 항목</span><span><kbd>Shift + Tab</kbd> 이전 항목</span><span><kbd>Ctrl + Enter</kbd> 저장</span></div>
+    ${typeButtons(d)}
     <div class="field"><input class="inp" data-f="title" aria-label="일정 제목" value="${esc(d.title)}" placeholder="일정 제목을 입력하세요"></div>
     <div class="event-section">
     <div class="two">
@@ -2704,7 +2897,7 @@ function renderModal(){
       <input class="inp" aria-label="업무 분류" data-f="category" list="event-cats" value="${esc(d.category)}" placeholder="${esc(tplById(d.templateId)?.category || '업무 분류')}">
       <datalist id="event-cats">${categoryOptions()}</datalist>
     </div>
-    ${contactField(d)}
+    ${workFields(d)}
     <div class="event-section">
     <div class="field"><div class="label">템플릿</div>
       <select class="inp" data-tpl-select><option value="">템플릿 없이 직접 입력</option>${state.templates.map(t=>`<option value="${t.id}" ${t.id===d.templateId?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
@@ -2843,7 +3036,7 @@ function renderModal(){
       ${row(['M'], '새 메모')}
       ${row(['P'], '오늘 일지 쓰기')}
       ${row([mod,'Enter'], '편집 창에서 저장')}${row([mod,'S'], '편집 창에서 저장')}
-      ${row(['Esc'], '편집 창 닫기')}${row(['더블클릭'], '달력 날짜 → 빠른 추가 (예: 14:00 미팅)')}${row(['더블클릭'], '달력 속 일정 → 수정')}
+      ${row(['Esc'], '편집 창 닫기')}${row(['더블클릭'], '달력 날짜 → 빠른 추가 (예: 14:00 미팅)')}${row(['더블클릭'], '달력·월별 목록의 일정 → 수정')}
       <h3>메모 편집 중</h3>
       ${row(['/'], '서식 메뉴')}${row(['[['], '다른 메모 링크 넣기')}${row(['#'], '태그 넣기 (띄어쓰기 뒤)')}
       <h3>기타</h3>
@@ -2883,8 +3076,8 @@ function renderModal(){
   if (modal.type === 'finder') findEvents();
   if (modal.type === 'contact-picker') root.querySelector('[data-ct-query]').focus();
   if (modal.type === 'event' && modal.returnToContact){
+    root.querySelector(modal.returnToContact)?.focus();
     delete modal.returnToContact;
-    root.querySelector('[data-act=ct-choose]').focus();
   }
   if (inline) placeInline();
   if (modal.type === 'note') mountNoteEditor(keepCm); else cmDestroy();
@@ -2941,7 +3134,7 @@ function saveEvent(){
     }
   }
   if (modal.isNew && d.facRef && d.color===facColor(false)) facColor();
-  const base = { id:d.id, ...(d.contactId ? {contactId:d.contactId} : {}), ...(d.facRef ? {facRef:d.facRef} : {}), priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
+  const base = { id:d.id, ...eventWorkFields(d), ...(d.facRef ? {facRef:d.facRef} : {}), priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
                  tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}), ...(d.end && d.end > d.date ? { end:d.end } : {}) };
   const prev = state.events.find(e => e.id === d.id);
   const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);   // 날짜를 옮기면 그날 맨 뒤로
@@ -2993,7 +3186,7 @@ function saveEvent(){
 function commitEventDraft(){
   const d = modal.draft;
   if (modal.isNew && d.facRef && d.color===facColor(false)) facColor();
-  const base = { id:d.id, ...(d.contactId ? {contactId:d.contactId} : {}), ...(d.facRef ? {facRef:d.facRef} : {}), priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
+  const base = { id:d.id, ...eventWorkFields(d), ...(d.facRef ? {facRef:d.facRef} : {}), priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
                  tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}), ...(d.end && d.end > d.date ? { end:d.end } : {}) };
   const prev = state.events.find(e => e.id === d.id);
   const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);
@@ -3888,7 +4081,14 @@ document.addEventListener('click', e => {
       else if (!it.done && ev.done){ ev.done = false; }
       save(); render(); break;
     }
-    case 'expand': ui.expanded.has(id) ? ui.expanded.delete(id) : ui.expanded.add(id); render(); break;
+    case 'month-card': monthCardClick(el,ev,e); break;
+    case 'expand':
+      if (ev){
+        const main=el.closest('.card-row').querySelector('.card-main');
+        clearTimeout(cardClicks.get(main)); cardClicks.delete(main);
+        showCardDetails(ev,!ui.expanded.has(id));
+      }
+      break;
     case 'late-list':
     case 'find-events':
       modal = {type:'finder', late:act==='late-list', picked:new Set()};
@@ -4016,7 +4216,24 @@ document.addEventListener('click', e => {
     case 'ct-copy': { const c=contactById(id); if (c) copyText(c.phone); break; }
     case 'ct-events': modal={type:'contact-history',id}; pushModalState(); renderModal(); break;
     case 'ct-schedule': openEvent(null,todayStr(),null,'',{contactId:id}); break;
-    case 'ct-choose': modal.returnToContact=true; modal={type:'contact-picker',query:'',parent:modal}; renderModal(); break;
+    case 'event-type':
+      setEventType(modal.draft,el.dataset.v);
+      renderModal();
+      document.querySelector('.type-tabs [aria-pressed=true]').focus({preventScroll:true});
+      break;
+    case 'set-vat': {
+      const d=modal.draft;
+      d.vatExtra=el.dataset.v==='1';
+      el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));
+      document.getElementById('work-sum').innerHTML=amountBreakdown(d);
+      break;
+    }
+    case 'ct-choose': {
+      const slot=el.hasAttribute('data-slot')?Number(el.dataset.slot):null;
+      modal.returnToContact=slot===null?'[data-act=ct-choose]':`[data-slot="${slot}"]`;
+      modal={type:'contact-picker',query:'',slot,parent:modal};
+      renderModal(); break;
+    }
     case 'ct-assign': assignContact(id); break;
     case 'ct-unlink': assignContact(''); break;
     case 'fac-history': case 'fac-event': openFacWork(el); break;
@@ -4244,12 +4461,16 @@ document.addEventListener('click', e => {
       const delta = Math.round((parse(base.date) - parse(oldDate)) / 86400000);   // 날짜 이동량(일)
       const targets = scope === 'this' ? [orig] : scope === 'after' ? fam.filter(e => e.date >= oldDate) : fam;
       const tset = new Set(targets.map(t => t.id));
+      const workChanges={};
+      for (const key of ['eventType','contactId','bidContacts','amount','vatExtra']){
+        if (JSON.stringify(base[key])!==JSON.stringify(orig[key]) || base.eventType!==orig.eventType) workChanges[key]=base[key];
+      }
       state.events = state.events.map(t => {
         if (!tset.has(t.id)) return t;
         const self = t.id === orig.id;
         const newDate = self ? base.date : ymd(addDays(parse(t.date), delta));
         return { ...t, priority:base.priority !== priorityOf(orig) ? base.priority : t.priority,
-          ...(base.contactId!==orig.contactId ? {contactId:base.contactId} : {}),
+          ...workChanges,
           category:base.category !== (orig.category||'') ? base.category : t.category, title: base.title, time: base.time, memo: base.memo, color: base.color, templateId: base.templateId,
           date: newDate, order: (t.date === newDate ? t.order : undefined),      // 날짜 바뀌면 그날 순서 초기화
           tasks: base.tasks.map(x => ({ text:x.text, id:uid(), done: self ? x.done : false })),
@@ -4455,6 +4676,13 @@ document.addEventListener('dblclick', e => {
   if (!e.target.closest) return;
   const row = e.target.closest('.fac-item');
   if (row && !e.target.closest('button,select,details.fac-before,summary')){ e.preventDefault(); openFacMemo(row); return; }
+  const main=e.target.closest('[data-act=month-card]');
+  if (main){
+    e.preventDefault();
+    clearTimeout(cardClicks.get(main)); cardClicks.delete(main);
+    if (!modal) openEvent(main.dataset.id);
+    return;
+  }
   const dyi = e.target.closest('[data-diary]');                // 달력 숫자 옆 일지 아이콘 더블클릭 → 일지 보기
   if (dyi){ e.preventDefault(); closeQuick(); openNoteView(dyi.dataset.diary); return; }
   const chip = e.target.closest('[data-ev]');
@@ -4549,7 +4777,7 @@ function quickDraft(){
 function saveQuick(){
   const d = quickDraft();
   if (!d.title.trim()){ toast('제목을 입력해 주세요'); return; }
-  const ev = { id:d.id, title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:false,
+  const ev = { id:d.id, ...eventWorkFields(d), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:false,
                tasks:cleanList(d.tasks), items:cleanList(d.items) };
   const o = nextOrder(d.date); if (Number.isFinite(o)) ev.order = o;
   state.events.push(ev);
@@ -4623,6 +4851,7 @@ document.addEventListener('input', e => {
     return;
   }
   if (!modal) return;
+  if (t.id==='work-amount' && modal.type==='event'){ inputAmount(t); return; }
   if (t.dataset.f === 'body' && cmView && t === cmView.contentDOM) return;   // 새 편집기는 자체 갱신
   if (modal.type==='event' && t.dataset.leNew){
     modal.pending ||= {};
@@ -4673,7 +4902,7 @@ function eventKeys(e,t){
     return true;
   }
   if (e.key!=='Tab') return;
-  const primary = '[data-f],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]' + (state.contacts.length ? ',[data-act=ct-choose]' : '');
+  const primary = '#work-amount,[data-slot],[data-f],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]' + (state.contacts.length ? ',[data-act=ct-choose]' : '');
   const fields = [...sheet.querySelectorAll('input,select,textarea,button')].filter(x=>!x.disabled && x.getClientRects().length);
   const order = fields.filter(x=>x.matches(primary)).concat(fields.filter(x=>!x.matches(primary+', [data-act=color]')));
   const i = order.indexOf(t);
@@ -5884,7 +6113,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('linkMenu')){ closeLinkMenu(); return; }
   if (modal?.type==='contact-picker' && !e.isComposing && t.hasAttribute('data-ct-query') && ['Enter','ArrowDown'].includes(e.key)){
     e.preventDefault();
-    const first = document.querySelector('.ct-pick');
+    const first = document.querySelector('.ct-pick:not(:disabled)');
     if (e.key==='ArrowDown') first?.focus(); else first?.click();
     return;
   }
@@ -5908,6 +6137,10 @@ document.addEventListener('keydown', e => {
   }
   if (mod || e.altKey || e.isComposing || isTyping(t)) return;
   if (ui.view === 'month' && !modal && !quick){            // 월별: 화살표로 칸 이동, Enter로 빠른 추가
+    if (e.key==='Enter' && t.closest('.card')){
+      if (t.matches('[data-act=month-card]')){ e.preventDefault(); openEvent(t.dataset.id); }
+      return;
+    }
     const mv = { ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7 }[e.key];
     if (mv){ e.preventDefault(); moveSel(mv); return; }
     if (e.key === 'Enter'){ e.preventDefault(); openQuick(ui.selDate, document.querySelector(`.cell[data-date="${ui.selDate}"]`)); return; }
