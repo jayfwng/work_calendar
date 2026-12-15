@@ -352,8 +352,8 @@ textarea.inp{min-height:70px;resize:vertical}
   .notes-pane.empty-pane{display:grid;place-items:center}
   .pane-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px}
   .pane-head h2{font-size:22px;margin:2px 0 0;letter-spacing:-.01em}
-  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="facility"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr) 0}
-  :root[data-view="notes"] .todo,:root[data-view="settings"] .todo,:root[data-view="facility"] .todo{display:none}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="contacts"] .shell,:root[data-view="facility"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr) 0}
+  :root[data-view="notes"] .todo,:root[data-view="settings"] .todo,:root[data-view="contacts"] .todo,:root[data-view="facility"] .todo{display:none}
   :root[data-view="notes"] main{display:flex;flex-direction:column}
 }
 @media (min-width:640px){ .notes-list{grid-template-columns:1fr 1fr} }
@@ -597,7 +597,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
   :root.side-collapsed .side-item,:root.side-collapsed .side-new{padding:7px 12px}
   main{grid-column:1;grid-row:2;height:auto;min-height:0}
   .todo{grid-column:1;grid-row:3;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line);padding:16px 28px 24px}
-  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="facility"] .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="contacts"] .shell,:root[data-view="facility"] .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 }
 /* 우선순위 바꾸기 (오른쪽 오늘 할 일) */
 .handle{flex:none;width:18px;align-self:stretch;display:grid;place-items:center;color:var(--muted);cursor:grab;opacity:.55}
@@ -1144,6 +1144,77 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .label-entry .btn{padding-inline:7px}
  .week .day-h{gap:4px}
 }
+/* 업체 연락처 */
+.ct-page{max-width:1000px;margin:auto;container-type:inline-size}
+.ct-page .top{align-items:center;margin:0 0 22px}
+.ct-page .btn.primary{min-height:40px}
+.ct-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:12px 0}
+.ct-filters .inp{background:var(--surface);min-width:0}
+.ct-filters select{width:clamp(110px,20vw,190px)}
+.ct-count,.ct-section{font-size:14px;color:var(--muted);margin:20px 0 10px;font-weight:600}
+.ct-page .panel{box-shadow:var(--raise)}
+.ct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(185px,23%) auto;align-items:center;gap:8px 16px;padding:18px 20px}
+.ct-row+.ct-row,.ct-event+.ct-event,.ct-pick+.ct-pick{border-top:1px solid var(--line)}
+.ct-info,.ct-pick,.ct-select,.ct-event{border:0;padding:0;cursor:pointer;display:flex;align-items:center;text-align:left;gap:14px;background:none;min-width:0}
+.ct-info:hover strong,.ct-select:hover span{text-decoration:underline}
+.ct-icon{height:44px;width:44px;border-radius:14px;background:var(--accent-weak);color:var(--accent);font-size:19px;display:grid;place-items:center;font-weight:700;flex:none}
+.ct-name{min-width:0;flex:1;display:grid;gap:4px}
+.ct-name strong{font-size:17px}
+.ct-name>span,.ct-tag,.ct-phone,.ct-phone a,.ct-tools,.ct-selected{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ct-name em{font-style:normal;border-radius:5px;padding:2px 6px;background:var(--surface2);font-size:13px;color:var(--muted);font-weight:600}
+.ct-name>span,.ct-nophone{color:var(--muted)}
+.ct-phone{gap:2px;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:600}
+.ct-phone a{color:inherit;text-decoration:none;min-height:34px}
+.ct-phone a:hover{text-decoration:underline}
+.ct-phone svg,.ct-tools svg,.ct-tag svg{height:16px;width:16px;flex:none}
+.ct-tools{justify-content:flex-end}
+.ct-tools [data-act=ct-schedule]{color:var(--accent);background:var(--accent-weak);border-color:transparent}
+.ct-tools button:disabled{color:var(--muted)}
+.ct-note{grid-column:1/-1;font-size:14px;color:var(--muted);padding-left:58px;white-space:pre-wrap}
+.ct-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.ct-form label{font-size:14px;font-weight:600;min-width:0}
+.ct-form .inp{margin-top:6px;font-weight:400}
+.ct-wide{grid-column:1/-1}
+.ct-field{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+.ct-select{width:100%;padding:12px 14px;gap:9px;border-radius:12px}
+.ct-select b{flex:none;font-size:14px}
+.ct-select svg{width:18px;height:18px;flex:none;color:var(--accent)}
+.ct-select span{flex:1;text-align:right;color:var(--muted)}
+.ct-selected{padding:0 14px 10px;justify-content:space-between}
+.ct-tag{color:var(--accent);font-size:13px;font-weight:600;max-width:100%;gap:4px}
+#ct-picks{max-height:55vh;overflow:auto}
+.ct-pick,.ct-event{width:100%;padding:13px 10px}
+.ct-pick[aria-pressed=true],.ct-event:hover,.ct-pick:hover,.ct-pick:focus{background:var(--accent-weak)}
+.ct-pick>span:last-child{font-size:14px;color:var(--accent);max-width:40%}
+.ct-event{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px}
+.ct-event small{color:var(--muted);font-size:14px}
+.ct-event svg{grid-area:1/2/3/3;color:var(--muted)}
+@container (max-width:740px){
+ .ct-row{grid-template-columns:minmax(0,1fr) auto;padding:16px;gap:8px}
+ .ct-note{padding:0}
+ .ct-tools{grid-column:1/-1;justify-content:flex-start}
+ .ct-tools .icon-btn{margin-left:auto}
+}
+@container(max-width:530px){
+ .ct-page .top h1{font-size:21px}
+ .ct-row{grid-template-columns:minmax(0,1fr)}
+ .ct-filters{grid-template-columns:minmax(0,1fr);gap:6px}
+ .ct-filters select{width:100%}
+ .ct-tools{order:1;margin-top:4px}
+ .ct-tools .icon-btn,.ct-phone .icon-btn{height:38px;width:38px}
+}
+@media(max-width:520px){
+ .ct-form{grid-template-columns:minmax(0,1fr)}
+ .ct-pick{flex-wrap:wrap;gap:4px 10px}
+ .ct-pick>span:last-child{max-width:none;width:100%;padding-left:54px}
+ .ct-select{padding:11px 10px;gap:6px}
+ .ct-filters .btn{font-size:14px;padding-inline:8px}
+}
+@media(max-width:400px){
+ nav.tabs .inner{gap:5px;padding-inline:6px}
+ #tabs{gap:1px}
+ nav.tabs .fab{padding-inline:8px;font-size:14px}
+}
 /* 시설 특이사항 */
 .fac-page,.fac-form,.fac-memo-form{--report-font:17px;--report-detail:16px;--report-meta:14px;--report-ink:color-mix(in srgb,var(--text) 55%,var(--muted))}
 .fac-large :is(.fac-page,.fac-form,.fac-memo-form){--report-font:20px;--report-detail:19px;--report-meta:16px}
@@ -1354,6 +1425,61 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .fac-explain svg{display:none}
  .fac-explain strong{display:block;font-size:15px}
 }
+/* 시설 처리 상태와 이력 */
+.follow-tools,.follow-btn,.follow-owner,.follow-alert,.trail-stage,.trail-head,.trail-info{display:flex;align-items:center;gap:6px}
+.follow-tools{margin-top:10px;gap:8px;flex-wrap:wrap;clear:both;font-size:14px}
+.follow-stage,.follow-btn,.follow-owner{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 8px;cursor:pointer;font-weight:600;min-height:34px}
+.follow-stage{font-size:14px;color:var(--text);background:var(--surface2)}
+.follow-stage[data-stage=done],.follow-stage[data-stage=working]{color:var(--accent);background:var(--accent-weak)}
+.follow-stage[data-stage=quote],.follow-stage[data-stage=visit]{color:var(--sat);background:color-mix(in srgb,var(--sat) 9%,var(--surface))}
+.follow-btn{font-size:14px;color:var(--muted)}
+.follow-btn[data-act=fac-history]{margin-left:auto}
+.follow-btn[data-act=fac-event]{color:var(--accent)}
+.follow-tools svg,.follow-owner svg,.trail-stage svg{width:15px;height:15px;flex:none}
+.follow-owner{margin:6px 0 0 auto;color:var(--accent);font-size:14px;background:transparent;border:0;text-align:left;max-width:100%;min-width:0}
+.follow-owner:hover,.follow-btn:hover{background:var(--accent-weak)}
+.follow-age{font-weight:700;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.follow-age:is(.yellow,.orange,.red){border-radius:6px;padding:3px 7px}
+.follow-age.yellow{background:#fff1ad;color:#665000}
+.follow-age.orange{background:#ffe1bf;color:#943700}
+.follow-age.red{background:#b72626;color:white}
+.follow-alert{background:var(--surface);cursor:pointer;padding:14px 18px;font-size:16px;font-weight:700;width:100%;color:var(--text)}
+.follow-alert b{margin-left:auto;color:var(--danger);font-size:19px}
+.follow-alert svg{width:17px}
+.follow-alert:hover,.follow-alert[aria-pressed=true]{border-color:var(--accent);background:var(--accent-weak)}
+.fac-page .fac-late-hint{font-size:14px;color:var(--muted);padding-bottom:12px}
+.trail-info{background:var(--accent-weak);border-radius:10px;gap:10px;padding:13px;font-size:14px;flex-wrap:wrap}
+.trail-info b,.trail-stage{color:var(--accent);font-weight:700}
+.fac-trail ol{list-style:none;padding-left:7px;margin:20px 0;line-height:1.6}
+.fac-trail li{position:relative;padding:0 0 20px 20px;border-left:2px solid var(--line)}
+.fac-trail li:last-child{border-color:transparent}
+.fac-trail li:before{content:'';position:absolute;top:7px;left:-6px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.trail-head{margin-bottom:5px;gap:12px}
+.trail-head span,.trail-stage{font-size:14px}
+.trail-head span{color:var(--muted)}
+.trail-stage{margin-top:6px}
+.fac-trail .ct-event{background:var(--bg);border-radius:8px;margin-top:10px;padding:10px}
+@container(max-width:760px){
+ .follow-alert{padding:10px 14px;font-size:15px}
+ .follow-alert b{font-size:16px}
+ .follow-tools{gap:5px}
+ .follow-btn,.follow-stage{min-height:38px;padding-inline:6px}
+}
+@container(max-width:440px){
+ .follow-tools .follow-btn{font-size:13px;gap:3px}
+ .follow-btn svg{display:none}
+ .follow-age{font-size:13px}
+ .follow-age:is(.yellow,.orange,.red){padding-inline:5px}
+ .follow-owner{margin-left:0;padding-inline:0}
+}
+@container(max-width:350px){
+ .follow-tools{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+ .follow-tools .follow-stage{grid-column:1/3}
+ .follow-tools .follow-age{grid-area:1/3;justify-self:end}
+ .follow-tools .follow-btn{grid-row:2;justify-content:center}
+ .follow-btn[data-act=fac-history]{grid-column:2}
+ .follow-btn[data-act=fac-event]{grid-column:3}
+}
 </style>
 </head>
 <body>
@@ -1375,7 +1501,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.48';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.49';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1392,6 +1518,8 @@ const fmtShort = s => { const d = parse(s); return `${d.getMonth()+1}/${d.getDat
 const dowClass = d => d.getDay()===0 ? 'sun' : d.getDay()===6 ? 'sat' : '';
 
 const ICON = {
+  contacts:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="3"/><path d="M3 8h3m-3 8h3m3 1a4 4 0 0 1 8 0"/><circle cx="13" cy="9" r="2.4"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-4l-5-2-2 2a14 14 0 0 1-6-6l2-2-2-5z"/></svg>',
   chart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 15V9m5 6V5m5 10v-4"/></svg>',
   logo:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="2" width="30" height="29" rx="8" fill="currentColor" stroke="none"/><path d="M8 11h16M11 6v3m10-3v3M11 19l4 4 7-8" stroke="var(--on-accent)" stroke-width="2.5"/></svg>',
   month:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg>',
@@ -1422,6 +1550,14 @@ const ICON = {
 };
 
 /* ---------- 데이터 ---------- */
+/* 시설 후속 조치 — 보고의 변경 여부와 사용자가 지정한 처리 상태를 별도로 관리한다. */
+const FAC_STAGES = {check:'확인 필요',quote:'견적 대기',visit:'방문 예정',working:'조치 중',hold:'보류',done:'보수 완료'};
+function facReportStages(entries){
+  if (!Array.isArray(entries)) return {};
+  const handling=entries.filter(m=>m && typeof m.bld==='string' && typeof m.text==='string' && Number.isInteger(m.nth) && Array.isArray(m.changes))
+    .map(m=>({...m,changes:m.changes.filter(x=>x && Object.hasOwn(FAC_STAGES,x.stage) && Number.isFinite(x.at))})).filter(m=>m.changes.length);
+  return handling.length ? {handling} : {};
+}
 function defaultState(){
   return {
     version:1,
@@ -1455,7 +1591,8 @@ function defaultState(){
       ]
     }],
     noteTemplates:[{ id:'ntpl-bid', name:'입찰 프로세스', updatedAt:0, body:'입찰 프로세스\n1. 현장 설명회\n  1) 현장설명서 첨부\n  2) 참석 여부 체크\n2. 견적\n3. 서류 준비\n4. 제출 / 개찰\n\n[ ] 공고번호 기록\n[ ] 마감 시간 재확인' }],
-    reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw, memos? }
+    contacts:[],
+    reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw, memos?, handling? }
     deleted:{},                 // 동기화용 삭제 기록 { id: 삭제시각 }
     labels:[],                  // 색 이름(아이폰 캘린더처럼): { id:'lb-<색>', color, name }
     settings:{ weekStart:1, theme:'system', customColors:[], noteFont:'m', hiddenColors:[] }
@@ -1488,6 +1625,8 @@ function normalize(s){
       tasks:(e.tasks||[]).map(item), items:(e.items||[]).map(item),
       ...(Number.isFinite(e.order) ? { order:e.order } : {}),
       ...(e.seriesId ? { seriesId:String(e.seriesId) } : {}),
+      ...(e.contactId ? {contactId:String(e.contactId)} : {}),
+      ...(e.facRef ? {facRef:String(e.facRef)} : {}),
       ...(e.parentId ? { parentId:String(e.parentId) } : {}),
       ...(e.end && String(e.end) > e.date ? { end:String(e.end) } : {})
     })),
@@ -1523,8 +1662,12 @@ function normalize(s){
     })),
     labels: (Array.isArray(s.labels) ? s.labels : []).filter(l => l && /^#[0-9a-f]{6}$/i.test(l.color)).map(l => ({
       id: 'lb-' + l.color.slice(1).toLowerCase(), color: l.color.toLowerCase(), name: String(l.name||'').slice(0, 30), updatedAt: +l.updatedAt||0 })),
+    contacts: (Array.isArray(s.contacts) ? s.contacts : []).filter(c=>c && typeof c.id==='string' && /^ct-[a-z0-9-]+$/i.test(c.id) && c.company).map(c=>({
+      id:c.id, company:String(c.company), name:String(c.name||''), phone:String(c.phone||''), work:String(c.work||''), memo:String(c.memo||''), updatedAt:+c.updatedAt||0
+    })),
     reports: (Array.isArray(s.reports) ? s.reports : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r => ({
       id:'rp-' + r.date, date:r.date, raw:String(r.raw||''), updatedAt:+r.updatedAt||0,
+      ...facReportStages(r.handling),
       ...(Array.isArray(r.memos) && r.memos.length ? {memos:r.memos.filter(m => m && typeof m.bld==='string' && typeof m.text==='string' && Number.isInteger(m.nth) && typeof m.body==='string' && m.body.trim())} : {})
     })),
     deleted: (s.deleted && typeof s.deleted === 'object') ? { ...s.deleted } : {},
@@ -1679,10 +1822,10 @@ function persist(skipRecovery=false){
 /* 바뀐 항목에 수정 시각을, 사라진 항목에 삭제 기록을 남긴다 (동기화 병합용) */
 const stripTs = o => { const { updatedAt, ...rest } = o; return JSON.stringify(rest); };
 let snap = new Map();
-function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports]) snap.set(x.id, stripTs(x)); }
+function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts]) snap.set(x.id, stripTs(x)); }
 function stamp(){
   const now = Date.now(), seen = new Set();
-  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports]){
+  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts]){
     seen.add(x.id);
     const prev = snap.get(x.id);
     if (prev === stripTs(x)) continue;
@@ -1700,6 +1843,7 @@ let state = load();
 snapshot();
 
 const ui = {
+  ctQuery:'', ctWork:'',
   notePreview: (() => { try { return localStorage.getItem('workcal.prev') === '1'; } catch(_){ return false; } })(),   // 편집하면서 미리보기
   view:'month',   // 열면 월별 화면 (컴퓨터는 오른쪽에 오늘 할 일 패널)
   weekAnchor: todayStr(),
@@ -1845,7 +1989,7 @@ function card(ev, opt = {}){
   if (opt.showDate) meta.push(isSpan(ev) ? `${fmtShort(ev.date)}–${fmtShort(ev.end)}` : fmtShort(ev.date));
   meta.push(ev.time || '종일');
   if (p.total) meta.push(`체크 ${p.done}/${p.total}`);
-  const rk = opt.reorder;
+  const rk = opt.reorder, contact = contactById(ev.contactId);
   return `<article class="card ${ev.done?'done':''}" style="--c:${esc(ev.color)}" ${rk ? `draggable="true" data-drag="${ev.id}"` : ''}>
     <div class="card-row">
       ${rk ? `<span class="handle" title="끌어서 순서 바꾸기">${ICON.grip}</span><span class="rank">${rk}</span>` : ''}
@@ -1854,6 +1998,7 @@ function card(ev, opt = {}){
       <button class="card-main" title="${esc(ev.title)}" data-act="edit-ev" data-id="${ev.id}">
         ${ageLabel(ev)}<span class="card-title">${priorityLabel(ev)}${esc((ev.title||'').trim()) || '(제목 없음)'}</span>
         <span class="card-meta">${esc(meta.join(' · '))}${isSpan(ev) ? ` <span class="tag span-tag">기간 ${fmtShort(ev.date)}~${fmtShort(ev.end)}</span>` : ''}${labelOf(ev.color) ? ` <span class="tag lb-tag" style="--c:${esc(ev.color)}"><span class="dot"></span>${esc(labelOf(ev.color))}</span>` : ''}${tpl ? ` <span class="tag">${esc(tpl.name)}</span>` : ''}${parentChip(ev)}</span>
+        ${contact ? `<span class="ct-tag">${ICON.contacts}${esc(contactName(contact))}</span>` : ''}
         ${p.total ? `<span class="bar"><i style="width:${p.pct}%"></i></span>` : ''}
       </button>
       ${rk ? `<span class="ord"><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="-1" aria-label="우선순위 올리기" title="위로">${ICON.up}</button><button class="icon-btn" data-act="move" data-id="${ev.id}" data-dir="1" aria-label="우선순위 내리기" title="아래로">${ICON.down}</button></span>` : ''}
@@ -2112,6 +2257,147 @@ function settingsLink(action, icon, title, desc){
     <span class="grow"><span class="t">${title}</span><span class="d">${desc}</span></span>${ICON.right}
   </button>`;
 }
+/* ---------- 업체 연락처와 일정 담당자 ---------- */
+const contactById = id => id && state.contacts.find(c => c.id === id);
+const contactName = c => [c.company,c.name].filter(Boolean).join(' · ');
+const phoneDigits = s => s.replace(/\D/g,'');
+function contactPhone(c){
+  if (!c.phone) return '';
+  const number = (c.phone.startsWith('+') ? '+' : '') + phoneDigits(c.phone);
+  return `<div class="ct-phone"><a href="tel:${number}">${ICON.phone}${esc(c.phone)}</a>
+    <button class="icon-btn" data-act="ct-copy" data-id="${esc(c.id)}" aria-label="전화번호 복사" title="번호 복사">${ICON.copy}</button></div>`;
+}
+function matchingContacts(query,work=''){
+  const q = query.trim().toLowerCase().replace(/\s/g,'');
+  return state.contacts.filter(c => (!work || c.work===work) && (!q ||
+    [c.company+c.name,c.work,c.phone].some(v=>v.toLowerCase().replace(/\s/g,'').includes(q)) ||
+    (/^[+\d()-]+$/.test(q) && phoneDigits(q) && phoneDigits(c.phone).includes(phoneDigits(q)))))
+    .sort((a,b)=>contactName(a).localeCompare(contactName(b),'ko'));
+}
+const contactEvents = id => state.events.filter(e=>e.contactId===id).sort((a,b)=>b.date.localeCompare(a.date));
+function contactRows(query,work,picker=false){
+  const rows = matchingContacts(query,work);
+  if (!rows.length) return `<div class="empty">${state.contacts.length ? '일치하는 연락처가 없습니다.' : '등록된 연락처가 없습니다.'}</div>`;
+  const counts = new Map();
+  if (!picker) for (const e of state.events) if (e.contactId) counts.set(e.contactId,(counts.get(e.contactId)||0)+1);
+  return rows.map(c=>{
+    const id = esc(c.id);
+    const title = `<span class="ct-icon">${esc(Array.from(c.company)[0])}</span>
+      <span class="ct-name"><strong>${esc(c.company)}</strong><span>${esc(c.name || '대표 번호')}${c.work ? `<em>${esc(c.work)}</em>` : ''}</span></span>`;
+    if (picker) return `<button class="ct-pick" data-act="ct-assign" data-id="${id}" aria-pressed="${modal.parent.draft.contactId===c.id}">${title}<span>${esc(c.phone)}</span></button>`;
+    const n = counts.get(c.id) || 0;
+    return `<article class="ct-row">
+      <button class="ct-info" data-act="ct-edit" data-id="${id}" title="연락처 수정">${title}</button>
+      ${contactPhone(c) || '<span class="ct-nophone">전화번호 없음</span>'}
+      <div class="ct-tools">
+        <button class="btn sm" data-act="ct-events" data-id="${id}" ${n?'':'disabled'}>연결 일정 ${n}</button>
+        <button class="btn sm btn-ic" data-act="ct-schedule" data-id="${id}">${ICON.plus}일정</button>
+        <button class="icon-btn" data-act="ct-edit" data-id="${id}" aria-label="연락처 수정" title="연락처 수정">${ICON.edit}</button>
+      </div>
+      ${c.memo ? `<div class="ct-note">${esc(c.memo)}</div>` : ''}
+    </article>`;
+  }).join('');
+}
+function contactSearch(value){
+  return `<input class="inp" type="search" data-ct-query value="${esc(value)}" aria-label="연락처 검색" placeholder="업체명, 담당자, 설비, 전화번호 검색">`;
+}
+function viewContacts(){
+  const works = [...new Set(state.contacts.map(c=>c.work).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  if (!works.includes(ui.ctWork)) ui.ctWork = '';
+  return `<section class="ct-page">
+    <header class="top"><h1>업체 연락처</h1><button class="btn primary btn-ic" data-act="ct-new">${ICON.plus}연락처 추가</button></header>
+    ${state.contacts.length ? `<div class="ct-filters">${contactSearch(ui.ctQuery)}
+      <select class="inp" data-ct-work aria-label="담당 설비 필터"><option value="">전체 설비</option>${works.map(w=>`<option ${w===ui.ctWork?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
+      <div class="ct-count">업체 ${new Set(state.contacts.map(c=>c.company)).size}곳 · 연락처 ${state.contacts.length}개</div>
+      <div id="ct-list" class="panel">${contactRows(ui.ctQuery,ui.ctWork)}</div>` :
+      `<div class="panel fac-empty">${ICON.contacts}<h2>자주 찾는 업체를 등록하세요</h2><p>같은 업체의 담당자도 각각 등록할 수 있습니다.<br>등록한 연락처를 일정에 담당자로 지정해 보세요.</p><button class="btn primary" data-act="ct-new">첫 연락처 추가</button></div>`}
+  </section>`;
+}
+function contactField(d){
+  const c = contactById(d.contactId);
+  return `<div class="ct-field">
+    <button class="ct-select" type="button" data-act="ct-choose">${ICON.contacts}<b>담당자</b>
+      <span>${c ? esc(contactName(c)) : d.contactId ? '삭제된 연락처' : '업체 연락처 선택'}</span>${ICON.down}</button>
+    ${d.contactId ? `<div class="ct-selected">${c ? contactPhone(c) : ''}<button class="btn sm" data-act="ct-unlink">연결 해제</button></div>` : ''}
+  </div>`;
+}
+function contactPicker(){
+  return `${settingsHeader('일정 담당자 선택')}
+    <div class="ct-filters">${contactSearch(modal.query)}<button class="btn btn-ic" data-act="ct-new">${ICON.plus}새 연락처</button></div>
+    <div id="ct-picks">${contactRows(modal.query,'',true)}</div>`;
+}
+function contactForm(){
+  const d=modal.draft;
+  return `${settingsHeader(modal.isNew ? '업체 연락처 추가' : '업체 연락처 수정')}
+    <div class="ct-form">
+    ${[['company','업체명 *','예) 중앙설비'],['name','담당자','이름 또는 직함'],['phone','전화번호','대표 번호 또는 휴대전화'],['work','담당 설비','예) 승강기, 냉난방']].map(([key,label,hint])=>`
+      <label>${label}<input class="inp" type="${key==='phone'?'tel':'text'}" data-f="${key}" value="${esc(d[key])}" placeholder="${hint}" ${key==='company'?'required':''}></label>`).join('')}
+    <label class="ct-wide">메모<textarea class="inp" data-f="memo" rows="3" placeholder="방문 가능 시간, 내선번호 등">${esc(d.memo)}</textarea></label>
+    </div>
+    <div class="hint">담당자와 전화번호 중 하나 이상 입력하세요.</div>
+    <div class="actions">${modal.isNew?'':'<button class="btn danger" data-act="ct-delete">삭제</button>'}
+      <span class="spacer"></span><button class="btn" data-act="close">취소</button>
+      <button class="btn primary" data-act="ct-save">${modal.parent?'저장 후 선택':'저장'}</button></div>`;
+}
+function contactHistory(){
+  const c=contactById(modal.id);
+  if (!c) return settingsHeader('삭제된 연락처');
+  const rows=contactEvents(c.id);
+  const upcoming = e=>!e.done && lastDay(e)>=todayStr();
+  const group=(title,events)=> events.length ? `<h3 class="ct-section">${title} · ${events.length}</h3>
+    ${events.map(e=>`<button class="ct-event" data-act="edit-ev" data-id="${esc(e.id)}"><span>${esc(e.title)}</span><small>${esc(e.date)} ${esc(e.time)} · ${e.done?'완료':'미완료'}</small>${ICON.right}</button>`).join('')}` : '';
+  return `${settingsHeader(esc(contactName(c)))}${contactPhone(c)}
+    ${group('예정',rows.filter(upcoming).sort(cmpEv))}${group('지난 일정 및 완료',rows.filter(e=>!upcoming(e)))}
+    <div class="actions"><span class="spacer"></span><button class="btn primary" data-act="ct-schedule" data-id="${esc(c.id)}">일정 추가</button></div>`;
+}
+function openContact(id){
+  const existing = contactById(id);
+  const draft = existing ? {...existing} : {id:'ct-'+uid(),company:'',name:'',work:'',phone:'',memo:''};
+  modal = {type:'contact',draft,isNew:!existing,parent:modal?.type==='contact-picker'?modal:null};
+  pushModalState(); renderModal(); document.querySelector('.ct-form input').focus();
+}
+function assignContact(id){
+  if (id && !contactById(id)) return toast('연락처가 삭제됐어요');
+  if (modal.type==='contact-picker') modal = modal.parent;
+  if (id) modal.draft.contactId=id; else delete modal.draft.contactId;
+  renderModal();
+  document.querySelector('[data-act=ct-choose]').focus();
+}
+function saveContact(remove=false){
+  const d=modal.draft;
+  const c={id:d.id,company:d.company.trim(),name:d.name.trim(),phone:d.phone.trim(),work:d.work.trim(),memo:d.memo.trim()};
+  const old = contactById(c.id);
+  if (!modal.isNew && (!old || old.updatedAt!==d.updatedAt)) return toast('다른 기기에서 수정된 연락처입니다. 다시 열어 주세요.');
+  if (remove){
+    const n = contactEvents(c.id).length;
+    if (!confirm(`${contactName(c)} 연락처를 삭제할까요?${n?' 연결된 일정 '+n+'건은 유지되고 담당자만 해제됩니다.':''}`)) return;
+  } else {
+    const warn = (key,msg)=>{ document.querySelector(`.ct-form [data-f="${key}"]`).focus(); toast(msg); };
+    if (!c.company) return warn('company','업체명을 입력해 주세요');
+    if (!c.name && !c.phone) return warn('name','담당자 또는 전화번호를 입력해 주세요');
+    if (c.phone && (!/^\+?[\d()\s.-]+$/.test(c.phone) || phoneDigits(c.phone).length<3)) return warn('phone','전화번호를 확인해 주세요. 내선번호는 메모에 입력하세요.');
+    if (state.contacts.some(x=>x.id!==c.id && x.company===c.company && x.name===c.name && phoneDigits(x.phone)===phoneDigits(c.phone) && x.work===c.work))
+      return warn('company','이미 같은 연락처가 있습니다');
+  }
+  const before=state;
+  state={...state,contacts:state.contacts.filter(x=>x.id!==c.id),deleted:{...state.deleted}};
+  if (remove){
+    state.events=state.events.map(e=>{
+      if (e.contactId!==c.id) return e;
+      const copy={...e}; delete copy.contactId; return copy;
+    });
+  } else state.contacts.push(c);
+  save();
+  if (!storageOK){ state=before; snapshot(); return; }
+  if (modal.parent){
+    modal=modal.parent; assignContact(c.id);
+  } else {
+    if (!remove){ ui.ctQuery=''; ui.ctWork=''; }
+    closeModal();
+  }
+  render(); toast(remove?'연락처를 삭제했어요':'연락처를 저장했어요');
+}
+
 function viewSettings(){
   const s = state.settings;
   return `
@@ -2142,7 +2428,7 @@ function viewSettings(){
   </div>
   <div class="sec-h"><span>데이터</span></div>
   <div class="panel">
-    <div class="prow"><div class="grow"><div class="t">백업 내보내기</div><div class="d">일정 ${state.events.length}개 · 템플릿 ${state.templates.length}개를 JSON 파일로 저장</div></div><button class="btn sm" data-act="export">내보내기</button></div>
+    <div class="prow"><div class="grow"><div class="t">백업 내보내기</div><div class="d">일정 ${state.events.length}개 · 템플릿 ${state.templates.length}개 · 연락처 ${state.contacts.length}개 포함, 암호화되지 않은 JSON 파일로 저장</div></div><button class="btn sm" data-act="export">내보내기</button></div>
     <div class="prow"><div class="grow"><div class="t">백업 가져오기</div><div class="d">현재 데이터를 백업 파일 내용으로 바꿔요</div></div><button class="btn sm" data-act="import">가져오기</button></div>
     <div class="prow"><div class="grow"><div class="t">완료된 지난 일정 정리</div><div class="d">오늘 이전 + 완료된 일정을 삭제</div></div><button class="btn sm" data-act="clean-done">정리</button></div>
     <div class="prow"><div class="grow"><div class="t" style="color:var(--danger)">전체 초기화</div><div class="d">모든 일정과 템플릿 삭제</div></div><button class="btn sm danger" data-act="reset">초기화</button></div>
@@ -2153,12 +2439,13 @@ function viewSettings(){
 
 /* ---------- 모달: 일정 / 템플릿 편집 ---------- */
 const mkItem = text => ({ id:uid(), text, done:false });
-function openEvent(id, date, tplId, title){
+function openEvent(id, date, tplId, title, preset={}){
   const ev = id && state.events.find(e => e.id === id);
   const draft = ev ? JSON.parse(JSON.stringify(ev)) : {
     id:uid(), title:'', date: date || todayStr(), time:'', memo:'', color:COLORS[0], templateId:'', done:false, tasks:[], items:[],
     repeat:'none', repeatCount:4, monthMode:'date'
   };
+  if (!ev) Object.assign(draft,preset);
   if (!ev && title) draft.title = title;
   modal = { type:'event', isNew:!ev, draft };
   pushModalState();
@@ -2292,7 +2579,7 @@ function categoryOptions(){
 function finderBody(late){
   return `<div class="sheet-h"><h2>${late?'밀린 업무 전체':'업무 검색'}</h2>
     <button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
-    <input id="find-text" class="inp" type="search" aria-label="업무 검색" placeholder="제목, 메모, 체크리스트 검색">
+    <input id="find-text" class="inp" type="search" aria-label="업무 검색" placeholder="제목, 메모, 체크리스트, 업체·담당자 검색">
     <div class="finder-tools">
       <select class="inp" id="find-state" aria-label="진행 상태" ${late?'disabled':''}>
         <option value="all">전체 기간</option><option value="done">완료</option><option value="open">미완료</option>
@@ -2327,14 +2614,15 @@ function findEvents(){
     if (category && eventCategory(e) !== category) return false;
     if (status === 'late' && !isLate(e)) return false;
     if (status === 'done' && !e.done || status === 'open' && e.done) return false;
-    return !q || [e.title,e.memo,eventCategory(e),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
+    const owner = contactById(e.contactId);
+    return !q || [e.title,e.memo,eventCategory(e),...(owner?[owner.company,owner.name,owner.phone,owner.work]:[]),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
       .some(v=>String(v).toLowerCase().includes(q));
   }).sort(status === 'late' ? (a,b)=>lastDay(a).localeCompare(lastDay(b)) : (a,b)=>b.date.localeCompare(a.date));
   const matches = document.getElementById('matches');
   matches.innerHTML = modal.rows.map(e=>`<div class="finder-row">
     ${modal.late?`<input type="checkbox" data-pick="${esc(e.id)}" aria-label="${esc(e.title)} 선택">`:''}
     <button data-act="edit-ev" data-id="${esc(e.id)}">${priorityLabel(e)}${esc(e.title)} ${ageLabel(e)}
-    <small>${esc(e.date)}${isSpan(e)?' ~ '+esc(e.end):''} · ${e.done?'완료':'미완료'} ${esc(eventCategory(e))}</small></button>
+    <small>${esc(e.date)}${isSpan(e)?' ~ '+esc(e.end):''} · ${e.done?'완료':'미완료'} ${esc(eventCategory(e))}${contactById(e.contactId)?' · '+esc(contactName(contactById(e.contactId))):''}</small></button>
   </div>`).join('') || '<div class="empty">해당하는 업무가 없어요.</div>';
   matches.scrollTop = 0;
   updateCount();
@@ -2373,7 +2661,11 @@ function renderModal(){
   const d = modal.draft;
   let body;
   if (['copies','trash-events'].includes(modal.type)) body = recoveryBody();
+  else if (modal.type === 'contact') body = contactForm();
+  else if (modal.type === 'contact-picker') body = contactPicker();
+  else if (modal.type === 'contact-history') body = contactHistory();
   else if (modal.type === 'stats') body = statsBody();
+  else if (modal.type === 'fac-history') body = facHistoryBody();
   else if (modal.type === 'fac-memo') body = facMemoBody();
   else if (modal.type === 'fac-paste') body = facPasteBody();
   else if (modal.type === 'manage-templates') body = templateSettings();
@@ -2412,6 +2704,7 @@ function renderModal(){
       <input class="inp" aria-label="업무 분류" data-f="category" list="event-cats" value="${esc(d.category)}" placeholder="${esc(tplById(d.templateId)?.category || '업무 분류')}">
       <datalist id="event-cats">${categoryOptions()}</datalist>
     </div>
+    ${contactField(d)}
     <div class="event-section">
     <div class="field"><div class="label">템플릿</div>
       <select class="inp" data-tpl-select><option value="">템플릿 없이 직접 입력</option>${state.templates.map(t=>`<option value="${t.id}" ${t.id===d.templateId?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
@@ -2543,7 +2836,7 @@ function renderModal(){
     <div class="sheet-h"><h2>키보드 단축키</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <div class="keys">
       <h3>이동</h3>
-      ${row(['1'], '월별')}${row(['2'], '시설 특이사항')}${row(['3'], '메모')}${row(['4'], '설정')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
+      ${row(['1'], '월별')}${row(['2'], '시설 특이사항')}${row(['3'], '메모')}${row(['4'], '설정')}${row(['5'], '업체 연락처')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
       ${row(['←','↑','→','↓'], '월별: 날짜 칸 이동')}${row(['Enter'], '월별: 선택한 날짜에 빠른 추가')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
@@ -2588,6 +2881,11 @@ function renderModal(){
     if (focusSelector) root.querySelector(focusSelector)?.focus({preventScroll:true});
   }
   if (modal.type === 'finder') findEvents();
+  if (modal.type === 'contact-picker') root.querySelector('[data-ct-query]').focus();
+  if (modal.type === 'event' && modal.returnToContact){
+    delete modal.returnToContact;
+    root.querySelector('[data-act=ct-choose]').focus();
+  }
   if (inline) placeInline();
   if (modal.type === 'note') mountNoteEditor(keepCm); else cmDestroy();
 }
@@ -2642,7 +2940,8 @@ function saveEvent(){
       return;
     }
   }
-  const base = { id:d.id, priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
+  if (modal.isNew && d.facRef && d.color===facColor(false)) facColor();
+  const base = { id:d.id, ...(d.contactId ? {contactId:d.contactId} : {}), ...(d.facRef ? {facRef:d.facRef} : {}), priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
                  tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}), ...(d.end && d.end > d.date ? { end:d.end } : {}) };
   const prev = state.events.find(e => e.id === d.id);
   const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);   // 날짜를 옮기면 그날 맨 뒤로
@@ -2693,7 +2992,8 @@ function saveEvent(){
 // 현재 일정 draft를 조용히 저장(모달/히스토리 건드리지 않음). 반복 묶음이면 null 반환.
 function commitEventDraft(){
   const d = modal.draft;
-  const base = { id:d.id, priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
+  if (modal.isNew && d.facRef && d.color===facColor(false)) facColor();
+  const base = { id:d.id, ...(d.contactId ? {contactId:d.contactId} : {}), ...(d.facRef ? {facRef:d.facRef} : {}), priority:priorityOf(d), category:(d.category||'').trim(), title:d.title.trim(), date:d.date, time:d.time, memo:d.memo, color:d.color, templateId:d.templateId, done:d.done,
                  tasks:cleanList(d.tasks), items:cleanList(d.items), ...(d.parentId ? { parentId:d.parentId } : {}), ...(d.end && d.end > d.date ? { end:d.end } : {}) };
   const prev = state.events.find(e => e.id === d.id);
   const ord = prev && prev.date === d.date ? prev.order : nextOrder(d.date, d.id);
@@ -2769,11 +3069,12 @@ function applyTplChanges(old, tp, targets){
 const FAC_BLD = /^\s*[*•·\-]?\s*\[?([A-Za-z]{1,3})\s?(\d{1,2})\]?\s*(?:[:：)]|\s[-–]\s)\s*(.*)$/;   // * N1 : / N1: / N 1 : / [E2] - 등
 const FAC_OLD_COLOR = '#0ea5a4';                 // v2.43까지 쓰던 색(기본 청록, 다른 라벨과 겹침)
 const FAC_LABEL = '시설';
-function facColor(){                                  // '시설' 라벨 색. 없으면 다른 라벨과 겹치지 않는 색으로 새로 만든다
+function facColor(register=true){                                  // '시설' 라벨 색. 없으면 다른 라벨과 겹치지 않는 색으로 새로 만든다
   const named = state.labels.find(l => l.name === FAC_LABEL);
   if (named) return named.color;
   const taken = new Set([...state.labels.filter(l => l.name).map(l => l.color), ...COLORS, ...(state.settings.customColors||[])]);
   const color = ['#b45309','#be185d','#4d7c0f','#0e7490','#7c2d12','#9333ea'].find(c => !taken.has(c)) || '#b45309';
+  if (!register) return color;
   updateLabel(color, FAC_LABEL);
   const cc = state.settings.customColors || (state.settings.customColors = []);
   if (!COLORS.includes(color) && !cc.includes(color)) cc.unshift(color);
@@ -2822,7 +3123,17 @@ const facNorm = s => String(s).toLowerCase()
   .replace(/\d{1,2}\s*\/\s*\d{1,2}/g, '').replace(/\d{1,2}\s*월\s*\d{1,2}\s*일/g, '').replace(/\d{1,2}:\d{2}/g, '')
   .replace(/작일|금일|익일|명일|어제|오늘|내일|예정/g, '').replace(/\(\s*\d+\s*건\s*\)/g, '')
   .replace(/[\s,.~·\-()[\]]/g, '');
+// 다른 층의 유사한 고장과 날짜가 바뀐 일일 점검에 이전 처리 상태를 물려주지 않는다.
+function facCompatible(a,b){
+  const floor = it => it.head.match(/^\s*((?:지하\s*|B)?\d{1,3})\s*층/i)?.[1].toUpperCase().replace(/\s/g,'').replace('지하','B');
+  const x=floor(a), y=floor(b);
+  if (x && y && x!==y) return false;
+  if (a.due && b.due && a.due.date!==b.due.date &&
+      /금일|오늘|내일|명일|익일|\d{1,2}:\d{2}/.test(b.head)) return false;
+  return true;
+}
 function facSim(a, b){
+  if (!facCompatible(a,b)) return 0;
   const x = facNorm(a.head).length >= 2 ? facNorm(a.head) : facNorm(a.text);
   const y = facNorm(b.head).length >= 2 ? facNorm(b.head) : facNorm(b.text);
   if (!x || !y) return 0;
@@ -2861,23 +3172,23 @@ function facDue(text, reportDate){       // 항목에 적힌 예정일·시간 �
   return null;
 }
 // 보고별 메모. 순서가 바뀌어도 동과 원문으로 찾고, 같은 줄이 반복되면 등장 순서로 구분한다.
-function facBindMemos(report, blds){
-  const unused = new Set(report.memos || []);
+function facBindEntries(report, blds, entries, field){
+  const unused = new Set(entries || []);
   for (const b of blds){
     const seen = new Map();
     b.items.forEach((it,i) => {
       it.date = report.date; it.index = i;
       it.nth = seen.get(it.text) || 0;
       seen.set(it.text, it.nth + 1);
-      it.memo = report.memos?.find(m => m.bld === b.name && m.text === it.text && m.nth === it.nth);
-      if (it.memo) unused.delete(it.memo);
+      it[field] = entries?.find(m => m.bld === b.name && m.text === it.text && m.nth === it.nth);
+      if (it[field]) unused.delete(it[field]);
     });
     // 원문 수정 시 대괄호 속 상세 내용만 달라진 경우에도 제목이 하나로 특정될 때만 연결한다.
     for (const it of b.items){
-      if (it.memo || !unused.size) continue;
+      if (it[field] || !unused.size) continue;
       const candidates = [...unused].filter(m => m.bld === b.name && m.text !== it.text && m.nth === it.nth && facItem(m.text)?.head === it.head);
       if (candidates.length === 1 && b.items.filter(x => x.head === it.head).length === 1){
-        it.memo = candidates[0]; unused.delete(it.memo);
+        it[field] = candidates[0]; unused.delete(it[field]);
       }
     }
   }
@@ -2947,21 +3258,109 @@ function saveFacMemo(remove=false){
   }
   toast(remove ? '메모를 삭제했어요' : '메모를 저장했어요');
 }
-function facAnalyze(){
-  const reps = [...(state.reports||[])].sort((a, b) => a.date < b.date ? -1 : 1);
+function facDays(it,asOf){
+  return Math.max(1,1 + Math.round((Date.parse(asOf)-Date.parse(it.since))/86400000));
+}
+function facAge(it,asOf){
+  if (it.stage==='done') return '';
+  const days=facDays(it,asOf);
+  const level=days>=14?'red':days>=7?'orange':days>=3?'yellow':'';
+  return `<span class="follow-age ${level}" title="${it.since} 최초 보고 · ${asOf} 기준">${days}일째</span>`;
+}
+function facTrack(it,asOf){
+  const e=it.linked, c=contactById(e?.contactId);
+  return `<div class="follow-tools">
+    <select class="follow-stage" data-stage="${it.stage}" aria-label="처리 상태">${Object.entries(FAC_STAGES).map(([k,v])=>`<option value="${k}" ${it.stage===k?'selected':''}>${v}</option>`).join('')}</select>
+    ${facAge(it,asOf)}
+    <button class="follow-btn" data-act="fac-history">${ICON.restore}이력</button>
+    <button class="follow-btn" data-act="fac-event">${e ? ICON.cal : ICON.plus}${e?'일정 보기':'일정 등록'}</button>
+  </div>${e ? `<button class="follow-owner" data-act="fac-event">${ICON.cal}${fmtShort(e.date)} ${esc(e.time)} · ${c?esc(contactName(c)):'담당자 지정'}${ICON.right}</button>` : ''}`;
+}
+function facTarget(el){
+  const row=el.closest('.fac-item'), bld=row.closest('.fac-group').dataset.b;
+  const rec=facAnalyze().byDate.get(row.dataset.report);
+  const it=rec?.blds.find(b=>b.name===bld)?.items[Number(row.dataset.index)];
+  return it ? {it,bld,report:rec.report} : null;
+}
+function changeFacStage(el){
+  const target=facTarget(el);
+  if (!target || !Object.hasOwn(FAC_STAGES,el.value)) return;
+  const {it,bld,report}=target;
+  if (it.stage===el.value) return;
+  const before=report.handling, updatedAt=report.updatedAt;
+  const changes=[...(it.record?.changes || []),{stage:el.value,at:Date.now()}];
+  report.handling=[...(before || []).filter(m=>m!==it.record),{bld,text:it.text,nth:it.nth,changes}];
+  save();
+  if (!storageOK){
+    if (before) report.handling=before; else delete report.handling;
+    report.updatedAt=updatedAt; snapshot(); el.value=it.stage; return;
+  }
+  const label=FAC_STAGES[el.value];
+  render(); toast(label+' 상태로 변경했어요');
+}
+function openFacWork(el){
+  const target=facTarget(el);
+  if (!target) return;
+  const {it,bld}=target;
+  if (el.dataset.act==='fac-history'){
+    modal={type:'fac-history',it,bld};
+    pushModalState(); renderModal(); return;
+  }
+  if (it.linked) return openEvent(it.linked.id);
+  const memo=[it.text,'— 시설 특이사항 '+fmtShort(it.date)+' 보고',it.memo?.body].filter(Boolean).join('\n');
+  openEvent(null,it.due?.date || todayStr(),null,`[${bld}] ${it.head}`,{
+    category:'시설', color:facColor(false), time:it.due?.time || '', facRef:it.ref, memo
+  });
+}
+function facHistoryBody(){
+  const {it,bld}=modal;
+  const entries=[], shown=new Set();
+  for (let node=it; node; node=node.prev){
+    const changes=(node.record?.changes || []).map(x=>{
+      const d=new Date(x.at);
+      return `<div class="trail-stage">${ICON.check}${ymd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())} · ${FAC_STAGES[x.stage]}</div>`;
+    }).join('');
+    const events=node.events.filter(e=>!shown.has(e.id)).map(e=>{
+      shown.add(e.id);
+      const owner=contactById(e.contactId);
+      return `<button class="ct-event" data-act="edit-ev" data-id="${esc(e.id)}"><span>${esc(e.title)}</span><small>${esc(e.date)} ${esc(e.time)} · ${owner?esc(contactName(owner)):'담당자 미지정'}</small>${ICON.right}</button>`;
+    }).join('');
+    entries.push(`<li><div class="trail-head"><b>${node.date}</b><span>${node.prev ? FAC_STATUS[node.status] : '최초 보고'}</span></div>
+      <div>${facReadable(node.text)}</div>${node.memo ? facMemoText(node) : ''}${changes}${events}</li>`);
+  }
+  return `${settingsHeader(bld+' 항목 이력')}<section class="fac-trail">
+    <div class="trail-info"><b>${FAC_STAGES[it.stage]}</b> ${it.since}부터 ${it.days}회 보고</div>
+    <ol>${entries.join('')}</ol></section>`;
+}
+
+function facAnalyze(reports=state.reports){
+  const eventIndex=new Map(), links=new Map();
+  for (const event of state.events){
+    eventIndex.set(event.id,event);
+    if (event.facRef){
+      if (!links.has(event.facRef)) links.set(event.facRef,[]);
+      links.get(event.facRef).push(event);
+    }
+  }
+  const reps = [...(reports||[])].sort((a, b) => a.date < b.date ? -1 : 1);
   const byDate = new Map();
   let prev = null;
   for (const r of reps){
     const blds = parseFacility(r.raw);
-    const unlinked = facBindMemos(r,blds);
+    const unlinked = facBindEntries(r,blds,r.memos,'memo');
+    if (r.handling) facBindEntries(r,blds,r.handling,'record');
     for (const b of blds){
       const pb = prev && prev.blds.find(x => x.name === b.name);
+      for (const it of b.items) it.due=facDue(it.text, r.date);
       const pairs = facMatch(pb ? pb.items : [], b.items);
+      const occurrences=new Map();
       b.items.forEach((it, i) => {
-        it.due = facDue(it.text, r.date);
         const j = pairs.get(i);
-        if (j != null){
-          const p = pb.items[j]; p.next = it; it.prev = p; it.since = p.since; it.days = p.days + 1;
+        // 누락 후 재등장한 건은 동과 제목이 하나로 특정되는 경우에만 이어서 표시한다.
+        const returned = j == null ? (pb?.resolved || []).filter(p=>!p.next && p.stage!=='done' && p.head===it.head && facCompatible(p,it)) : [];
+        const p = j != null ? pb.items[j] : returned.length===1 && b.items.filter(x=>x.head===it.head).length===1 ? returned[0] : null;
+        if (p){
+          p.next = it; it.prev = p; it.since = p.since; it.days = p.days + 1;
           // 유사도만으로 다른 항목의 메모를 표시하지 않는다.
           if ((p.memo || p.priorMemo) && p.head === it.head &&
               pb.items.filter(x => x.head === p.head).length === 1 && b.items.filter(x => x.head === it.head).length === 1){
@@ -2969,10 +3368,18 @@ function facAnalyze(){
           }
           it.status = facNorm(p.text) === facNorm(it.text) ? 'cont' : 'changed';
         } else { it.since = r.date; it.days = 1; it.status = prev ? 'new' : 'first'; }
+        it.stage=it.record?.changes.at(-1)?.stage || p?.stage || 'check';
+        const number=occurrences.get(it.head) || 0;
+        occurrences.set(it.head,number+1);
+        it.ref=JSON.stringify([r.date,b.name,it.head,number]);
+        it.events=[...(links.get(it.ref)||[])];
+        const auto=it.due && eventIndex.get(facEventId(b.name,it));
+        if (auto && !it.events.includes(auto)) it.events.push(auto);
+        it.linked=auto || it.events.find(e=>!e.done) || it.events[0] || (p?.linked && !p.linked.done ? p.linked : null);
       });
     }
     if (prev) for (const pb of prev.blds){
-      const gone = pb.items.filter(p => !p.next);
+      const gone = [...pb.items,...(pb.resolved || []).filter(p=>p.stage!=='done')].filter(p=>!p.next);
       if (!gone.length) continue;
       let b = blds.find(x => x.name === pb.name);
       if (!b){ b = { name: pb.name, items:[] }; blds.push(b); }
@@ -2986,10 +3393,10 @@ function facAnalyze(){
 const facEventId = (bld, it) => 'fac-' + hashStr(bld + '|' + facNorm(it.head || it.text) + '|' + it.due.date);
 function facAddEvent(bld, it, reportDate){
   const id = facEventId(bld, it);
-  if (state.events.some(e => e.id === id)) return false;
+  if (state.events.some(e => e.id === id) || it.linked?.date===it.due.date) return false;
   delete state.deleted[id];
   const [ev] = normalize({ events:[{
-    id, title:`[${bld}] ${it.head.replace(/^\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}\s*/, '') || it.head}`, date:it.due.date, time:it.due.time, color:facColor(), category:'시설',
+    id, facRef:it.ref, title:`[${bld}] ${it.head.replace(/^\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2}\s*/, '') || it.head}`, date:it.due.date, time:it.due.time, color:facColor(), category:'시설',
     memo:`${it.text}\n— 시설 특이사항 ${fmtShort(reportDate)} 보고`
   }] }).events;
   state.events.push(ev);
@@ -3007,7 +3414,7 @@ function facReadable(text){
   return esc(text).replace(/(^|[\s,(])((?:지하\s*|B)?\d{1,3}층|(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[~～–-]\s*(?:\d{1,2}:\d{2})?)?)(?!\d)/g,
     '$1<strong class="fac-key">$2</strong>');
 }
-function facItemHtml(bld, it, i, missing){
+function facItemHtml(bld, it, i, missing, asOf){
   // 건수 뒤에 나열된 위치와 점검 결과를 본문에서 분리한다.
   const parts = it.head.split(/(?<=\(\d{1,3}건\))\s+(?=(?:지하\s*|B)?\d+층)|(?<=방문|재접수\))\s*[-–]\s*(?=[가-힣])/);
   const head = parts.shift();
@@ -3016,20 +3423,22 @@ function facItemHtml(bld, it, i, missing){
   const prev = status === 'changed' ? `<details class="fac-before"><summary>이전 내용</summary>${esc(it.prev.text)}</details>` : '';
   const history = it.days > 1 || missing ? `<span class="fac-history">${fmtShort(it.since)}부터 ${it.days}회 보고</span>` : '';
   const action = it.memo ? '메모 수정' : '메모 추가';
-  return `<li class="fac-item" data-report="${it.date}" data-index="${it.index}" title="더블클릭으로 ${action}" data-status="${status}" ${missing ? '' : `id="fac-${bld}-${i}" tabindex="-1"`}>
+  const late=it.stage!=='done' && facDays(it,asOf)>=3;
+  return `<li class="fac-item" data-late="${late}" data-report="${it.date}" data-index="${it.index}" title="더블클릭으로 ${action}" data-status="${status}" ${missing ? '' : `id="fac-${bld}-${i}" tabindex="-1"`}>
     ${status === 'first' ? '<span class="fac-dot"></span>' : `<span class="fac-badge ${status}">${FAC_STATUS[status]}</span>`}
     <div class="fac-body"><button class="icon-btn" data-act="fac-memo" title="${action}" aria-label="${action}">${ICON.edit}</button>
     <div class="fac-head">${facReadable(head)}</div>
     ${parts.map(part=>`<div class="fac-detail">${facReadable(part)}</div>`).join('')}
     <div class="fac-memo-slot">${facMemoText(it)}</div>
-    ${history || prev ? `<div class="fac-meta">${history}${prev}</div>` : ''}</div></li>`;
+    ${history || prev ? `<div class="fac-meta">${history}${prev}</div>` : ''}
+    ${facTrack(it,asOf)}</div></li>`;
 }
 // 일정 표시는 보고 시점 기준. 현재 캘린더에서 삭제된 일정은 다시 등록할 수 있다.
 function facSchedule(rec){
   const ids = new Set(state.events.map(e => e.id));
   const rows = [];
   for (const b of rec.blds) b.items.forEach((it,i) => {
-    if (it.due) rows.push({bld:b.name, i, it, added:ids.has(facEventId(b.name, it))});
+    if (it.due) rows.push({bld:b.name, i, it, added:ids.has(facEventId(b.name, it)) || it.linked?.date===it.due.date});
   });
   rows.sort((a,b) => a.it.due.date.localeCompare(b.it.due.date) || a.it.due.time.localeCompare(b.it.due.time));
   const pending = rows.filter(r => !r.added).length;
@@ -3064,7 +3473,8 @@ function viewFacility(){
     <h2>첫 시설 보고를 등록해 보세요</h2><p>협력업체의 메시지를 붙여 넣으면 동별로 정리하고<br>다음 보고부터 바뀐 내용을 표시합니다.</p>${paste}</div></div>`;
   const date = rec.report.date, dates = an.reps.map(r => r.date), at = dates.indexOf(date);
   const all = rec.blds.flatMap(b => b.items), missing = rec.blds.flatMap(b => b.resolved || []);
-  const repeated = all.filter(it => it.days >= 5).length;
+  const asOf = !dates[at+1] && date<todayStr() ? todayStr() : date;
+  const stale = [...all,...missing].filter(it=>it.stage!=='done' && facDays(it,asOf)>=3).length;
   const counts = {all:all.length, new:0, changed:0, cont:0, missing:missing.length};
   if (rec.prev) for (const it of all) counts[it.status]++;
   const summary = rec.prev ? `<div class="fac-summary panel" role="group" aria-label="이전 보고와 비교">
@@ -3074,8 +3484,8 @@ function viewFacility(){
     `<button data-act="fac-building" data-v="${name}" aria-pressed="${!name}">${name || '전체 동'}<span>${n}</span></button>`).join('');
   const sections = rec.blds.map(b => `<details open class="panel fac-group" data-b="${b.name}">
     <summary><strong>${b.name}</strong><span>${b.items.length}건</span>${ICON.down}</summary>
-    <ul>${b.items.map((it,i)=>facItemHtml(b.name,it,i,false)).join('') || '<li class="fac-note">특이사항 없음</li>'}
-    ${(b.resolved || []).map(it=>facItemHtml(b.name,it,0,true)).join('')}</ul></details>`).join('');
+    <ul>${b.items.map((it,i)=>facItemHtml(b.name,it,i,false,asOf)).join('') || '<li class="fac-note">특이사항 없음</li>'}
+    ${(b.resolved || []).map(it=>facItemHtml(b.name,it,0,true,asOf)).join('')}</ul></details>`).join('');
   // 동별 항목 앞의 안내도 남기되 수신자와 반복 문구는 원문에서만 표시한다.
   const intro = rec.report.raw.split(/\r?\n/);
   const first = intro.findIndex(line => FAC_BLD.test(line));
@@ -3087,7 +3497,7 @@ function viewFacility(){
       <label>${fmtLong(date)}${ICON.down}<select id="fac-date" aria-label="보고 날짜 선택">${dates.slice().reverse().map(d=>`<option value="${d}" ${d===date?'selected':''}>${fmtLong(d)}</option>`).join('')}</select></label>
       <button class="icon-btn" data-act="fac-go" data-date="${dates[at+1]||''}" ${!dates[at+1]?'disabled':''} aria-label="다음 보고">${ICON.right}</button>
     </div>
-    <div class="fac-compare">${rec.prev ? fmtShort(rec.prev.report.date)+' 보고와 비교' : '첫 보고'}${repeated ? ` · 5회 이상 연속 ${repeated}건` : ''}</div>
+    <div class="fac-compare">${rec.prev ? fmtShort(rec.prev.report.date)+' 보고와 비교' : '첫 보고'}</div>
     <button class="btn sm btn-ic" data-act="fac-size" aria-pressed="${document.documentElement.classList.contains('fac-large')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19L8 4l6 15M4 14h8M15 8h7m-3.5-3.5v7"/></svg>큰 글씨</button>
     <button class="btn sm btn-ic" data-act="fac-raw" aria-controls="fac-raw" aria-expanded="false">${ICON.notes}원문 보기</button></div>
     <div class="panel fac-raw" id="fac-raw" hidden><pre>${esc(rec.report.raw)}</pre>
@@ -3097,11 +3507,15 @@ function viewFacility(){
     <div class="fac-layout">
       <aside class="fac-side" aria-label="보고 요약">
         ${notices.length ? `<section class="panel fac-notices"><h2>${ICON.notes}전달 사항</h2>${notices.map(s=>`<p>${esc(s)}</p>`).join('')}</section>` : ''}
+        <button class="panel follow-alert" data-act="fac-status" data-v="late" aria-pressed="false" title="미기재 항목 포함 · ${asOf} 기준">
+          <span>3일 이상 미조치</span><b>${stale}건</b>${ICON.right}
+        </button>
         ${facSchedule(rec)}
       </aside>
-      <section class="fac-list" data-filter="all" aria-label="동별 현황">
+      <section class="fac-list" data-date="${date}" data-filter="all" aria-label="동별 현황">
         <div class="fac-buildings" role="group" aria-label="동 선택">${tabs}</div>
-        <p class="fac-missing" hidden>이전 보고에만 있는 항목입니다. 조치 여부는 별도로 확인해 주세요.</p>
+        <p class="fac-missing" hidden>이번 보고에서 빠진 항목입니다. 마지막 보고의 처리 상태를 확인해 주세요.</p>
+        <p class="fac-late-hint" hidden>${asOf} 기준 · 미기재 포함 · <button class="btn sm" data-act="fac-status" data-v="all">전체 보기</button></p>
         ${sections}
         <p class="fac-none" hidden>이번 보고에 기재된 항목이 없습니다.</p>
       </section>
@@ -3113,11 +3527,13 @@ function facFilter(status,bld){
   list.dataset.filter = status;
   page.querySelectorAll('[data-act=fac-status]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.v===status));
   list.querySelector('.fac-missing').hidden = status !== 'missing';
+  list.querySelector('.fac-late-hint').hidden = status !== 'late';
+  list.querySelector('.fac-none').textContent = status==='late'?'3일 이상 미조치된 항목이 없습니다.':'이번 보고에 기재된 항목이 없습니다.';
   let total = 0, visible = false;
   for (const group of list.querySelectorAll('.fac-group')){
     let count = 0;
     for (const item of group.querySelectorAll('.fac-item')){
-      const match = status === 'all' ? item.dataset.status !== 'missing' : item.dataset.status === status;
+      const match = status === 'late' ? item.dataset.late==='true' : status === 'all' ? item.dataset.status !== 'missing' : item.dataset.status === status;
       item.hidden = !match;
       if (match) count++;
     }
@@ -3165,6 +3581,13 @@ function facPreviewHtml(raw, date){
   if (!blds.length) return '<div class="fac-warn">동 이름을 찾지 못했습니다. 각 동의 첫 줄을 “N1 : 내용” 형식으로 입력해 주세요.</div>';
   const ok = /^\d{4}-\d{2}-\d{2}$/.test(date||'');
   const ids = new Set(state.events.map(e=>e.id)), pending = new Set();
+  // 직접 만든 일정이 이어지는 보고에서도 저장할 때와 같은 기준으로 중복을 제외한다.
+  if (ok && state.events.some(e=>e.facRef && !e.id.startsWith('fac-')) && blds.some(b=>b.items.some(it=>facDue(it.text,date)))){
+    const reports=state.reports.filter(r=>r.date<date).concat({date,raw});
+    for (const b of facAnalyze(reports).byDate.get(date).blds) for (const it of b.items){
+      if (it.due && it.linked?.date===it.due.date) ids.add(facEventId(b.name,it));
+    }
+  }
   const groups = blds.map(b=>`<div class="fac-pv-b"><b>${b.name}</b><ul>${b.items.map(it=>{
     const due = ok && facDue(it.text, date);
     if (due){
@@ -3216,18 +3639,26 @@ function facDelete(){
 }
 
 /* ---------- 렌더 ---------- */
-const TABS = [['month','월별'],['facility','시설'],['notes','메모'],['settings','설정']];
+const TABS = [['month','월별'],['facility','시설'],['notes','메모'],['settings','설정'],['contacts','연락처']];
 function render(){
   if (!facMigrated && facMigrate()){ save(); }
   showWarnings(); closeCellPop();
   const app = document.getElementById('app');
   const diary = ui.view === 'month' ? diaryMap() : null;
-  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : ui.view === 'facility' ? viewFacility() : viewSettings();
-  if (ui.view === 'facility' && app.querySelector('.fac-list')) facFilter('all','');
+  const oldList=app.querySelector('.fac-list');
+  const keepFilters=ui.view==='facility' && oldList && oldList.dataset.date===(ui.facDate || oldList.dataset.date);
+  const oldFilter=keepFilters && oldList.dataset.filter;
+  const oldBld=keepFilters && oldList.querySelector('[data-act=fac-building][aria-pressed=true]')?.dataset.v;
+  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : ui.view === 'facility' ? viewFacility() : ui.view === 'contacts' ? viewContacts() : viewSettings();
+  if (ui.view === 'facility' && app.querySelector('.fac-list')){
+    const button=app.querySelector(`.fac-summary [data-v="${oldFilter}"]`);
+    facFilter(oldFilter && (oldFilter==='late' || (button && !button.disabled)) ? oldFilter : 'all','');
+    if (oldBld && app.querySelector(`[data-act=fac-building][data-v="${oldBld}"]:not([hidden])`)) facFilter(app.querySelector('.fac-list').dataset.filter,oldBld);
+  }
   document.getElementById('tabs').innerHTML = TABS.map(([v,l]) =>
     `<button class="${ui.view===v?'on':''}" data-act="tab" data-v="${v}" ${ui.view===v?'aria-current="page"':''}>${ICON[v]}<span>${l}</span></button>`).join('');
   const fab = document.getElementById('fab');
-  fab.style.display = (ui.view === 'settings' || ui.view === 'notes' || ui.view === 'facility') ? 'none' : '';
+  fab.style.display = (ui.view === 'settings' || ui.view === 'notes' || ui.view === 'facility' || ui.view === 'contacts') ? 'none' : '';
   fab.innerHTML = ICON.plus+'일정';
   document.documentElement.dataset.view = ui.view;
   document.documentElement.dataset.notefont = state.settings.noteFont || 'm';
@@ -3343,7 +3774,7 @@ function statsBody(){
 }
 
 function viewSide(){
-  const items = [['month','월별','1'],['facility','시설 특이사항','2'],['notes','메모','3'],['settings','설정','4']];
+  const items = [['month','월별','1'],['facility','시설 특이사항','2'],['notes','메모','3'],['settings','설정','4'],['contacts','업체 연락처','5']];
   return `
   <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
   <button class="btn primary side-new" data-act="new-ev-here" title="새 일정 (N)">${ICON.plus}<span class="lbl">새 일정</span><kbd>N</kbd></button>
@@ -3385,7 +3816,7 @@ function applyTheme(){
 }
 let toastTimer;
 let undoSnap = null;
-const UNDO_KEYS = ['events','templates','notes','folders','reports'];
+const UNDO_KEYS = ['events','templates','notes','folders','reports','contacts'];
 function undoPoint(){ undoSnap = {}; for (const k of UNDO_KEYS) undoSnap[k] = JSON.parse(JSON.stringify(state[k])); }
 function toastUndo(msg){
   const el = document.getElementById('toast');
@@ -3578,6 +4009,17 @@ document.addEventListener('click', e => {
       break;
     case 'pill': ui.view = 'settings'; render(); break;
     case 'help': openHelp(); break;
+    case 'ct-new': openContact(); break;
+    case 'ct-edit': openContact(id); break;
+    case 'ct-save': saveContact(); break;
+    case 'ct-delete': saveContact(true); break;
+    case 'ct-copy': { const c=contactById(id); if (c) copyText(c.phone); break; }
+    case 'ct-events': modal={type:'contact-history',id}; pushModalState(); renderModal(); break;
+    case 'ct-schedule': openEvent(null,todayStr(),null,'',{contactId:id}); break;
+    case 'ct-choose': modal.returnToContact=true; modal={type:'contact-picker',query:'',parent:modal}; renderModal(); break;
+    case 'ct-assign': assignContact(id); break;
+    case 'ct-unlink': assignContact(''); break;
+    case 'fac-history': case 'fac-event': openFacWork(el); break;
     case 'fac-memo': openFacMemo(el.closest('.fac-item')); break;
     case 'fac-memo-save': saveFacMemo(); break;
     case 'fac-memo-delete': saveFacMemo(true); break;
@@ -3605,7 +4047,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'fac-status': {
-      facFilter(el.dataset.v,'');
+      facFilter(el.dataset.v==='late' && el.getAttribute('aria-pressed')==='true' ? 'all' : el.dataset.v,'');
       const list = document.querySelector('.fac-list');
       if (list.getBoundingClientRect().top > innerHeight - 220) list.scrollIntoView({block:'start'});
       break;
@@ -3807,6 +4249,7 @@ document.addEventListener('click', e => {
         const self = t.id === orig.id;
         const newDate = self ? base.date : ymd(addDays(parse(t.date), delta));
         return { ...t, priority:base.priority !== priorityOf(orig) ? base.priority : t.priority,
+          ...(base.contactId!==orig.contactId ? {contactId:base.contactId} : {}),
           category:base.category !== (orig.category||'') ? base.category : t.category, title: base.title, time: base.time, memo: base.memo, color: base.color, templateId: base.templateId,
           date: newDate, order: (t.date === newDate ? t.order : undefined),      // 날짜 바뀌면 그날 순서 초기화
           tasks: base.tasks.map(x => ({ text:x.text, id:uid(), done: self ? x.done : false })),
@@ -4011,7 +4454,7 @@ function reorderFolderNear(folder, target, after){
 document.addEventListener('dblclick', e => {
   if (!e.target.closest) return;
   const row = e.target.closest('.fac-item');
-  if (row && !e.target.closest('button,details.fac-before,summary')){ e.preventDefault(); openFacMemo(row); return; }
+  if (row && !e.target.closest('button,select,details.fac-before,summary')){ e.preventDefault(); openFacMemo(row); return; }
   const dyi = e.target.closest('[data-diary]');                // 달력 숫자 옆 일지 아이콘 더블클릭 → 일지 보기
   if (dyi){ e.preventDefault(); closeQuick(); openNoteView(dyi.dataset.diary); return; }
   const chip = e.target.closest('[data-ev]');
@@ -4140,6 +4583,21 @@ function addListItem(kind, text){
 }
 document.addEventListener('input', e => {
   const t = e.target;
+  if (t.hasAttribute('data-ct-query')){
+    if (modal?.type==='contact-picker'){
+      modal.query=t.value;
+      document.getElementById('ct-picks').innerHTML=contactRows(t.value,'',true);
+    } else if (ui.view==='contacts'){
+      ui.ctQuery=t.value;
+      document.getElementById('ct-list').innerHTML=contactRows(t.value,ui.ctWork);
+    }
+    return;
+  }
+  if (t.hasAttribute('data-ct-work')){
+    ui.ctWork=t.value;
+    document.getElementById('ct-list').innerHTML=contactRows(ui.ctQuery,t.value);
+    return;
+  }
   if (t.dataset.cfg){ cfgDraft[t.dataset.cfg] = t.value; return; }
   if (t.dataset.search !== undefined){
     ui.noteSearch = t.value;                                 // 트리 영역만 갱신 (전체 재렌더 안 함)
@@ -4153,6 +4611,7 @@ document.addEventListener('input', e => {
     return;
   }
   if (t.id === 'fac-date'){ facGo(t.value); return; }
+  if (t.matches('.follow-stage')){ changeFacStage(t); return; }
   if (t.dataset.dbcell !== undefined){                       // 표 셀(텍스트·날짜): 재렌더 없이 저장(포커스 유지)
     const db = dbById(t.dataset.dbcell), row = db && db.rows.find(r => r.id === t.dataset.row);
     if (row){ row.cells[t.dataset.col] = t.value; save(); }
@@ -4214,7 +4673,7 @@ function eventKeys(e,t){
     return true;
   }
   if (e.key!=='Tab') return;
-  const primary = '[data-f],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]';
+  const primary = '[data-f],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]' + (state.contacts.length ? ',[data-act=ct-choose]' : '');
   const fields = [...sheet.querySelectorAll('input,select,textarea,button')].filter(x=>!x.disabled && x.getClientRects().length);
   const order = fields.filter(x=>x.matches(primary)).concat(fields.filter(x=>!x.matches(primary+', [data-act=color]')));
   const i = order.indexOf(t);
@@ -5423,6 +5882,12 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Tab'){ e.preventDefault(); runSlash(slashIdx); return; }
   }
   if (e.key === 'Escape' && document.getElementById('linkMenu')){ closeLinkMenu(); return; }
+  if (modal?.type==='contact-picker' && !e.isComposing && t.hasAttribute('data-ct-query') && ['Enter','ArrowDown'].includes(e.key)){
+    e.preventDefault();
+    const first = document.querySelector('.ct-pick');
+    if (e.key==='ArrowDown') first?.focus(); else first?.click();
+    return;
+  }
   if (eventKeys(e,t)) return;
   if (e.key === 'Escape' && modal){ requestClose(); return; }
   if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.isComposing && t.dataset && t.dataset.leNew){ e.preventDefault(); addListItem(t.dataset.leNew, t.value); return; }
@@ -5437,7 +5902,7 @@ document.addEventListener('keydown', e => {
     if (inBody && mod && e.shiftKey && e.code === 'KeyH'){ e.preventDefault(); wrapSel('==','=='); return; }
     if (mod && (e.key === 'Enter' || e.code === 'KeyS')){
       e.preventDefault();
-      if (modal.type === 'event') saveEvent(); else if (modal.type === 'template') saveTemplate(); else if (modal.type === 'note') saveNote(); else if (modal.type === 'folder') saveFolder(); else if (modal.type === 'fac-paste') saveFacPaste(); else if (modal.type === 'fac-memo' && !e.isComposing) saveFacMemo();
+      if (modal.type === 'event') saveEvent(); else if (modal.type === 'template') saveTemplate(); else if (modal.type === 'note') saveNote(); else if (modal.type === 'folder') saveFolder(); else if (modal.type === 'fac-paste') saveFacPaste(); else if (modal.type === 'fac-memo' && !e.isComposing) saveFacMemo(); else if (modal.type === 'contact' && !e.isComposing) saveContact();
     }
     return;
   }
@@ -5450,7 +5915,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Slash' && e.shiftKey){ e.preventDefault(); openHelp(); return; }
   if (e.shiftKey) return;
   const act = {
-    Digit1:() => goView('month'), Digit2:() => goView('facility'), Digit3:() => goView('notes'), Digit4:() => goView('settings'),
+    Digit1:() => goView('month'), Digit2:() => goView('facility'), Digit3:() => goView('notes'), Digit4:() => goView('settings'), Digit5:() => goView('contacts'),
     KeyM:() => openNote(null),       // 새 메모
     ArrowLeft:() => stepPeriod(-1), ArrowRight:() => stepPeriod(1),
     BracketLeft:() => toggleSide(),
@@ -5480,7 +5945,7 @@ function importData(){
     r.onload = () => {
       try {
         const next = normalize(JSON.parse(r.result));
-        if (!confirm(`일정 ${next.events.length}개, 템플릿 ${next.templates.length}개로 현재 데이터를 바꿀까요?`)) return;
+        if (!confirm(`일정 ${next.events.length}개, 템플릿 ${next.templates.length}개, 연락처 ${next.contacts.length}개로 현재 데이터를 바꿀까요?`)) return;
         state = next; save(); render(); toast('가져오기 완료');
       } catch(err){ toast('백업 파일을 읽을 수 없어요'); }
     };
@@ -5756,10 +6221,10 @@ async function rpc(fn, body){
 }
 
 const byId = (p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0;
-const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), reports:[...(s.reports||[])].sort(byId), deleted:s.deleted });
+const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), reports:[...(s.reports||[])].sort(byId), contacts:[...s.contacts].sort(byId), deleted:s.deleted });
 function canon(d){
   const del = {}; Object.keys(d.deleted).sort().forEach(k => del[k] = d.deleted[k]);
-  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), rp:[...(d.reports||[])].sort(byId), d:del });
+  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), rp:[...(d.reports||[])].sort(byId), ct:[...d.contacts].sort(byId), d:del });
 }
 function mergeData(a, b){
   const deleted = { ...a.deleted };
@@ -5771,7 +6236,7 @@ function mergeData(a, b){
     for (const it of [...x, ...y]){ const c = m.get(it.id); if (!c || (it.updatedAt||0) > (c.updatedAt||0)) m.set(it.id, it); }
     return [...m.values()].filter(it => !(deleted[it.id] != null && deleted[it.id] >= (it.updatedAt||0))).sort(byId);
   };
-  return { events: pick(a.events, b.events), templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), reports: pick(a.reports||[], b.reports||[]), deleted };
+  return { events: pick(a.events, b.events), templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), reports: pick(a.reports||[], b.reports||[]), contacts:pick(a.contacts,b.contacts), deleted };
 }
 
 function scheduleSync(){
@@ -5793,11 +6258,11 @@ async function sync(manual){
       let merged = local, rdata = null;
       if (remote){
         const r = normalize(await decryptJSON(aes, remote.data));
-        rdata = { events:r.events, templates:r.templates, notes:r.notes, folders:r.folders, noteTemplates:r.noteTemplates, databases:r.databases, labels:r.labels||[], reports:r.reports||[], deleted:r.deleted };
+        rdata = syncPart(r);
         merged = mergeData(local, rdata);
       }
       if (canon(merged) !== canon(local)){                       // 다른 기기 변경분 반영
-        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.reports = merged.reports; state.deleted = merged.deleted;
+        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.reports = merged.reports; state.contacts = merged.contacts; state.deleted = merged.deleted;
         persist(); snapshot();
       }
       if (!rdata || canon(merged) !== canon(rdata)){             // 서버로 올릴 게 있으면 업로드
