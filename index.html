@@ -1145,12 +1145,14 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .week .day-h{gap:4px}
 }
 /* 시설 특이사항 */
-.fac-page{max-width:1160px;margin:auto;container-type:inline-size;font-variant-numeric:tabular-nums}
+.fac-page,.fac-form{--report-font:17px;--report-detail:16px;--report-meta:14px;--report-ink:color-mix(in srgb,var(--text) 55%,var(--muted))}
+.fac-large :is(.fac-page,.fac-form){--report-font:20px;--report-detail:19px;--report-meta:16px}
+.fac-page{max-width:1200px;margin:auto;container-type:inline-size;font-variant-numeric:tabular-nums}
 .fac-page [hidden]{display:none}
 .fac-page .panel{box-shadow:var(--raise)}
 .fac-page h2,.fac-page h3,.fac-page p,.fac-page ul{margin:0}
-.fac-page h2{display:flex;align-items:center;gap:8px;font-size:17px;letter-spacing:-.025em}
-.fac-page h2 svg,.fac-group summary svg:first-child{color:var(--accent)}
+.fac-page h2{display:flex;align-items:center;gap:8px;font-size:18px;letter-spacing:-.025em}
+.fac-page h2 svg{color:var(--accent)}
 .fac-page button:focus-visible,.fac-page summary:focus-visible,.fac-nav label:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
 .fac-top{align-items:center;margin:0 0 14px}
 .fac-top h1{font-size:26px;letter-spacing:-.04em}
@@ -1167,17 +1169,20 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .fac-nav label svg{width:15px;color:var(--muted)}
 .fac-nav select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .fac-nav .icon-btn:disabled{opacity:.35;cursor:default}
-.fac-compare{color:var(--muted);font-size:14px}
-.fac-bar .btn{margin-left:auto}
+.fac-compare{color:var(--muted);font-size:15px;margin-right:auto}
+.fac-bar .btn{min-height:38px;font-size:14px;justify-content:center}
+.fac-bar [data-act=fac-size] svg{width:19px;height:19px}
+.fac-bar .btn:is([aria-pressed=true],[aria-expanded=true]){background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .fac-raw{padding:16px;margin-bottom:18px}
-.fac-raw pre{margin:0;white-space:pre-wrap;font:inherit;line-height:1.7;max-height:50vh;overflow:auto}
+.fac-raw pre{margin:0;white-space:pre-wrap;font:inherit;font-size:var(--report-font);line-height:1.8;max-height:50vh;overflow:auto}
 .fac-summary{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:20px}
 .fac-summary button,.fac-buildings button,.fac-jump{border:0;background:none;cursor:pointer}
-.fac-summary button{padding:14px 6px;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+.fac-summary button{font-size:16px;padding:13px 6px;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
 .fac-summary button+button{border-left:1px solid var(--line)}
 .fac-summary button:disabled{color:var(--muted)}
-.fac-summary button:enabled:hover,.fac-buildings button:hover,.fac-group>summary:hover{background:var(--surface2)}
-.fac-summary button[aria-pressed=true]{color:var(--accent);background:var(--accent-weak);box-shadow:inset 0 -3px var(--accent)}
+.fac-summary button:enabled:not([aria-pressed=true]):hover,.fac-buildings button:hover,.fac-group>summary:hover{background:var(--surface2)}
+.fac-summary button[aria-pressed=true]{color:var(--on-accent);background:var(--accent)}
+.fac-summary button[aria-pressed=true] span:before{display:none}
 .fac-summary strong{font-size:24px;line-height:1.25}
 .fac-summary span{display:flex;align-items:center;gap:7px}
 .fac-summary button:not(.all) span:before,.fac-dot{content:'';width:7px;height:7px;border-radius:50%;background:var(--mark,var(--accent))}
@@ -1191,81 +1196,109 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .fac-side{grid-area:1/2;position:sticky;top:0;display:grid;grid-auto-rows:max-content;gap:16px;max-height:calc(100dvh - 52px);overflow:auto;border-radius:14px}
 .fac-side section{padding:18px}
 .fac-notices{background:var(--accent-weak);border-color:transparent}
-.fac-notices p{margin-top:8px;font-size:14px;line-height:1.6}
-.fac-agenda h2 span,.fac-group summary span{font-size:13px;color:var(--muted);font-weight:500}
+.fac-notices p{margin-top:8px;font-size:var(--report-font);line-height:1.65}
+.fac-agenda h2 button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;cursor:pointer;font-weight:700}
+.fac-agenda h2 svg:last-child{width:18px;color:var(--muted)}
+.fac-agenda [aria-expanded=false] svg:last-child{transform:rotate(180deg)}
+.fac-agenda h2 span,.fac-group summary span{font-size:15px;color:var(--report-ink);font-weight:600}
 .fac-agenda h2 span{margin-left:auto}
-.fac-agenda h3{font-size:14px;margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.fac-agenda h3{font-size:var(--report-detail);margin:16px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 .fac-slot{margin-left:5px;position:relative;padding:0 0 16px 16px;border-left:2px solid var(--line)}
 .fac-slot:before{content:'';position:absolute;top:6px;left:-6px;width:10px;height:10px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 3px var(--surface)}
 .fac-slot:not(:has(+.fac-slot)){border-color:transparent}
-.fac-jump{text-align:left;padding:0;display:grid;gap:4px;width:100%;line-height:1.55;letter-spacing:-.012em}
-.fac-jump b{margin-right:4px;font-size:14px}
-.fac-time{color:var(--accent);font-weight:700}
+.fac-jump{font-size:var(--report-font);text-align:left;padding:0;display:grid;gap:4px;width:100%;line-height:1.55;letter-spacing:-.012em}
+.fac-jump b{margin-right:5px}
+.fac-time{color:var(--accent);font-weight:700;white-space:nowrap}
 .fac-jump:hover span:last-child{text-decoration:underline;text-underline-offset:3px}
 .fac-slot .btn{margin-top:6px}
-.fac-agenda>.btn,.fac-added{width:100%;display:flex;gap:5px;justify-content:center;align-items:center}
-.fac-added{font-size:13px;color:var(--accent);padding-top:12px;border-top:1px solid var(--line);font-weight:600}
+#fac-schedule>.btn,.fac-added{width:100%;display:flex;gap:5px;justify-content:center;align-items:center}
+.fac-added{font-size:var(--report-meta);color:var(--accent);padding-top:12px;border-top:1px solid var(--line);font-weight:600}
 .fac-added svg{width:16px;height:16px}
 .fac-buildings{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
-.fac-buildings button{background:var(--surface);border:1px solid var(--line);border-radius:30px;display:flex;align-items:center;gap:6px;padding:7px 13px;font-weight:600;font-size:14px}
-.fac-buildings button span{font-size:13px;color:var(--muted)}
+@media(min-height:540px){
+ .fac-buildings{position:sticky;top:0;z-index:2;background:var(--bg);margin:-8px 0 0;padding:8px 0 14px;max-height:25dvh;overflow:auto}
+ .fac-item{scroll-margin-top:70px}
+}
+.fac-buildings button{background:var(--surface);border:1px solid var(--line);border-radius:30px;display:flex;align-items:center;gap:6px;padding:8px 14px;font-weight:700;font-size:16px}
+.fac-buildings button span{font-size:14px;color:var(--muted)}
 .fac-buildings button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .fac-buildings button[aria-pressed=true] span{color:inherit}
 .fac-page .fac-missing,.fac-none,.fac-note{color:var(--muted);font-size:14px;padding:12px 0;list-style:none}
-.fac-group{margin-bottom:16px}
-.fac-group>summary{display:flex;gap:8px;align-items:center;cursor:pointer;padding:12px 18px;background:color-mix(in srgb,var(--surface2) 46%,var(--surface));font-size:17px}
+.fac-group{margin-bottom:20px}
+.fac-group>summary{display:flex;gap:12px;align-items:center;cursor:pointer;padding:10px 20px;background:var(--surface2)}
+.fac-group>summary strong{display:grid;place-items:center;min-width:46px;padding:2px 8px;border-radius:7px;font-size:19px;background:var(--text);color:var(--surface)}
 .fac-group>summary::-webkit-details-marker{display:none}
 .fac-group>summary svg:last-child{margin-left:auto;color:var(--muted);width:18px}
 .fac-group[open]>summary svg:last-child{transform:rotate(180deg)}
 .fac-group ul{list-style:none;padding:0}
 .fac-group .fac-note{padding-inline:18px}
-.fac-item{display:flex;gap:12px;padding:13px 18px;border-top:1px solid var(--line);line-height:1.6}
+.fac-item{display:flex;gap:14px;padding:16px 20px;border-top:1px solid var(--line);line-height:1.65}
 .fac-item:focus{outline:none;background:var(--accent-weak);box-shadow:inset 4px 0 var(--accent)}
-.fac-dot{flex:none;width:6px;height:6px;margin:9px 5px 0 4px}
-.fac-badge{flex:none;align-self:flex-start;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;line-height:1.5;background:color-mix(in srgb,var(--mark) 11%,var(--surface));color:var(--mark)}
-.fac-head{font-weight:550;font-size:15px;letter-spacing:-.012em}
-.fac-detail{color:var(--muted);font-size:14px;margin-top:4px;border-left:2px solid var(--line);padding-left:9px}
-.fac-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:5px}
+.fac-dot{flex:none;width:7px;height:7px;margin:11px 4px 0 2px}
+.fac-badge{flex:none;align-self:flex-start;font-size:var(--report-meta);font-weight:700;border-radius:6px;padding:3px 8px;line-height:1.5;background:color-mix(in srgb,var(--mark) 12%,var(--surface));color:var(--mark)}
+.fac-badge.new,.fac-badge.changed{background:var(--mark);color:var(--surface)}
+.fac-body{min-width:0}
+.fac-head{font-weight:600;font-size:var(--report-font);text-wrap:pretty}
+.fac-key{color:var(--accent);font-weight:700;white-space:nowrap}
+.fac-detail{color:var(--report-ink);font-size:var(--report-detail);margin-top:6px;border-left:3px solid var(--accent);padding:1px 0 1px 11px}
+.fac-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;font-size:var(--report-meta);color:var(--muted);margin-top:7px}
 .fac-before summary{cursor:pointer;color:var(--accent);font-weight:600}
-.fac-before[open]{width:100%;padding:8px 10px;background:var(--bg);border-radius:8px}
+.fac-before[open]{width:100%;padding:10px 12px;background:var(--bg);border-radius:8px;color:var(--report-ink);font-size:var(--report-detail)}
+.fac-before[open] summary{margin-bottom:5px}
 @container (max-width:760px){
  .fac-layout{display:block}
  .fac-side{position:static;max-height:none;gap:12px;margin-bottom:16px}
  .fac-side section{padding:14px}
  .fac-notices{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap}
- .fac-notices h2{font-size:14px}
+ .fac-notices h2{font-size:16px}
  .fac-notices p{margin:0}
  .fac-agenda h3{margin:10px 0;padding-top:10px}
+ .fac-same-day h3{display:none}
+ .fac-same-day:not([hidden]){margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
  .fac-slot{padding-bottom:9px}
- .fac-slot .fac-jump{grid-template-columns:6ch 1fr;gap:10px;font-size:14px}
- .fac-agenda:has(.fac-range) .fac-jump{grid-template-columns:94px 1fr}
+ .fac-slot .fac-jump{grid-template-columns:6ch 1fr;gap:10px;font-size:var(--report-detail)}
+ .fac-agenda:has(.fac-range) .fac-jump{grid-template-columns:12.5ch 1fr}
  .fac-added{padding-top:8px}
- .fac-summary button{gap:5px;flex-direction:column;padding:10px 2px;font-size:13px}
+ .fac-summary button{gap:3px;flex-direction:column;padding:9px 2px;font-size:14px}
  .fac-summary strong{font-size:21px}
  .fac-summary span{gap:4px}
  .fac-buildings{gap:6px}
  .fac-buildings button{padding:7px 10px;gap:4px}
- .fac-item,.fac-group>summary{padding:12px;gap:9px}
+ .fac-item{padding:15px;gap:10px}
+ .fac-group>summary{padding:10px 15px}
+ .fac-bar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:14px}
+ .fac-nav{justify-self:start}
+ .fac-compare{grid-area:2/1;font-size:14px}
+ .fac-bar [data-act=fac-raw]{grid-area:1/2}
 }
 @container (max-width:570px){
  .fac-top h1{font-size:21px}
  .fac-page .primary{padding-inline:10px;font-size:13px}
- .fac-bar{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-bottom:14px}
- .fac-nav{justify-self:start}
+ .fac-item{display:block;padding:14px}
+ .fac-badge,.fac-dot{float:left;margin-right:9px}
+ .fac-badge{padding:3px 7px}
+ .fac-head{min-height:28px}
+ .fac-buildings{gap:5px}
+ .fac-agenda h2{font-size:17px}
  .fac-nav label{font-size:14px;gap:2px;padding:0 2px}
  .fac-nav .icon-btn{width:30px}
- .fac-compare{grid-area:2/1/3/3;font-size:13px}
+ .fac-compare{line-height:1.5}
  .fac-bar .btn{padding-inline:8px}
  .fac-summary{margin-bottom:14px}
- .fac-buildings button{flex:1 0 auto;font-size:13px;padding-inline:7px;justify-content:center}
- .fac-buildings button span{font-size:12px}
+ .fac-buildings button{flex:1 0 auto;font-size:15px;padding-inline:5px;justify-content:center}
+ .fac-buildings button span{font-size:13px}
+}
+@container (max-width:400px){
+ .fac-buildings button{gap:3px;padding-inline:4px}
+ .fac-large .fac-slot .fac-jump{display:flex;flex-wrap:wrap;gap:3px 12px}
 }
 @container (max-width:360px){
  .fac-top h1{font-size:19px}
- .fac-summary button:not(.all) span:before,.fac-buildings button:not(:first-child) span,.fac-bar .btn svg{display:none}
+ .fac-summary button:not(.all) span:before,.fac-bar .btn svg,.fac-buildings button:not(:first-child) span{display:none}
  .fac-buildings button{padding-inline:5px}
  .fac-bar{grid-template-columns:minmax(0,1fr) auto}
  .fac-badge{padding-inline:5px}
+ .fac-slot .fac-jump{display:flex;flex-wrap:wrap;gap:3px 8px}
 }
 /* 보고 붙여넣기와 미리보기 */
 .sheet:has(.fac-form){max-width:min(980px,96vw);padding:0;scroll-padding:62px 0 80px}
@@ -1278,8 +1311,8 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .fac-input label{font-weight:600;font-size:14px}
 .fac-date-field{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .fac-date-field .inp{width:auto;max-width:72%}
-.fac-ta{resize:none;flex:1;line-height:1.65;font-size:15px}
-.fac-preview{overflow:auto;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.6}
+.fac-form .fac-ta{resize:none;flex:1;line-height:1.75;font-size:var(--report-detail)}
+.fac-preview{overflow:auto;border:1px solid var(--line);border-radius:10px;font-size:var(--report-detail);line-height:1.7}
 .fac-explain{display:grid;place-content:center;justify-items:center;gap:10px;padding:20px;text-align:center;color:var(--muted);height:100%}
 .fac-explain svg{width:36px;height:36px;color:var(--accent)}
 .fac-explain strong{color:var(--text);font-size:17px}
@@ -1287,7 +1320,8 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .fac-pv-title div{font-size:13px;font-weight:500}
 .fac-pv-b,.fac-skipped,.fac-warn{padding:12px 16px;border-top:1px solid var(--line)}
 .fac-pv-b ul{margin:4px 0 0;padding-left:18px}
-.fac-pv-b li+li{margin-top:5px}
+.fac-pv-b li+li{margin-top:9px}
+.fac-pv-b b{font-size:var(--report-font);color:var(--accent)}
 .fac-pv-due{white-space:nowrap;color:var(--accent);font-weight:600;font-size:13px}
 .fac-pv-due svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
 .fac-skipped{color:var(--muted)}
@@ -1298,7 +1332,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  .sheet:has(.fac-form) :is(.sheet-h,.actions){padding-inline:14px}
  .fac-form{display:block;padding:14px}
  .fac-input{height:auto}
- .fac-ta{flex:auto;min-height:150px;height:24vh;font-size:16px}
+ .fac-form .fac-ta{flex:auto;min-height:150px;height:24vh}
  .fac-preview{height:auto;margin-top:14px;overflow:visible}
  .fac-pv-title{position:static}
  .fac-explain{display:block;text-align:left;padding:12px}
@@ -1326,7 +1360,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.46';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.47';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -2856,14 +2890,24 @@ function facCurrent(an){
   return d ? an.byDate.get(d) : null;
 }
 const FAC_STATUS = {new:'신규', changed:'변경', cont:'계속', missing:'미기재'};
+// 표시만 다듬고 보고 원문과 전날 비교·일정 등록에 쓰는 값은 보존한다.
+try { document.documentElement.classList.toggle('fac-large',localStorage.getItem('workcal.facLarge') === '1'); } catch {}
+function facReadable(text){
+  return esc(text).replace(/(^|[\s,(])((?:지하\s*|B)?\d{1,3}층|(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[~～–-]\s*(?:\d{1,2}:\d{2})?)?)(?!\d)/g,
+    '$1<strong class="fac-key">$2</strong>');
+}
 function facItemHtml(bld, it, i, missing){
+  // 건수 뒤에 나열된 위치와 점검 결과를 본문에서 분리한다.
+  const parts = it.head.split(/(?<=\(\d{1,3}건\))\s+(?=(?:지하\s*|B)?\d+층)|(?<=방문|재접수\))\s*[-–]\s*(?=[가-힣])/);
+  const head = parts.shift();
+  if (it.detail) parts.push(it.detail);
   const status = missing ? 'missing' : it.status;
   const prev = status === 'changed' ? `<details class="fac-before"><summary>이전 내용</summary>${esc(it.prev.text)}</details>` : '';
   const history = it.days > 1 || missing ? `<span class="fac-history">${fmtShort(it.since)}부터 ${it.days}회 보고</span>` : '';
   return `<li class="fac-item" data-status="${status}" ${missing ? '' : `id="fac-${bld}-${i}" tabindex="-1"`}>
     ${status === 'first' ? '<span class="fac-dot"></span>' : `<span class="fac-badge ${status}">${FAC_STATUS[status]}</span>`}
-    <div><div class="fac-head">${esc(it.head)}</div>
-    ${it.detail ? `<div class="fac-detail">${esc(it.detail)}</div>` : ''}
+    <div class="fac-body"><div class="fac-head">${facReadable(head)}</div>
+    ${parts.map(part=>`<div class="fac-detail">${facReadable(part)}</div>`).join('')}
     ${history || prev ? `<div class="fac-meta">${history}${prev}</div>` : ''}</div></li>`;
 }
 // 일정 표시는 보고 시점 기준. 현재 캘린더에서 삭제된 일정은 다시 등록할 수 있다.
@@ -2875,6 +2919,7 @@ function facSchedule(rec){
   });
   rows.sort((a,b) => a.it.due.date.localeCompare(b.it.due.date) || a.it.due.time.localeCompare(b.it.due.time));
   const pending = rows.filter(r => !r.added).length;
+  const sameDay = rows.every(r => r.it.due.date === rec.report.date);
   let lastDate;
   const items = rows.map(({bld,i,it,added}) => {
     const {date,time} = it.due;
@@ -2890,11 +2935,12 @@ function facSchedule(rec){
       ${added ? '' : `<button class="btn sm btn-ic" data-act="fac-cal" data-b="${bld}" data-i="${i}">${ICON.plus}캘린더 등록</button>`}</div>`;
   }).join('');
   return `<section class="panel fac-agenda">
-    <h2>${ICON.month}보고 일정 <span>${rows.length}건</span></h2>
+    <h2><button data-act="fac-agenda" aria-expanded="true" aria-controls="fac-schedule">${ICON.month}보고 일정 <span>${rows.length}건</span>${ICON.up}</button></h2>
+    <div id="fac-schedule" class="${sameDay ? 'fac-same-day' : ''}">
     ${items || '<p class="fac-note">날짜나 시간이 지정된 일정이 없습니다.</p>'}
     ${!rows.length ? '' : pending ? `<button class="btn sm btn-ic" data-act="fac-cal-all">${ICON.cal}미등록 ${pending}건 모두 등록</button>`
       : `<div class="fac-added">${ICON.check}캘린더 등록 완료</div>`}
-    </section>`;
+    </div></section>`;
 }
 function viewFacility(){
   const an = facAnalyze(), rec = facCurrent(an);
@@ -2913,7 +2959,7 @@ function viewFacility(){
   const tabs = [['',all.length],...rec.blds.map(b=>[b.name,b.items.length])].map(([name,n]) =>
     `<button data-act="fac-building" data-v="${name}" aria-pressed="${!name}">${name || '전체 동'}<span>${n}</span></button>`).join('');
   const sections = rec.blds.map(b => `<details open class="panel fac-group" data-b="${b.name}">
-    <summary>${ICON.facility}<strong>${b.name}</strong><span>${b.items.length}건</span>${ICON.down}</summary>
+    <summary><strong>${b.name}</strong><span>${b.items.length}건</span>${ICON.down}</summary>
     <ul>${b.items.map((it,i)=>facItemHtml(b.name,it,i,false)).join('') || '<li class="fac-note">특이사항 없음</li>'}
     ${(b.resolved || []).map(it=>facItemHtml(b.name,it,0,true)).join('')}</ul></details>`).join('');
   // 동별 항목 앞의 안내도 남기되 수신자와 반복 문구는 원문에서만 표시한다.
@@ -2928,6 +2974,7 @@ function viewFacility(){
       <button class="icon-btn" data-act="fac-go" data-date="${dates[at+1]||''}" ${!dates[at+1]?'disabled':''} aria-label="다음 보고">${ICON.right}</button>
     </div>
     <div class="fac-compare">${rec.prev ? fmtShort(rec.prev.report.date)+' 보고와 비교' : '첫 보고'}${repeated ? ` · 5회 이상 연속 ${repeated}건` : ''}</div>
+    <button class="btn sm btn-ic" data-act="fac-size" aria-pressed="${document.documentElement.classList.contains('fac-large')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19L8 4l6 15M4 14h8M15 8h7m-3.5-3.5v7"/></svg>큰 글씨</button>
     <button class="btn sm btn-ic" data-act="fac-raw" aria-controls="fac-raw" aria-expanded="false">${ICON.notes}원문 보기</button></div>
     <div class="panel fac-raw" id="fac-raw" hidden><pre>${esc(rec.report.raw)}</pre>
       <div class="actions"><button class="btn sm danger" data-act="fac-del">보고 삭제</button><span class="spacer"></span><button class="btn sm btn-ic" data-act="fac-edit">${ICON.edit}원문 수정</button></div></div>
@@ -3009,7 +3056,7 @@ function facPreviewHtml(raw, date){
       const id = facEventId(b.name,{...it,due});
       if (!ids.has(id)) pending.add(id);
     }
-    return `<li>${esc(it.text)}${due ? ` <span class="fac-pv-due">${ICON.cal}${fmtShort(due.date)} ${due.time}</span>` : ''}</li>`;
+    return `<li>${facReadable(it.text)}${due ? ` <span class="fac-pv-due">${ICON.cal}${fmtShort(due.date)} ${due.time}</span>` : ''}</li>`;
   }).join('')}</ul></div>`).join('');
   return `<div class="fac-pv-title">미리보기 · ${blds.length}개 동 ${blds.reduce((n,b)=>n+b.items.length,0)}건
     ${pending.size ? `<div>저장 시 캘린더에 일정 ${pending.size}건 추가</div>` : ''}</div>
@@ -3420,6 +3467,18 @@ document.addEventListener('click', e => {
     case 'fac-edit': openFacPaste(facCurrent(facAnalyze())?.report.date); break;
     case 'fac-save': saveFacPaste(); break;
     case 'fac-go': facGo(el.dataset.date); break;
+    case 'fac-agenda': {
+      const schedule = document.getElementById('fac-schedule');
+      schedule.hidden = !schedule.hidden;
+      el.setAttribute('aria-expanded',String(!schedule.hidden));
+      break;
+    }
+    case 'fac-size': {
+      const large = document.documentElement.classList.toggle('fac-large');
+      el.setAttribute('aria-pressed',String(large));
+      try { localStorage.setItem('workcal.facLarge',large ? '1' : '0'); } catch {}
+      break;
+    }
     case 'fac-raw': {
       const raw = document.getElementById('fac-raw');
       raw.hidden = !raw.hidden;
