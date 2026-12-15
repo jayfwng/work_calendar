@@ -1652,7 +1652,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.51';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.52';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -3468,6 +3468,7 @@ function movePicked(offset){
 }
 function renderModal(){
   const root = document.getElementById('sheet-root');
+  rememberNoteScroll(root);
   const previousSheet = root.querySelector('.sheet:has(.event-form)');
   const previousScroll = previousSheet?.scrollTop || 0;
   const active = previousSheet?.contains(document.activeElement) ? document.activeElement : null;
@@ -3569,7 +3570,7 @@ function renderModal(){
     body = `
     <div class="sheet-h"><h2 class="v-title">${esc(noteTitle(nt))}</h2>
       <div style="display:flex;gap:4px"><button class="icon-btn ${nt.pinned?'star-on':''}" data-act="pin-note" data-id="${modal.id}" title="고정">${ICON.pin}</button><button class="icon-btn" data-act="dup-note" data-id="${modal.id}" title="복제">${ICON.copy}</button><button class="btn sm" data-act="edit-note" data-id="${modal.id}">${ICON.edit} 편집</button><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div></div>
-    <div class="note-view">${noteCardFull(nt)}</div>`;
+    <div class="note-view" data-note-id="${esc(nt.id)}">${noteCardFull(nt)}</div>`;
   } else if (modal.type === 'db'){
     const db = dbById(modal.id);
     body = !db ? `<div class="sheet-h"><h2>표</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div><div class="empty" style="margin:16px">표를 찾을 수 없어요.</div>`
@@ -3659,7 +3660,8 @@ function renderModal(){
     <div class="sheet-h"><h2>키보드 단축키</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <div class="keys">
       <h3>이동</h3>
-      ${row(['1'], '월별')}${row(['2'], '시설 특이사항')}${row(['3'], '메모')}${row(['4'], '설정')}${row(['5'], '업체 연락처')}${row(['6'], '공사 관리')}${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
+      ${TABS.map(({key,label})=>row([key],label)).join('')}
+      ${row([mod,'O'], '메모 빠르게 찾기 (#태그도 가능)')}
       ${row(['←','↑','→','↓'], '월별: 날짜 칸 이동')}${row(['Enter'], '월별: 선택한 날짜에 빠른 추가')}${row(['['], '왼쪽 메뉴 접기 / 펼치기 (컴퓨터)')}
       <h3>만들기</h3>
       ${row(['N'], '새 일정 — 제목 입력 또는 템플릿 검색')}
@@ -3699,6 +3701,7 @@ function renderModal(){
   const keepCm = cmView && modal.type === 'note' && cmView.dom.isConnected ? cmView.dom : null;
   if (keepCm) keepCm.remove();                               // 다시 그려도 편집 중인 내용·커서·되돌리기 유지
   root.innerHTML = `<div class="backdrop ${inline?'inline-pane':''} ${full?'fullpage':''}" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  if (modal.type==='note-view') restoreNoteScroll(root);
   if (modal.type === 'event' && previousSheet){
     root.querySelector('.sheet').scrollTop = previousScroll;
     if (focusSelector) root.querySelector(focusSelector)?.focus({preventScroll:true});
@@ -4464,12 +4467,21 @@ function facDelete(){
 }
 
 /* ---------- 렌더 ---------- */
-const TABS = [['month','월별'],['projects','공사'],['facility','시설'],['notes','메모'],['contacts','연락처'],['settings','설정']];
+// 메뉴 표시 순서로 단축키를 부여하고 사이드바·하단 탭·도움말에서 함께 쓴다.
+const TABS = [
+  ['month','월별'],
+  ['projects','공사','공사 관리'],
+  ['facility','시설','시설 특이사항'],
+  ['notes','메모'],
+  ['contacts','연락처','업체 연락처'],
+  ['settings','설정']
+].map(([view,shortLabel,label=shortLabel],i)=>({view,shortLabel,label,key:String(i+1)}));
 function render(){
   if (!facMigrated && facMigrate()){ save(); }
   showWarnings(); closeCellPop();
   const app = document.getElementById('app');
   const diary = ui.view === 'month' ? diaryMap() : null;
+  if (ui.view==='notes' || isDesk()) rememberNoteScroll(app);
   const oldList=app.querySelector('.fac-list');
   const keepFilters=ui.view==='facility' && oldList && oldList.dataset.date===(ui.facDate || oldList.dataset.date);
   const oldFilter=keepFilters && oldList.dataset.filter;
@@ -4480,7 +4492,7 @@ function render(){
     facFilter(oldFilter && (oldFilter==='late' || (button && !button.disabled)) ? oldFilter : 'all','');
     if (oldBld && app.querySelector(`[data-act=fac-building][data-v="${oldBld}"]:not([hidden])`)) facFilter(app.querySelector('.fac-list').dataset.filter,oldBld);
   }
-  document.getElementById('tabs').innerHTML = TABS.map(([v,l]) =>
+  document.getElementById('tabs').innerHTML = TABS.map(({view:v,shortLabel:l}) =>
     `<button class="${ui.view===v?'on':''}" data-act="tab" data-v="${v}" ${ui.view===v?'aria-current="page"':''}>${ICON[v]}<span>${l}</span></button>`).join('');
   const fab = document.getElementById('fab');
   fab.style.display = (ui.view === 'settings' || ui.view === 'notes' || ui.view === 'facility' || ui.view === 'contacts' || ui.view==='projects') ? 'none' : '';
@@ -4490,6 +4502,7 @@ function render(){
   document.getElementById('side').innerHTML = viewSide();
   document.getElementById('todo').innerHTML = viewTodo(diary);
   applyTheme();
+  if (ui.view==='notes') restoreNoteScroll(app);
   if (modal && modal.type === 'db') renderModal();          // 폰: 열린 DB 모달도 함께 갱신
   monthObserver?.disconnect();
   if (ui.view === 'month' && isDesk()){
@@ -4525,7 +4538,13 @@ if (!monthObserver) addEventListener('resize', fitMonthCells);
 const deskMQ = matchMedia('(min-width:1024px)');
 const isDesk = () => deskMQ.matches;
 deskMQ.addEventListener && deskMQ.addEventListener('change', () => render());
-function scrollTop(){ closeQuick(); window.scrollTo(0,0); const a = document.getElementById('app'); if (a) a.scrollTop = 0; }
+function scrollTop(){
+  closeQuick();
+  const app=document.getElementById('app');
+  if (!isDesk()) rememberNoteScroll(app);
+  window.scrollTo(0,0);
+  app.scrollTop=0;
+}
 
 /* 왼쪽 메뉴 (컴퓨터) */
 let sideCollapsed = false;
@@ -4599,11 +4618,10 @@ function statsBody(){
 }
 
 function viewSide(){
-  const items = [['month','월별','1'],['projects','공사 관리','6'],['facility','시설 특이사항','2'],['notes','메모','3'],['contacts','업체 연락처','5'],['settings','설정','4']];
   return `
   <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
   <button class="btn primary side-new" data-act="new-ev-here" title="${ui.view==='projects'?'새 공사':'새 일정'} (N)">${ICON.plus}<span class="lbl">${ui.view==='projects'?'새 공사':'새 일정'}</span><kbd>N</kbd></button>
-  ${items.map(([v,l,k]) => `<button class="side-item ${ui.view===v?'on':''}" ${ui.view===v?'aria-current="page"':''} data-act="tab" data-v="${v}" title="${l} (${k})">${ICON[v]}<span class="lbl">${l}</span><kbd>${k}</kbd></button>`).join('')}
+  ${TABS.map(({view:v,label:l,key:k}) => `<button class="side-item ${ui.view===v?'on':''}" ${ui.view===v?'aria-current="page"':''} data-act="tab" data-v="${v}" aria-keyshortcuts="${k}" title="${l} (${k})">${ICON[v]}<span class="lbl">${l}</span><kbd>${k}</kbd></button>`).join('')}
   ${(() => { const favs = favTemplates(); const list = favs.length ? favs : state.templates; return list.length ? `<div class="side-sec">바로 추가${favs.length?'':' (★로 즐겨찾기 지정)'}</div>` + list.map(t =>
     `<button class="side-item side-tpl" style="--c:${esc(t.color)}" data-act="use-tpl" data-id="${t.id}" title="${esc(t.name)} 템플릿으로 새 일정"><span class="dot"></span><span class="lbl">${esc(t.name)}</span>${t.fav?'<span class="side-star">★</span>':''}</button>`).join('') : ''; })()}
   <div class="side-foot">
@@ -5494,8 +5512,13 @@ document.addEventListener('input', e => {
   if (t.dataset.search !== undefined){
     ui.noteSearch = t.value;                                 // 트리 영역만 갱신 (전체 재렌더 안 함)
     const scroll = document.querySelector('.tree-scroll');
-    if (scroll) scroll.innerHTML = ui.noteSearch.trim() ? searchResults(ui.noteSearch)
-      : (pinnedSection() + folderTreeHtml('', 0) + folderNotes('').map(n => noteRowHtml(n, 0)).join(''));
+    if (scroll){
+      if (scroll.dataset.list==='main') noteScroll.set('main',noteListScroller(scroll).scrollTop);
+      scroll.dataset.list=ui.noteSearch.trim()?'search':'main';
+      scroll.innerHTML = ui.noteSearch.trim() ? searchResults(ui.noteSearch)
+        : (pinnedSection() + tagSection() + folderTreeHtml('', 0) + folderNotes('').map(n => noteRowHtml(n, 0)).join(''));
+      noteListScroller(scroll).scrollTop=ui.noteSearch.trim()?0:noteScroll.get('main')||0;
+    }
     const sch = document.querySelector('.tree-search');
     const clr = sch && sch.querySelector('[data-act="search-clear"]');
     if (ui.noteSearch && !clr && sch) sch.insertAdjacentHTML('beforeend', `<button class="icon-btn" data-act="search-clear" aria-label="검색 지우기">${ICON.x}</button>`);
@@ -5825,7 +5848,7 @@ function treePanel(){
       <input class="inp" data-search value="${esc(ui.noteSearch)}" placeholder="메모 검색 (제목·내용·#태그)" autocomplete="off">
       ${searching ? `<button class="icon-btn" data-act="search-clear" aria-label="검색 지우기">${ICON.x}</button>` : ''}
     </div>
-    <div class="tree-scroll">
+    <div class="tree-scroll" data-list="${searching?'search':'main'}">
       ${searching ? searchResults(ui.noteSearch)
         : empty ? '<div class="empty" style="margin:8px">폴더나 메모를 만들어 시작하세요.</div>'
         : pinnedSection() + tagSection() + folderTreeHtml('', 0) + rootNotes.map(n => noteRowHtml(n, 0)).join('') + folderDbs('').map(db => dbRowHtml(db, 0)).join('')}
@@ -5844,10 +5867,25 @@ function trashPanel(){
   return `<div class="notes-tree">
     <div class="tree-toolbar"><button class="btn sm" data-act="notes-trash">← 메모로</button><span class="spacer"></span>
       ${(tf.length||tn.length)?`<button class="btn sm danger" data-act="empty-trash">휴지통 비우기</button>`:''}</div>
-    <div class="tree-scroll">
+    <div class="tree-scroll" data-list="trash">
       ${(tf.length||tn.length) ? tf.map(f=>row(f,true)).join('') + tn.map(n=>row(n,false)).join('')
         : '<div class="empty" style="margin:8px">휴지통이 비어 있어요.</div>'}
     </div></div>`;
+}
+// 선택 상태는 렌더링 전에 바뀌므로 기존 화면의 메모 ID로 읽던 위치를 기록한다.
+const noteScroll = new Map();
+const noteListScroller = tree => isDesk() ? tree : document.scrollingElement;
+function rememberNoteScroll(root){
+  const tree=root.querySelector('.tree-scroll');
+  if (tree) noteScroll.set(tree.dataset.list,noteListScroller(tree).scrollTop);
+  const reader=root.querySelector('.note-view[data-note-id]');
+  if (reader) noteScroll.set('note:'+reader.dataset.noteId,reader.parentElement.scrollTop);
+}
+function restoreNoteScroll(root){
+  const tree=root.querySelector('.tree-scroll');
+  if (tree) noteListScroller(tree).scrollTop=noteScroll.get(tree.dataset.list)||0;
+  const reader=root.querySelector('.note-view[data-note-id]');
+  if (reader) reader.parentElement.scrollTop=noteScroll.get('note:'+reader.dataset.noteId)||0;
 }
 function notesPane(){                                    // 컴퓨터 오른쪽 내용 패널
   const db = ui.dbSel && dbById(ui.dbSel);
@@ -5860,7 +5898,7 @@ function notesPane(){                                    // 컴퓨터 오른쪽 
         <button class="icon-btn ${sel.pinned?'star-on':''}" data-act="pin-note" data-id="${sel.id}" title="${sel.pinned?'고정 해제':'고정'}">${ICON.pin}</button>
         <button class="icon-btn" data-act="dup-note" data-id="${sel.id}" title="복제">${ICON.copy}</button>
         <button class="btn sm btn-ic" data-act="edit-note" data-id="${sel.id}">${ICON.edit}편집</button></div></div>
-    <div class="note-view">${noteCardFull(sel)}</div></div>`;
+    <div class="note-view" data-note-id="${esc(sel.id)}">${noteCardFull(sel)}</div></div>`;
 }
 function viewNotes(){
   const panel = ui.notesTrash ? trashPanel() : treePanel();
@@ -6812,8 +6850,14 @@ document.addEventListener('keydown', e => {
   }
   if (e.code === 'Slash' && e.shiftKey){ e.preventDefault(); openHelp(); return; }
   if (e.shiftKey) return;
+  const tab = TABS.find(({key}) => e.code==='Digit'+key || (e.code==='Numpad'+key && e.key===key));
+  if (tab){
+    e.preventDefault();
+    if (tab.view==='projects') enterProject('');
+    else goView(tab.view);
+    return;
+  }
   const act = {
-    Digit1:() => goView('month'), Digit2:() => goView('facility'), Digit3:() => goView('notes'), Digit4:() => goView('settings'), Digit5:() => goView('contacts'), Digit6:() => enterProject(''),
     KeyM:() => openNote(null),       // 새 메모
     ArrowLeft:() => stepPeriod(-1), ArrowRight:() => stepPeriod(1),
     BracketLeft:() => toggleSide(),
