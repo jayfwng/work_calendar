@@ -1177,6 +1177,12 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .ct-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
 .ct-form label{font-size:14px;font-weight:600;min-width:0}
 .ct-form .inp{margin-top:6px;font-weight:400}
+.ct-company{min-width:0;position:relative}
+.ct-company label{display:block}
+#ct-companies{position:absolute;z-index:3;top:calc(100% + 4px);left:0;right:0;max-height:170px;overflow:auto;overscroll-behavior:contain;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px #102b3924}
+#ct-companies [role=option]{padding:10px 11px;border-radius:7px;cursor:pointer;overflow-wrap:anywhere}
+#ct-companies [role=option]:hover,#ct-companies [aria-selected=true]{color:var(--accent);background:var(--accent-weak)}
+.ct-form.ct-bid #ct-companies{max-height:94px}
 .ct-wide{grid-column:1/-1}
 .ct-field{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:12px}
 .ct-select{width:100%;padding:12px 14px;gap:9px;border-radius:12px}
@@ -1652,7 +1658,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.52';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.53';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1792,7 +1798,7 @@ function workDetails(e){
   if (e.eventType==='bid'){
     const rows=eventContactIds(e).map(id=>{
       const c=contactById(id);
-      return `<div class="bid-line"><strong>${esc(c?.company||'삭제된 연락처')}</strong><span>${esc(c?.name||'미지정')}</span></div>`;
+      return `<div class="bid-line"><strong>${esc(c?.company||'삭제된 연락처')}</strong><span>${esc(contactPerson(c)||'미지정')}</span></div>`;
     }).join('');
     return `<div class="sub-h">입찰 참여 업체</div>${rows}`;
   }
@@ -1809,7 +1815,7 @@ function bidRows(d){
       const id=d.bidContacts?.[i],c=contactById(id);
       return `<button class="bid-line" data-act="ct-choose" data-slot="${i}" type="button">
         <strong>${c?`<span class="ct-icon" aria-hidden="true">${esc(Array.from(c.company)[0])}</span>${esc(c.company)}`:id?'삭제된 연락처':ICON.plus+'업체 선택'}</strong>
-        <span>${c?esc(c.name||'미지정'):'—'}</span>${ICON.down}</button>`;
+        <span>${c?esc(contactPerson(c)||'미지정'):'—'}</span>${ICON.down}</button>`;
     }).join('')}</section>`;
 }
 function amountBreakdown(d){
@@ -1848,9 +1854,9 @@ function setEventType(d,type){
   if (d.eventType==='bid' && type!=='bid' && !d.contactId) d.contactId=d.bidContacts.find(Boolean)||'';
   d.eventType=type;
 }
+const companyKey=v=>v.replace(/\s/g,'').toLowerCase();
 function bidDuplicate(d,slot,company){
-  const key=v=>v.trim().replace(/\s/g,'').toLowerCase();
-  return d.bidContacts.some((id,i)=>i!==slot && id && key(contactById(id)?.company||'')===key(company));
+  return d.bidContacts.some((id,i)=>i!==slot && id && companyKey(contactById(id)?.company||'')===companyKey(company));
 }
 function normalize(s){
   const d = defaultState();
@@ -1906,7 +1912,7 @@ function normalize(s){
     labels: (Array.isArray(s.labels) ? s.labels : []).filter(l => l && /^#[0-9a-f]{6}$/i.test(l.color)).map(l => ({
       id: 'lb-' + l.color.slice(1).toLowerCase(), color: l.color.toLowerCase(), name: String(l.name||'').slice(0, 30), updatedAt: +l.updatedAt||0 })),
     contacts: (Array.isArray(s.contacts) ? s.contacts : []).filter(c=>c && typeof c.id==='string' && /^ct-[a-z0-9-]+$/i.test(c.id) && c.company).map(c=>({
-      id:c.id, company:String(c.company), name:String(c.name||''), phone:String(c.phone||''), email:String(c.email||'').trim(), work:String(c.work||''), memo:String(c.memo||''), updatedAt:+c.updatedAt||0
+      id:c.id, company:String(c.company), name:String(c.name||''), jobTitle:String(c.jobTitle||''), phone:String(c.phone||''), email:String(c.email||'').trim(), work:String(c.work||''), memo:String(c.memo||''), updatedAt:+c.updatedAt||0
     })),
     reports: (Array.isArray(s.reports) ? s.reports : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r => ({
       id:'rp-' + r.date, date:r.date, raw:String(r.raw||''), updatedAt:+r.updatedAt||0,
@@ -2849,7 +2855,7 @@ function openMailPicker(ids=[]){
 function mailPicker(){
   return `${settingsHeader('이메일 주소 복사')}
     <div class="mail-box">
-      <input id="mail-search" class="inp" type="search" placeholder="업체명, 담당자, 설비, 이메일 검색" aria-label="받는 사람 검색">
+      <input id="mail-search" class="inp" type="search" placeholder="업체명, 이름, 직함, 설비, 이메일 검색" aria-label="받는 사람 검색">
       <div class="mail-controls"><button class="btn sm" data-act="mail-all">검색 결과 전체 선택</button>
       <button class="btn sm" data-act="mail-none">선택 해제</button></div>
       <div id="mail-results" class="panel"></div>
@@ -2887,11 +2893,12 @@ function refreshMail(redraw=false){
 // 엑셀 파일도 클립보드 표와 같은 열 매핑·중복 검사 과정을 거친다.
 const IMPORT_COLUMNS=[
   ['company','업체명','업체|회사|회사명|상호|상호명|협력사|협력업체|거래처명|company'],
-  ['name','담당자','담당|담당자명|이름|성명|담당자성명|name'],
+  ['name','이름','담당|담당자|담당자명|성명|담당자성명|담당자이름|name'],
+  ['jobTitle','직함','직급|직위|직책|담당자직함|담당자직급|jobtitle|position|title'],
   ['phone','전화번호','연락처|전화|휴대폰|휴대전화|핸드폰|핸드폰번호|휴대폰번호|휴대전화번호|담당자연락처|tel|phone|mobile'],
   ['email','이메일','이메일주소|메일|메일주소|전자우편|email|mail|e메일'],
   ['work','담당 설비','설비|담당분야|분야|업종|종목|분류|공종|업무'],
-  ['memo','메모','비고|참고|특이사항|note']
+  ['memo','메모','비고|참고|특이사항|작업내용|작업내역|공사내용|공사내역|업무내용|관련업무|내용|note|memo']
 ];
 function openContactImport(){
   modal={type:'import-contacts',text:'',sheets:null};
@@ -2906,8 +2913,8 @@ function contactImporter(){
       <input type="file" class="inp" id="im-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       <div class="hint">.xlsx 파일은 이 기기에서 읽습니다. 시트와 열을 확인한 뒤 등록할 수 있어요.</div>
       <label for="im-paste">또는 엑셀에서 복사한 표 붙여넣기</label>
-      <textarea class="inp" id="im-paste" rows="6" placeholder="업체명　담당자　전화번호　이메일　담당 설비　메모">${esc(m.text)}</textarea>
-      <div class="hint">한 줄에 한 명씩 입력하세요. 업체명과 담당자·전화번호·이메일 중 하나 이상이 필요합니다. 첫 줄에 열 이름을 포함하면 자동으로 연결합니다.</div>
+      <textarea class="inp" id="im-paste" rows="6" placeholder="업체명　이름　직함　전화번호　이메일　담당 설비　메모">${esc(m.text)}</textarea>
+      <div class="hint">한 줄에 한 명씩 입력하세요. 업체명은 필수이며 이름·전화번호·이메일 중 하나 이상이 필요합니다. 첫 줄에 열 이름을 포함하면 자동으로 연결합니다. 직함이 있는 6열 표는 마지막 열을 메모로 연결합니다.</div>
       <div id="im-message" role="status"></div>
     </div><div class="actions"><button class="btn" data-act="close">취소</button><span class="spacer"></span><button class="btn primary" data-act="import-preview">붙여넣기 미리보기</button></div>`;
   const sheet=m.sheets[m.sheet], first=sheet.data[0]||[];
@@ -2943,8 +2950,8 @@ function parseClipboard(text){
 function previewPaste(){
   if (modal.loading) return;
   const m=modal;
-  m.text=document.getElementById('im-paste').value.trimEnd();
-  if (!m.text) return toast('엑셀 표를 먼저 붙여넣어 주세요');
+  m.text=document.getElementById('im-paste').value.replace(/[\r\n]+$/,'');
+  if (!m.text.trim()) return toast('엑셀 표를 먼저 붙여넣어 주세요');
   try {
     m.sheets=[{sheet:'붙여넣기',data:parseClipboard(m.text)}];
     selectImportSheet(0);
@@ -2958,7 +2965,18 @@ function selectImportSheet(i){
   const headers=(rows[0]||[]).map(v=>String(v??'').toLowerCase().replace(/[\s._*()-]/g,''));
   const guesses=IMPORT_COLUMNS.map(([,label,other])=>headers.findIndex(h=>[label.replace(/ /g,''),...other.split('|')].includes(h)));
   m.header=guesses[0]>=0 || guesses.filter(x=>x>=0).length>=2;
-  m.map=Object.fromEntries(IMPORT_COLUMNS.map(([k],j)=>[k,m.header?guesses[j]:j<m.width?j:-1]));
+  // 머리글 없는 6열 표는 직함 유무로 구분한다. 직함이 있으면 마지막 열은 작업 메모다.
+  const hasTitle=m.width>=7 || rows.some(r=>/[가-힣a-z]/i.test(r[2]??'') ||
+    /@/.test(r[4]??'') || validPhone(String(r[3]??'')));
+  const fields=IMPORT_COLUMNS.map(([key])=>key).filter(key=>{
+    if (key==='jobTitle') return hasTitle;
+    if (key==='work') return !hasTitle || m.width>=7;
+    return true;
+  });
+  m.map=Object.fromEntries(IMPORT_COLUMNS.map(([key],j)=>{
+    const col=m.header?guesses[j]:fields.indexOf(key);
+    return [key,col<m.width?col:-1];
+  }));
   renderModal();
 }
 async function changeImport(t){
@@ -2999,6 +3017,7 @@ function scanImport(m){
     if ((!i && m.header) || !r.some(v=>String(v??'').trim())) return;
     const c=Object.fromEntries(IMPORT_COLUMNS.map(([k])=>[k,String(r[m.map[k]]??'').trim()]));
     if (typeof r[m.map.phone]==='number' && /^1[016789]\d{7,8}$/.test(c.phone)) c.phone='0'+c.phone;
+    c.phone=formatPhone(c.phone);
     let reason='';
     if (!c.company) reason='업체명 누락';
     else if (!c.name && !c.phone && !c.email) reason='담당자·연락처 누락';
@@ -3041,7 +3060,8 @@ function commitContacts(){
 
 /* ---------- 업체 연락처와 일정 담당자 ---------- */
 const contactById = id => id && state.contacts.find(c => c.id === id);
-const contactName = c => [c.company,c.name].filter(Boolean).join(' · ');
+const contactPerson = c => [c?.name,c?.jobTitle].filter(Boolean).join(' ');
+const contactName = c => [c.company,contactPerson(c)].filter(Boolean).join(' · ');
 const phoneDigits = s => s.replace(/\D/g,'');
 const validPhone = s => /^\+?[\d()\s.-]+$/.test(s) && phoneDigits(s).length>=3;
 function contactPhone(c){
@@ -3053,7 +3073,7 @@ function contactPhone(c){
 function matchingContacts(query,work=''){
   const q = query.trim().toLowerCase().replace(/\s/g,'');
   return state.contacts.filter(c => (!work || c.work===work) && (!q ||
-    [c.company+c.name,c.work,c.phone,c.email||''].some(v=>v.toLowerCase().replace(/\s/g,'').includes(q)) ||
+    [c.company+contactPerson(c),c.work,c.phone,c.email||''].some(v=>v.toLowerCase().replace(/\s/g,'').includes(q)) ||
     (/^[+\d()-]+$/.test(q) && phoneDigits(q) && phoneDigits(c.phone).includes(phoneDigits(q)))))
     .sort((a,b)=>contactName(a).localeCompare(contactName(b),'ko'));
 }
@@ -3066,11 +3086,11 @@ function contactRows(query,work,picker=false){
   return rows.map(c=>{
     const id = esc(c.id);
     const title = `<span class="ct-icon">${esc(Array.from(c.company)[0])}</span>
-      <span class="ct-name"><strong>${esc(c.company)}</strong><span>${esc(c.name || (c.phone?'대표 번호':'대표 이메일'))}${c.work ? `<em>${esc(c.work)}</em>` : ''}</span></span>`;
+      <span class="ct-name"><strong>${esc(c.company)}</strong><span>${esc(contactPerson(c) || (c.phone?'대표 번호':'대표 이메일'))}${c.work ? `<em>${esc(c.work)}</em>` : ''}</span></span>`;
     if (picker && modal.slot!=null){
       const d=modal.parent.draft;
       return `<button class="ct-pick" data-act="ct-assign" data-id="${id}" aria-pressed="${d.bidContacts[modal.slot]===c.id}" ${bidDuplicate(d,modal.slot,c.company)?'disabled':''}>
-        <span class="ct-icon">${esc(Array.from(c.company)[0])}</span><strong>${esc(c.company)}</strong><span>${esc(c.name||'미지정')}</span></button>`;
+        <span class="ct-icon">${esc(Array.from(c.company)[0])}</span><strong>${esc(c.company)}</strong><span>${esc(contactPerson(c)||'미지정')}</span></button>`;
     }
     if (picker) return `<button class="ct-pick" data-act="ct-assign" data-id="${id}" aria-pressed="${modal.parent.draft.contactId===c.id}">${title}<span>${esc(c.phone)}</span></button>`;
     const n = counts.get(c.id) || 0;
@@ -3088,7 +3108,7 @@ function contactRows(query,work,picker=false){
   }).join('');
 }
 function contactSearch(value,bid=false){
-  return `<input class="inp" type="search" data-ct-query value="${esc(value)}" aria-label="연락처 검색" placeholder="${bid?'업체명, 담당자 검색':'업체명, 담당자, 설비, 전화번호, 이메일 검색'}">`;
+  return `<input class="inp" type="search" data-ct-query value="${esc(value)}" aria-label="연락처 검색" placeholder="${bid?'업체명, 이름, 직함 검색':'업체명, 이름, 직함, 설비, 전화번호, 이메일 검색'}">`;
 }
 function viewContacts(){
   const works = [...new Set(state.contacts.map(c=>c.work).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
@@ -3120,20 +3140,127 @@ function contactPicker(){
     <div id="ct-picks">${contactRows(modal.query,'',true)}</div>
     ${bid && modal.parent.draft.bidContacts[modal.slot]?'<div class="actions"><button class="btn" data-act="ct-unlink">이 업체 연결 해제</button></div>':''}`;
 }
+// 국제번호와 별도 형식으로 작성한 번호는 보존한다.
+function formatPhone(raw){
+  if (!/^[\d -]+$/.test(raw)) return raw;
+  const digits=phoneDigits(raw);
+  if (/^1[568]\d{3,6}$/.test(digits)) return digits.slice(0,4)+'-'+digits.slice(4);
+  if (!/^0[1-9]/.test(digits)) return raw;
+  const prefix=digits.startsWith('02') ? 2 : /^050\d{9}$/.test(digits) ? 4 : 3;
+  const local=digits.slice(prefix);
+  if (local.length>8) return raw;
+  const split=local.length===8 ? 4 : 3;
+  return [digits.slice(0,prefix), local.slice(0,split), local.slice(split)].filter(Boolean).join('-');
+}
+function bindPhoneInput(input){
+  // 하이픈 경계에서도 한 번에 숫자를 지울 수 있게 한다.
+  input.addEventListener('beforeinput',e=>{
+    const i=input.selectionStart;
+    if (i!==input.selectionEnd || e.isComposing) return;
+    if (e.inputType==='deleteContentBackward' && input.value[i-1]==='-' && i>1)
+      input.setSelectionRange(i-2,i);
+    if (e.inputType==='deleteContentForward' && input.value[i]==='-')
+      input.setSelectionRange(i,i+2);
+  });
+  input.addEventListener('input',e=>{
+    if (e.isComposing) return;
+    const raw=input.value, formatted=formatPhone(raw);
+    if (formatted===raw) return;
+    const count=phoneDigits(raw.slice(0,input.selectionStart)).length;
+    let caret=0, digits=0;
+    while (caret<formatted.length && digits<count) if (formatted[caret++]!=='-') digits++;
+    input.value=formatted;
+    input.setSelectionRange(caret,caret);
+  });
+}
+function companyField(company){
+  return `<div class="ct-company ct-wide">
+    <label for="ct-company">업체명 *</label>
+    <input class="inp" id="ct-company" data-f="company" value="${esc(company)}" required
+      placeholder="업체명 입력 또는 선택" autocomplete="off" role="combobox"
+      aria-autocomplete="list" aria-expanded="false" aria-controls="ct-companies">
+    <div id="ct-companies" role="listbox" aria-label="등록된 업체" hidden></div>
+  </div>`;
+}
+function bindCompanyPicker(root){
+  const input=root.querySelector('#ct-company'), list=root.querySelector('#ct-companies');
+  const companies=new Map();
+  for (const c of [...state.contacts].sort((a,b)=>b.updatedAt-a.updatedAt)){
+    const key=companyKey(c.company);
+    if (key && !companies.has(key)) companies.set(key,c.company.trim());
+  }
+  let active=-1;
+  function close(){
+    active=-1;
+    list.hidden=true;
+    input.setAttribute('aria-expanded','false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function show(){
+    close();
+    const query=companyKey(input.value);
+    const options=[];
+    for (const [key,company] of companies){
+      if (!key.includes(query)) continue;
+      options.push(`<div id="ct-option-${options.length}" role="option" aria-selected="false">${esc(company)}</div>`);
+    }
+    list.innerHTML=options.join('');
+    if (!options.length) return;
+    list.hidden=false;
+    list.scrollTop=0;
+    input.setAttribute('aria-expanded','true');
+  }
+  function choose(option){
+    input.value=option.textContent;
+    modal.draft.company=input.value;
+    close();
+    root.querySelector('[data-f=name]').focus();
+  }
+  input.addEventListener('focus',()=>{ if (!input.value) show(); });
+  input.addEventListener('click',()=>{ if (list.hidden) show(); });
+  input.addEventListener('input',show);
+  input.addEventListener('blur',close);
+  list.addEventListener('mousedown',e=>e.preventDefault());
+  list.addEventListener('click',e=>{
+    const option=e.target.closest('[role=option]');
+    if (option) choose(option);
+  });
+  input.addEventListener('keydown',e=>{
+    if (e.isComposing || e.keyCode===229 || e.ctrlKey || e.metaKey || e.altKey) return;
+    const arrow=e.key==='ArrowDown' || e.key==='ArrowUp';
+    if (arrow && list.hidden) show();
+    if (list.hidden) return;
+    if (arrow){
+      const items=list.children;
+      if (active>=0) items[active].setAttribute('aria-selected','false');
+      active=e.key==='ArrowDown' ? (active+1)%items.length : (active<=0?items.length:active)-1;
+      items[active].setAttribute('aria-selected','true');
+      input.setAttribute('aria-activedescendant',items[active].id);
+      items[active].scrollIntoView({block:'nearest'});
+    } else if (e.key==='Enter' && active>=0) choose(list.children[active]);
+    else if (e.key==='Escape') close();
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+}
 function contactForm(){
   const d=modal.draft;
-  if (modal.parent?.slot!=null) return `${settingsHeader('입찰 참여 업체 직접 입력')}
-    <div class="ct-form"><label>업체명<input class="inp" data-f="company" value="${esc(d.company)}" required></label>
-    <label>담당자<input class="inp" data-f="name" value="${esc(d.name)}" required></label></div>
+  const bid=modal.parent?.slot!=null;
+  const personFields=`${companyField(d.company)}
+    <label>이름${bid?' *':''}<input class="inp" data-f="name" value="${esc(d.name)}" placeholder="담당자 이름" ${bid?'required':''}></label>
+    <label>직함<input class="inp" data-f="jobTitle" value="${esc(d.jobTitle)}" placeholder="예) 과장, 소장"></label>`;
+  if (bid) return `${settingsHeader('입찰 참여 업체 직접 입력')}
+    <div class="ct-form ct-bid">${personFields}</div>
     <div class="hint">업체 연락처에도 저장됩니다.</div>
     <div class="actions"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="ct-save">저장 후 선택</button></div>`;
   return `${settingsHeader(modal.isNew ? '업체 연락처 추가' : '업체 연락처 수정')}
     <div class="ct-form">
-    ${[['company','업체명 *','예) 중앙설비'],['name','담당자','이름 또는 직함'],['phone','전화번호','대표 번호 또는 휴대전화'],['email','이메일','name@example.com'],['work','담당 설비','예) 승강기, 냉난방']].map(([key,label,hint])=>`
-      <label>${label}<input class="inp" type="${key==='phone'?'tel':key==='email'?'email':'text'}" data-f="${key}" value="${esc(d[key])}" placeholder="${hint}" ${key==='company'?'required':''}></label>`).join('')}
+    ${personFields}
+    ${[['phone','전화번호','대표 번호 또는 휴대전화'],['email','이메일','name@example.com'],['work','담당 설비','예) 승강기, 냉난방']].map(([key,label,hint])=>`
+      <label class="${key==='work'?'ct-wide':''}">${label}<input class="inp" type="${key==='phone'?'tel':key==='email'?'email':'text'}" data-f="${key}" value="${esc(d[key])}" placeholder="${hint}"></label>`).join('')}
     <label class="ct-wide">메모<textarea class="inp" data-f="memo" rows="3" placeholder="방문 가능 시간, 내선번호 등">${esc(d.memo)}</textarea></label>
     </div>
-    <div class="hint">담당자, 전화번호, 이메일 중 하나 이상 입력하세요.</div>
+    <div class="hint">이름, 전화번호, 이메일 중 하나 이상 입력하세요.</div>
     <div class="actions">${modal.isNew?'':'<button class="btn danger" data-act="ct-delete">삭제</button>'}
       <span class="spacer"></span><button class="btn" data-act="close">취소</button>
       <button class="btn primary" data-act="ct-save">${modal.parent?'저장 후 선택':'저장'}</button></div>`;
@@ -3151,7 +3278,7 @@ function contactHistory(){
 }
 function openContact(id){
   const existing = contactById(id);
-  const draft = existing ? {...existing} : {id:'ct-'+uid(),company:'',name:'',work:'',phone:'',email:'',memo:''};
+  const draft = existing ? {...existing} : {id:'ct-'+uid(),company:'',name:'',jobTitle:'',work:'',phone:'',email:'',memo:''};
   modal = {type:'contact',draft,isNew:!existing,parent:modal?.type==='contact-picker'?modal:null};
   pushModalState(); renderModal(); document.querySelector('.ct-form input').focus();
 }
@@ -3171,7 +3298,7 @@ function assignContact(id){
 }
 function saveContact(remove=false){
   const d=modal.draft;
-  const c={id:d.id,company:d.company.trim(),name:d.name.trim(),phone:d.phone.trim(),email:(d.email||'').trim(),work:d.work.trim(),memo:d.memo.trim()};
+  const c={id:d.id,company:d.company.trim(),name:d.name.trim(),jobTitle:d.jobTitle.trim(),phone:formatPhone(d.phone.trim()),email:(d.email||'').trim(),work:d.work.trim(),memo:d.memo.trim()};
   const old = contactById(c.id);
   if (!modal.isNew && (!old || old.updatedAt!==d.updatedAt)) return toast('다른 기기에서 수정된 연락처입니다. 다시 열어 주세요.');
   if (remove){
@@ -3182,12 +3309,15 @@ function saveContact(remove=false){
     if (!c.company) return warn('company','업체명을 입력해 주세요');
     if (modal.parent?.slot!=null){
       const {parent,slot}=modal.parent;
-      if (!c.name) return warn('name','담당자를 입력해 주세요');
+      if (!c.name) return warn('name','담당자 이름을 입력해 주세요');
       if (bidDuplicate(parent.draft,slot,c.company)) return warn('company','이미 참여한 업체입니다');
       const existing=state.contacts.find(x=>x.company===c.company && x.name===c.name);
-      if (existing){ modal=modal.parent; assignContact(existing.id); return; }
+      if (existing){
+        if (c.jobTitle && c.jobTitle!==existing.jobTitle) return warn('jobTitle','같은 이름의 담당자가 있습니다. 업체 연락처에서 직함을 수정해 주세요.');
+        modal=modal.parent; assignContact(existing.id); return;
+      }
     }
-    if (!c.name && !c.phone && !c.email) return warn('name','담당자, 전화번호, 이메일 중 하나를 입력해 주세요');
+    if (!c.name && !c.phone && !c.email) return warn('name','이름, 전화번호, 이메일 중 하나를 입력해 주세요');
     if (c.email && !validMail(c.email)) return warn('email','이메일 주소를 확인해 주세요');
     if (c.phone && !validPhone(c.phone)) return warn('phone','전화번호를 확인해 주세요. 내선번호는 메모에 입력하세요.');
     if (state.contacts.some(x=>x.id!==c.id && x.company===c.company && x.name===c.name && phoneDigits(x.phone)===phoneDigits(c.phone) && x.work===c.work && x.email?.toLowerCase()===c.email.toLowerCase()))
@@ -3433,7 +3563,7 @@ function findEvents(){
     if (status === 'late' && !isLate(e)) return false;
     if (status === 'done' && !e.done || status === 'open' && e.done) return false;
     const owners=eventContactIds(e).map(contactById).filter(Boolean);
-    return !q || [e.title,e.memo,eventCategory(e),EVENT_TYPES[e.eventType]||'',...owners.flatMap(c=>[c.company,c.name,c.phone,c.work]),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
+    return !q || [e.title,e.memo,eventCategory(e),EVENT_TYPES[e.eventType]||'',...owners.flatMap(c=>[c.company,contactPerson(c),c.phone,c.work]),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
       .some(v=>String(v).toLowerCase().includes(q));
   }).sort(status === 'late' ? (a,b)=>lastDay(a).localeCompare(lastDay(b)) : (a,b)=>b.date.localeCompare(a.date));
   const matches = document.getElementById('matches');
@@ -3701,6 +3831,11 @@ function renderModal(){
   const keepCm = cmView && modal.type === 'note' && cmView.dom.isConnected ? cmView.dom : null;
   if (keepCm) keepCm.remove();                               // 다시 그려도 편집 중인 내용·커서·되돌리기 유지
   root.innerHTML = `<div class="backdrop ${inline?'inline-pane':''} ${full?'fullpage':''}" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+  if (modal.type==='contact'){
+    bindCompanyPicker(root);
+    const phone=root.querySelector('[data-f=phone]');
+    if (phone) bindPhoneInput(phone);
+  }
   if (modal.type==='note-view') restoreNoteScroll(root);
   if (modal.type === 'event' && previousSheet){
     root.querySelector('.sheet').scrollTop = previousScroll;
