@@ -1577,6 +1577,17 @@ button.bid-line:hover{background:var(--accent-weak)}
 .pj-defaults{font-size:14px;border-radius:11px;padding:14px;background:var(--bg);line-height:1.7}
 .pj-defaults p{margin:5px 0 8px}
 .pj-defaults b,.mail-controls strong,.im-count b{color:var(--accent)}
+/* 계약일과 업체가 협의한 공사일은 각각 다른 단계의 날짜다. */
+.pj-work-plan{border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
+.pj-work-plan header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 4px;color:var(--accent);overflow-wrap:anywhere}
+.pj-work-plan header button{flex:none}
+.pj-work-plan .hint{margin:0 0 10px}
+.pj-work-plan .pj-work-dates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pj-work-dates .field{margin-top:0}
+.pj-work-dates input{max-width:100%}
+@media(max-width:620px){
+  .pj-work-plan .pj-work-dates{grid-template-columns:1fr;gap:0}
+}
 /* 메일 수신자와 엑셀 등록 */
 .ct-top,.ct-actions,.mail-controls,.im-intro{flex-wrap:wrap}
 .ct-mail{display:flex;align-items:center;gap:6px;grid-column:1/-1;justify-self:start;max-width:100%;overflow-wrap:anywhere;padding:0 0 0 58px;font-size:14px}
@@ -1658,7 +1669,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.53';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.54';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -2579,6 +2590,9 @@ function createStage(p,index,[name,type='normal',docs=[]]){
     date:'',time:'',memo:'',color:'#076a58',category:'공사',priority:'normal',templateId:'',done:false,
     tasks:[],items:docs.map(mkItem),...eventWorkFields({eventType:type})};
 }
+function workStages(projectId){
+  return projectSteps(projectId).filter(e=>e.eventType==='work' && !e.skipped);
+}
 function projectInfo(p){
   const steps=projectSteps(p.id), active=steps.filter(e=>!e.skipped);
   const current=active.find(e=>!e.done), count=active.length, done=active.filter(e=>e.done).length;
@@ -2661,6 +2675,8 @@ function stageDetails(e,i,n){
     </div>
     ${c?`<div class="ct-tag">${ICON.contacts}${esc(contactName(c))}</div>`:''}
     ${workDetails(e)}
+    ${e.eventType==='contract' && !e.skipped ? workStages(e.projectId).map(work=>
+      `<button class="pj-link" data-act="pj-stage" data-id="${esc(work.id)}">${ICON.month}${esc(work.stageName)} 일정 · ${work.date?stageDate(work):'협의 후 날짜 입력'}${ICON.right}</button>`).join('') : ''}
     ${e.eventType==='bid'&&hasWorkDetails(e)?`<button class="pj-link" data-act="mail-open" data-id="${id}">${ICON.copy}참여 업체 이메일 복사</button>`:''}
     ${e.eventType==='bid'&&!hasWorkDetails(e)?'<p class="note">업체명과 담당자를 최대 3개사까지 등록할 수 있습니다.</p>':''}
     ${sublist(e,'items','필요 서류')}
@@ -2679,14 +2695,27 @@ function projectForm(){
   return `${settingsHeader(isNew?'새 공사':'공사 편집')}
     <div class="pj-form">
       <label class="field">공사명<input class="inp" data-f="title" value="${esc(d.title)}" placeholder="예) N1 냉난방기 교체 공사" required></label>
-      ${isNew?`<label class="field">공사 예정일 <small>선택</small><input class="inp" type="date" data-f="workDate" value="${d.workDate}"></label>
-      <p class="hint">공사 단계에만 적용됩니다. 다른 단계의 날짜는 등록 후 정할 수 있어요.</p>`:''}
       <label class="field">공통 메모<textarea class="inp" rows="2" data-f="memo" placeholder="위치, 작업 범위 등">${esc(d.memo)}</textarea></label>
       ${isNew?`<div class="pj-defaults"><b>기본 9단계</b><p>${PROJECT_STEPS.map(([name])=>name).join(' → ')}</p>
-      <span>단계 순서와 예시 서류 목록은 공사별로 수정할 수 있어요.</span></div>`:''}
+      <span>공사일은 계약 단계에서 업체와 협의한 뒤 입력하세요.</span></div>`:''}
     </div>
     <div class="actions">${isNew?'':'<button class="btn danger" data-act="pj-delete">공사 삭제</button>'}
     <span class="spacer"></span><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="pj-save">${isNew?'공사 등록':'저장'}</button></div>`;
+}
+function contractWorkFields(d){
+  if (d.eventType!=='contract' || d.skipped) return '';
+  return d.workDates.map((work,i)=>`
+    <section class="event-section pj-work-plan" data-work-index="${i}">
+      <header><strong>${esc(work.stageName)} 일정</strong>
+        <button type="button" class="btn sm" data-act="pj-unschedule" ${work.date||work.time||work.end?'':'hidden'}>미정으로 변경</button>
+      </header>
+      <p class="hint">업체와 협의한 날짜를 입력하면 공사 단계와 월별 일정에 반영됩니다. 미정이면 비워 두세요.</p>
+      <div class="pj-work-dates">
+        <label class="field"><span class="label">공사 시작일</span><input class="inp" type="date" data-work="date" value="${esc(work.date)}"></label>
+        <label class="field"><span class="label">시작 시간</span><input class="inp" type="time" data-work="time" value="${esc(work.time)}"></label>
+        <label class="field"><span class="label">공사 종료일 <small>여러 날</small></span><input class="inp" type="date" data-work="end" value="${esc(work.end)}" min="${esc(work.date)}"></label>
+      </div>
+    </section>`).join('');
 }
 function stageForm(){
   const {draft:d,isNew}=modal;
@@ -2698,12 +2727,13 @@ function stageForm(){
       ${isNew?typeButtons(d):''}
       <div class="event-section">
         <div class="two">
-          <label class="field"><span class="label">시작일 <small>미정이면 비워 두세요</small></span><input class="inp" type="date" data-f="date" value="${esc(d.date)}"></label>
+          <label class="field"><span class="label">${d.eventType==='contract'?'계약일':'시작일'} <small>미정이면 비워 두세요</small></span><input class="inp" type="date" data-f="date" value="${esc(d.date)}"></label>
           <label class="field"><span class="label">시간</span><input class="inp" type="time" data-f="time" value="${esc(d.time)}"></label>
         </div>
-        <label class="field"><span class="label">종료일 <small>여러 날일 때만 선택</small></span><input class="inp" type="date" data-f="end" value="${esc(d.end||'')}" min="${esc(d.date)}"></label>
+        <label class="field"><span class="label">${d.eventType==='contract'?'계약 종료일':'종료일'} <small>여러 날일 때만 선택</small></span><input class="inp" type="date" data-f="end" value="${esc(d.end||'')}" min="${esc(d.date)}"></label>
       </div>
       ${workFields(d)}
+      ${contractWorkFields(d)}
       <div class="event-section">${listEditor('items','필요 서류',d.items)}
       <label class="field"><span class="label">메모</span><textarea class="inp" rows="3" data-f="memo" placeholder="요청 사항, 진행 내용 등">${esc(d.memo)}</textarea></label></div>
     </section>
@@ -2715,12 +2745,17 @@ function enterProject(id,stage=''){
   if (stage) document.querySelector('.pj-row[aria-expanded=true]')?.scrollIntoView({block:'nearest'});
 }
 function editProject(p){
-  modal={type:'project',isNew:!p,draft:p?{...p}:{id:'pj-'+uid(),title:'',memo:'',workDate:''}};
+  modal={type:'project',isNew:!p,draft:p?{...p}:{id:'pj-'+uid(),title:'',memo:''}};
   pushModalState(); renderModal(); document.querySelector('.pj-form input').focus();
 }
 function editStage(e,p){
   if (!p) return toast('공사를 찾을 수 없어요');
   const draft=e?JSON.parse(JSON.stringify(e)):createStage(p,projectSteps(p.id).length,['']);
+  // 계약 창에서 편집할 날짜만 복사한다. 저장 전에는 실제 공사 일정을 바꾸지 않는다.
+  if (!e || e.eventType==='contract'){
+    draft.workDates=workStages(p.id).map(({id,stageName,date,time,end='',updatedAt})=>
+      ({id,stageName,date,time,end,updatedAt}));
+  }
   modal={type:'event',stage:true,isNew:!e,draft};
   pushModalState(); renderModal();
   if (!e) document.querySelector('[data-f=stageName]').focus();
@@ -2743,11 +2778,7 @@ function saveProject(){
     } else {
       const p={id:d.id,title,memo:d.memo.trim()};
       state.projects.push(p);
-      PROJECT_STEPS.forEach((def,i)=>{
-        const stage=createStage(p,i,def);
-        if (def[1]==='work') stage.date=d.workDate;
-        state.events.push(stage);
-      });
+      PROJECT_STEPS.forEach((def,i)=>state.events.push(createStage(p,i,def)));
     }
   });
   if (!ok) return;
@@ -2762,6 +2793,25 @@ function saveStage(){
   if (!name){ document.querySelector('[data-f=stageName]').focus(); return toast('단계명을 입력해 주세요'); }
   if (!d.date && (d.time || d.end)) return toast('시간 또는 종료일을 쓰려면 시작일을 선택해 주세요');
   if (d.end && d.end<d.date) return toast('종료일이 시작일보다 빠릅니다');
+  const changes=[];
+  if (d.eventType==='contract' && !d.skipped){
+    const original=JSON.parse(modal.orig).workDates;
+    for (const [i,plan] of d.workDates.entries()){
+      const {date,time,end}=plan, before=original[i];
+      if (date===before.date && time===before.time && end===before.end) continue;
+      const work=state.events.find(x=>x.id===plan.id && x.projectId===p.id && x.eventType==='work');
+      if (!work || work.skipped || work.updatedAt!==plan.updatedAt) return toast('공사 일정이 바뀌었습니다. 계약 단계를 다시 열어 주세요.');
+      if (!date && (time || end)){
+        document.querySelector(`[data-work-index="${i}"] [data-work=date]`).focus();
+        return toast('공사 시작일을 입력하거나 미정으로 변경해 주세요');
+      }
+      if (end && end<date){
+        document.querySelector(`[data-work-index="${i}"] [data-work=end]`).focus();
+        return toast('공사 종료일이 시작일보다 빠릅니다');
+      }
+      changes.push({work,date,time,end});
+    }
+  }
   const items=cleanList(d.items);
   if (modal.pending?.items?.trim()) items.push(mkItem(modal.pending.items.trim()));
   const stage=normalize({events:[{...d,title:projectTitle(p,name),stageName:name,items}]}).events[0];
@@ -2771,12 +2821,19 @@ function saveStage(){
   if (!updateProject(()=>{
     if (old) state.events[state.events.indexOf(old)]=stage;
     else state.events.push(stage);
+    for (const {work,date,time,end} of changes){
+      if (work.date!==date) delete work.order;
+      work.date=date;
+      work.time=time;
+      if (end && end>date) work.end=end;
+      else delete work.end;
+    }
   })) return;
   closeModal();
   if (ui.view==='projects') ui.stage=d.id;
   render();
   if (ui.view==='projects') document.querySelector('.pj-row[aria-expanded=true]')?.scrollIntoView({block:'nearest'});
-  toast('단계를 저장했어요');
+  toast(changes.length?'계약과 공사 일정을 저장했어요':'단계를 저장했어요');
 }
 function projectAction(act,id,el){
   const p=projectById(id), e=state.events.find(x=>x.id===id && x.projectId);
@@ -2791,6 +2848,11 @@ function projectAction(act,id,el){
       if (draftDirty() && !confirm(DISCARD_Q)) return;
       const stage=modal.isNew?'':modal.draft.id;
       closeModal(); return enterProject(id,stage);
+    }
+    case 'pj-unschedule': {
+      const index=el.closest('[data-work-index]').dataset.workIndex;
+      Object.assign(modal.draft.workDates[index],{date:'',time:'',end:''});
+      return renderModal();
     }
     case 'pj-save': return saveProject();
     case 'pj-add': return editStage(null,p);
@@ -3128,7 +3190,7 @@ function viewContacts(){
 function contactField(d){
   const c = contactById(d.contactId);
   return `<div class="ct-field">
-    <button class="ct-select" type="button" data-act="ct-choose">${ICON.contacts}<b>담당자</b>
+    <button class="ct-select" type="button" data-act="ct-choose">${ICON.contacts}<b>${d.projectId && d.eventType==='contract'?'계약 업체':'담당자'}</b>
       <span>${c ? esc(contactName(c)) : d.contactId ? '삭제된 연락처' : '업체 연락처 선택'}</span>${ICON.down}</button>
     ${d.contactId ? `<div class="ct-selected">${c ? contactPhone(c) : ''}<button class="btn sm" data-act="ct-unlink">연결 해제</button></div>` : ''}
   </div>`;
@@ -5680,6 +5742,14 @@ document.addEventListener('input', e => {
     modal.pending[t.dataset.leNew] = t.value;
     return;
   }
+  if (modal.stage && t.dataset.work){
+    const section=t.closest('[data-work-index]');
+    const plan=modal.draft.workDates[section.dataset.workIndex];
+    plan[t.dataset.work]=t.value;
+    section.querySelector('[data-work=end]').min=plan.date;
+    section.querySelector('[data-act=pj-unschedule]').hidden=!(plan.date || plan.time || plan.end);
+    return;
+  }
   if (modal.type==='event' && t.dataset.f==='date'){
     const end = document.querySelector('[data-f=end]');
     if (end) end.min = t.value;
@@ -5725,7 +5795,7 @@ function eventKeys(e,t){
     return true;
   }
   if (e.key!=='Tab') return;
-  const primary = '#work-amount,[data-slot],[data-f],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]' + (state.contacts.length ? ',[data-act=ct-choose]' : '');
+  const primary = '#work-amount,[data-slot],[data-f],[data-work],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]' + (state.contacts.length ? ',[data-act=ct-choose]' : '');
   const fields = [...sheet.querySelectorAll('input,select,textarea,button')].filter(x=>!x.disabled && x.getClientRects().length);
   const order = fields.filter(x=>x.matches(primary)).concat(fields.filter(x=>!x.matches(primary+', [data-act=color]')));
   const i = order.indexOf(t);
