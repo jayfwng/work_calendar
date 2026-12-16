@@ -215,13 +215,6 @@ textarea.inp{min-height:70px;resize:vertical}
 .chipbtn{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:16px;padding:4px 11px;font-size:12px;cursor:pointer}
 .chipbtn:hover{background:var(--surface2)}
 .chipbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.swatches{display:flex;gap:8px;flex-wrap:wrap}
-.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer;padding:0}
-.sw.on{border-color:var(--text)}
-.sw{position:relative;display:inline-grid;place-items:center}
-.sw-add{background:var(--surface2);border:1px dashed var(--line);color:var(--muted);font-size:18px;font-weight:700;overflow:hidden}
-.sw-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
-.sw-del{position:absolute;top:-4px;right:-4px;width:15px;height:15px;border-radius:50%;background:var(--surface);border:1px solid var(--line);color:var(--text);font-size:11px;line-height:13px;display:grid;place-items:center}
 .le-row{display:flex;gap:4px;align-items:center;margin-bottom:6px}
 .le-sub{color:var(--muted)}
 .le-sub:hover{color:var(--accent);background:var(--accent-weak)}
@@ -472,12 +465,6 @@ textarea.note-area{min-height:110px}
 .vstep-t{font-size:16px;font-weight:600;line-height:1.4}
 .vstep-d{font-size:14px;color:var(--muted);line-height:1.55;white-space:pre-wrap;margin-top:3px}
 .vmemo{font-size:14.5px;line-height:1.65;white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.catbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
-.catchip{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
-.catchip:hover{background:var(--surface2)}
-.catchip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-.catn{opacity:.7;font-size:11px}
-.catchip.on .catn{opacity:.9}
 .icon-btn.star-on{color:#e8a500}
 .side-star{color:#e8a500;font-size:12px;margin-left:auto}
 .quickadd{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 4px}
@@ -775,10 +762,6 @@ nav.tabs button.on{font-weight:600}
 .lg-chip.off{color:var(--muted);background:transparent;text-decoration:line-through}
 .lg-chip.off .dot{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
 .lg-all{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:4px 6px}
-.sw.sw-named{width:auto;height:28px;border-radius:999px;padding:0 11px 0 8px;display:inline-flex;gap:6px;align-items:center;background:color-mix(in srgb,var(--c) 16%,var(--surface));color:var(--text);font:inherit;font-size:13px;border:2px solid transparent}
-.sw.sw-named.on{border-color:var(--c);font-weight:600}
-.sw-name{display:flex;align-items:center;gap:8px;margin-top:8px}
-.sw-name .inp{flex:1;padding:7px 10px;font-size:14px}
 .lb-tag{display:inline-flex;align-items:center;gap:4px}
 .lb-row{gap:10px}
 .lb-row .inp{flex:1;min-width:0;padding:7px 10px;font-size:14px}
@@ -788,14 +771,6 @@ nav.tabs button.on{font-weight:600}
 .label-row{display:flex;align-items:center;justify-content:space-between}
 .link-btn{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 4px;border-radius:6px}
 .link-btn:hover{background:var(--accent-weak)}
-.color-edit{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--surface)}
-.ce-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
-.ce-row:last-of-type{border-bottom:0}
-.ce-row .dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
-.ce-row .inp{flex:1;min-width:0;padding:6px 10px;font-size:14px}
-.ce-base{font-size:12px;color:var(--muted);min-width:64px;text-align:center}
-.ce-note{font-size:12px;color:var(--muted);margin:6px 0 2px}
-
 /* 편집창 열 맞춤 (v2.32): 들여쓰기 11px/칸, 번호·글머리·체크 칸 고정 폭, 넘어간 줄은 글자 열에 맞춤 */
 .note-cm .cm-ind{display:inline-block;overflow:hidden;vertical-align:top;white-space:pre}
 .note-cm .cm-box{display:inline-block;text-indent:0;white-space:pre}
@@ -917,12 +892,6 @@ nav.tabs button.on{font-weight:600}
  .notes-tree .tree-row{min-height:38px}
  .pane-head{padding-bottom:12px;border-bottom:1px solid var(--line)}
 }
-@media(max-width:440px){
- .template-row{display:grid;grid-template-columns:auto 1fr auto auto}
- .template-row [data-act="use-tpl"]{grid-area:2/2/3/5;justify-self:start}
- .template-row [data-act="edit-tpl"]{grid-area:1/4}
- .template-row .grow{grid-area:1/2}
-}
 #splitter{display:none}
 @media(min-width:1024px) and (orientation:landscape){
  :root[data-view=month] #splitter{display:grid;place-items:center;position:fixed;z-index:8;top:0;height:100vh;width:12px;right:calc(var(--todo-width) - 6px);cursor:col-resize;touch-action:none}
@@ -974,8 +943,6 @@ nav.tabs button.on{font-weight:600}
 #label-picker::-webkit-color-swatch-wrapper{padding:0}
 #label-picker::-webkit-color-swatch{border:none;border-radius:7px}
 #label-error:not(:empty){color:var(--danger);margin-top:6px;font-size:13px}
-.event-keys{display:none}
-@media(min-width:700px){.event-keys{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}}
 .event-form :focus-visible,#label-editor :focus-visible,.label-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .event-form :is(input,select,textarea,button){scroll-margin-block:12px}
 /* 읽기 쉬운 제목, 버튼과 상태 표시 */
@@ -1648,6 +1615,75 @@ button.bid-line:hover{background:var(--accent-weak)}
  #tabs button{font-size:12px}
 }
 @media(max-width:360px){nav.tabs .fab{font-size:0;gap:0;width:38px;height:40px}}
+/* 일정 기본 입력과 색상 라벨별 템플릿 */
+.sheet:has(.simple-event){background:var(--surface)}
+.simple-event{padding:18px 19px 12px}
+.simple-event .inp,.label-pair .inp{min-width:0;max-width:100%}
+.simple-event .event-when,.label-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.simple-event .field{min-width:0;margin:14px 0}
+.simple-event .label,.label-pair .label{color:var(--text)}
+.simple-event .label-sub,.simple-event .label span+span{font-size:13px;font-weight:400;color:var(--muted)}
+.simple-event textarea.inp{display:block;min-height:64px}
+.simple-event .le-row .num:empty{display:none}
+.simple-event .le-row .inp{flex:1;min-width:0}
+.simple-event .event-when .time-row{gap:5px}
+.simple-event .time-row input{padding-inline:4px}
+.simple-event .ev-extra{border-top:1px solid var(--line);margin-top:16px}
+.ev-extra summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:15px 0 6px;font-size:14px}
+.ev-extra summary::-webkit-details-marker{display:none}
+.ev-extra summary strong{white-space:nowrap}
+.ev-extra summary span{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:13px}
+.ev-extra summary svg{width:16px;height:16px;flex:none}
+.ev-extra[open] summary svg{transform:rotate(180deg)}
+.ev-extra[open] summary span{visibility:hidden}
+.ev-extra .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ev-extra .two:has([data-f=repeatCount]:disabled){grid-template-columns:1fr}
+.ev-extra .field:has([data-f=repeatCount]:disabled){display:none}
+.ev-extra .field+.two .field{margin-top:0}
+.ev-extra .finder-tools{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.label-pair.label-only{display:block}
+.label-pair label{display:block;min-width:0}
+.label-select{position:relative;display:block}
+.label-select i,.tpl-group-head i,.tpl-side i{display:inline-block;border-radius:50%;background:var(--c);width:12px;height:12px;flex:none}
+.label-select i{position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none}
+.label-select .inp{padding-left:34px;text-overflow:ellipsis}
+.label-pair select{width:100%;text-overflow:ellipsis}
+.tpl-group{padding:0;margin:12px 0;overflow:hidden}
+.tpl-group-head,.tpl-line,.tpl-side{display:flex;align-items:center;gap:9px}
+.tpl-group-head{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--c) 9%,var(--surface));padding:10px 14px}
+.tpl-group-head strong{overflow-wrap:anywhere}
+.tpl-group-head small,.tpl-title small{color:var(--muted);font-size:13px}
+.tpl-group-head small{white-space:nowrap}
+.tpl-group-head button{margin-left:auto}
+.tpl-line{padding:10px 12px}
+.tpl-line+.tpl-line{border-top:1px solid var(--line)}
+.tpl-title{flex:1;display:grid;gap:3px;min-width:0;border:0;background:none;text-align:left;padding:0;cursor:pointer;overflow-wrap:anywhere}
+.tpl-title:hover b{color:var(--accent)}
+.tpl-side{font-size:13px;color:var(--muted);font-weight:600;padding:6px 12px;overflow-wrap:anywhere}
+.tpl-side i{width:9px;height:9px}
+.tpl-pack{width:100%;margin-top:4px;color:var(--accent)}
+.tpl-scope{margin:14px 0}
+.tpl-scope .label-pair{margin:12px 0 4px}
+.tpl-scope summary{cursor:pointer;color:var(--muted);font-size:14px}
+.legacy-work{padding:12px 16px;margin:18px 0}
+.legacy-work summary{font-weight:600;cursor:pointer}
+.legacy-work button{width:100%;padding:12px 0;display:flex;align-items:center;gap:12px;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;text-align:left}
+.legacy-work button span{flex:1;overflow-wrap:anywhere}
+.legacy-work small{color:var(--muted)}
+@media(min-width:1024px) and (orientation:landscape){:root.side-collapsed .tpl-side{display:none}}
+@media(max-width:540px){
+ .simple-event{padding:14px}
+ .simple-event .event-when,.template-times{grid-template-columns:minmax(0,1fr);gap:0}
+ .simple-event .event-when .field+.field,.template-times .field+.field{margin-top:0}
+ .simple-event .label-pair{gap:8px}
+ .label-pair .inp{font-size:14px;padding-right:3px}
+ .label-select i{left:9px;width:10px;height:10px}
+ .label-select .inp{padding-left:24px}
+ .tpl-line{gap:4px;padding:10px 6px}
+ .tpl-line .btn{padding-inline:7px}
+ .tpl-line .icon-btn{width:30px;height:36px}
+ .tpl-title small{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -1669,7 +1705,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.54';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.55';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1727,15 +1763,24 @@ function facReportStages(entries){
     .map(m=>({...m,changes:m.changes.filter(x=>x && Object.hasOwn(FAC_STAGES,x.stage) && Number.isFinite(x.at))})).filter(m=>m.changes.length);
   return handling.length ? {handling} : {};
 }
+function workTemplates(color){
+  const form=(id,name,tasks,items=[])=>({id:'tpl-'+id,updatedAt:0,name,color,time:'',memo:'',category:'',fav:false,tasks,items});
+  return [
+    {...form('bid','입찰',[]),fav:true,memo:'공고번호 / 마감일시 / 발주처 담당자',
+      tasks:['입찰 공고 확인 및 참가 자격 검토','현장설명회 참석 여부 확인','견적·가격 산정','내부 품의 및 결재','입찰 서류 제출','개찰 결과 확인'],
+      items:['사업자등록증 사본','입찰참가신청서','견적서','인감증명서','사용인감계','법인등기부등본']
+    },
+    form('contract','계약',['계약 조건 협의','계약 서류 요청','공사 일정 협의'],['사업자등록증','통장 사본','인감증명서','계약이행보증보험증권']),
+    form('offer','투찰',['견적서 및 제출 서류 검토','투찰 마감 확인','접수 확인'],['견적서']),
+    form('briefing','현설',['참석 업체 확인','현장 안내','질의사항 정리'],['현장설명서','참석자 명부']),
+    form('work','공사',['작업 허가 확인','현장 안전 점검','작업 완료 확인'],['작업계획서','작업자 명단'])
+  ];
+}
 function defaultState(){
   return {
     version:1,
     events:[],
-    templates:[{
-      id:'tpl-bid', updatedAt:0, name:'입찰', color:'#e8833a', time:'', memo:'공고번호 / 마감일시 / 발주처 담당자', category:'입찰', fav:true,
-      tasks:['입찰 공고 확인 및 참가 자격 검토','현장설명회 참석 여부 확인','견적·가격 산정','내부 품의 및 결재','입찰 서류 제출','개찰 결과 확인'],
-      items:['사업자등록증 사본','입찰참가신청서','견적서','인감증명서','사용인감계','법인등기부등본']
-    }],
+    templates:workTemplates(COLORS[2]),
     notes:[{
       id:'note-bid', updatedAt:0, folderId:'fld-proc', title:'입찰 프로세스',
       body:'입찰 프로세스\n1. 현장 설명회\n  - 현장설명서 첨부\n  - 참석 여부 체크\n2. 견적\n  - 업체가 시스템에 견적 입력 → 금액 검토 후 내부 공유\n3. 서류 준비\n  - 사업자등록증, 인감증명서 등\n4. 제출 / 개찰\n  - 마감 시간 전 제출\n  - 개찰 결과 확인\n\n[ ] 공고 확인 후 담당자 공유\n[ ] 마감 시간 재확인'
@@ -1764,7 +1809,7 @@ function defaultState(){
     contacts:[],
     reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw, memos?, handling? }
     deleted:{},                 // 동기화용 삭제 기록 { id: 삭제시각 }
-    labels:[],                  // 색 이름(아이폰 캘린더처럼): { id:'lb-<색>', color, name }
+    labels:[{id:'lb-'+COLORS[2].slice(1),color:COLORS[2],name:'공사/점검',updatedAt:0}],
     settings:{ weekStart:1, theme:'system', customColors:[], noteFont:'m', hiddenColors:[] }
   };
 }
@@ -2338,7 +2383,7 @@ function subEventsSection(ev){
 function sublist(ev, kind, label){
   const arr = ev[kind];
   if (!arr.length) return '';
-  const canSub = kind === 'tasks';
+  const canSub = kind === 'tasks' && !ev.projectId;
   return `<div class="sub-h"><span>${label}</span><span>${arr.filter(x=>x.done).length}/${arr.length}</span></div>` +
     arr.map(it => `<div class="sub-row"><label class="sub-item ${it.done?'on':''}"><input type="checkbox" data-act="toggle-sub" data-id="${ev.id}" data-kind="${kind}" data-sub="${it.id}" ${it.done?'checked':''}><span>${esc(it.text)}</span></label>${canSub ? `<button class="sub-add-ev" data-act="sub-event" data-id="${ev.id}" data-sub="${it.id}" title="이 항목을 서브 일정으로 추가">${ICON.cal}<span>일정</span></button>` : ''}</div>`).join('');
 }
@@ -2543,26 +2588,94 @@ document.addEventListener('submit', e=>{
   field?.scrollIntoView({block:'nearest'});
   if (storageOK) toast(old?'라벨을 변경했어요':'라벨을 추가했어요');
 });
+// 색 자체를 키로 사용한다. 라벨 이름이 바뀌어도 템플릿 연결은 유지된다.
+function colorTitle(color){
+  const index=COLORS.indexOf(color);
+  return labelOf(color) || ['파랑','초록','주황','빨강','보라','청록','회색'][index] || color;
+}
+function templateGroups(templates=state.templates, includeLabels=false){
+  const groups=new Map();
+  if (includeLabels) for (const color of allColors()){
+    if (labelOf(color)) groups.set(color,[]);
+  }
+  for (const tp of templates){
+    const color=normC(tp.color);
+    if (!groups.has(color)) groups.set(color,[]);
+    groups.get(color).push(tp);
+  }
+  return [...groups].map(([color,list])=>({color,list,name:colorTitle(color)}));
+}
+function templateOptions(list,id=''){
+  return list.map(t=>`<option value="${esc(t.id)}" ${t.id===id?'selected':''}>${esc(t.name)}</option>`).join('');
+}
+function labelPicker(d,withTemplates=true){
+  const color=normC(d.color);
+  const groups=new Map(templateGroups().map(g=>[g.color,g.list]));
+  const colors=allColors().sort((a,b)=>Number(!!labelOf(b))-Number(!!labelOf(a)));
+  if (/^#[0-9a-f]{6}$/.test(color) && !colors.includes(color)) colors.push(color);
+  const list=groups.get(color)||[];
+  const linked=tplById(d.templateId);
+  return `<div class="label-pair ${withTemplates?'':'label-only'}">
+    <label><span class="label">색상 라벨</span><span class="label-select" style="--c:${esc(color)}"><i></i>
+      <select class="inp" data-pick-label aria-label="색상 라벨">${colors.map(c=>{
+        const n=groups.get(c)?.length;
+        return `<option value="${c}" ${c===color?'selected':''}>${esc(colorTitle(c))}${withTemplates&&n?' ('+n+')':''}</option>`;
+      }).join('')}</select></span></label>
+    ${withTemplates?`<label><span class="label">템플릿</span>
+      <select class="inp" data-tpl-select aria-label="템플릿" ${list.length||linked?'':'disabled'}>
+        <option value="">${list.length||linked?'직접 입력':'템플릿 없음'}</option>
+        ${linked && !list.includes(linked)?`<option value="${esc(linked.id)}" selected>${esc(linked.name)} (기존 연결)</option>`:''}
+        ${templateOptions(list,d.templateId)}
+      </select></label>`:''}
+  </div>`;
+}
+const workLabelColor=()=>state.labels.find(l=>l.name.replace(/\s/g,'')==='공사/점검')?.color;
+function missingWorkTemplates(color){
+  return workTemplates(color).filter(t=>!state.templates.some(x=>normC(x.color)===color && x.name.trim()===t.name));
+}
+function addWorkTemplates(){
+  // 이미 사용 중인 색에 새 이름을 덮어씌우지 않는다.
+  let color=workLabelColor();
+  if (!color){
+    color=COLORS[2];
+    if (labelOf(color) || state.events.some(e=>normC(e.color)===color) || state.templates.some(t=>normC(t.color)===color && t.name!=='입찰')){
+      const used=new Set(allColors());
+      let n=0xc26b21;
+      while (used.has('#'+n.toString(16))) n++;
+      color='#'+n.toString(16);
+    }
+    updateLabel(color,'공사/점검');
+  }
+  const missing=missingWorkTemplates(color);
+  for (const t of missing){
+    const id=tplById(t.id) || state.deleted[t.id] ? uid() : t.id;
+    state.templates.push({...t,id,fav:false});
+  }
+  save(); render(); renderModal();
+  if (storageOK) toast('공사/점검 라벨에 기본 템플릿을 추가했어요');
+}
 function templateSettings(){
-  const cats = tplCategories();
-  const filter = modal.filter || '';
-  const list = state.templates.filter(t => !filter || (filter === '__none' ? !(t.category||'').trim() : (t.category||'').trim() === filter));
-  const chip = (v, label, n) => `<button class="catchip ${filter===v?'on':''}" data-act="tpl-filter" data-v="${esc(v)}">${esc(label)}${n!=null?` <span class="catn">${n}</span>`:''}</button>`;
-  const noneN = state.templates.filter(t => !(t.category||'').trim()).length;
-  const filters = cats.length || noneN ? `<div class="catbar">${chip('', '전체', state.templates.length)}${cats.map(c => chip(c, c, state.templates.filter(t=>(t.category||'').trim()===c).length)).join('')}${noneN?chip('__none','미분류',noneN):''}</div>` : '';
-  const tpls = list.map(tp => `
-    <div class="prow template-row" style="--c:${esc(tp.color)}"><span class="dot"></span>
-      <div class="grow"><div class="t">${esc(tp.name)||'(이름 없음)'} ${tp.category?`<span class="tag">${esc(tp.category)}</span>`:''}</div><div class="d">업무 ${tp.tasks.length}개 · 준비물 ${tp.items.length}개</div></div>
-      <button class="icon-btn ${tp.fav?'star-on':''}" data-act="tpl-star" data-id="${tp.id}" title="${tp.fav?'즐겨찾기 해제':'즐겨찾기 (바로 추가 버튼)'}" aria-pressed="${tp.fav}" aria-label="즐겨찾기">${tp.fav?'★':'☆'}</button>
-      <button class="btn sm" data-act="use-tpl" data-id="${tp.id}">일정 만들기</button>
-      <button class="icon-btn" data-act="edit-tpl" data-id="${tp.id}" aria-label="템플릿 편집">${ICON.edit}</button>
-    </div>`).join('');
+  const groups=templateGroups(state.templates,true);
+  const workColor=workLabelColor();
   return `${settingsHeader('템플릿 설정')}
-  <div class="tpl-actions"><span class="note">★ 즐겨찾기는 바로 추가에 표시돼요.</span>
-    <button class="btn sm primary" data-act="new-tpl">+ 새 템플릿</button></div>
-  ${filters}
-  <div class="panel">${tpls || '<div class="prow"><div class="grow d">이 분류에 템플릿이 없어요.</div></div>'}</div>
-  `;
+  <div class="tpl-actions">
+    <button class="btn sm" data-act="tpl-labels">색상 라벨 관리</button>
+    <button class="btn sm primary" data-act="new-tpl">+ 새 템플릿</button>
+  </div>
+  ${!workColor || missingWorkTemplates(workColor).length?`<button class="btn tpl-pack" data-act="work-templates">+ 공사/점검 기본 템플릿 추가</button>`:''}
+  ${groups.map(({color,name,list})=>`<section class="tpl-group panel" style="--c:${esc(color)}">
+    <div class="tpl-group-head"><i></i><strong>${esc(name)}</strong><small>${list.length}개</small>
+      <button class="btn sm" data-act="new-tpl" data-v="${esc(color)}" aria-label="${esc(name)}에 템플릿 추가">+ 추가</button>
+    </div>
+    ${list.map(tp=>`<div class="tpl-line">
+      <button class="icon-btn ${tp.fav?'star-on':''}" data-act="tpl-star" data-id="${esc(tp.id)}" aria-pressed="${!!tp.fav}" aria-label="${esc(tp.name)} 즐겨찾기" title="즐겨찾기">${tp.fav?'★':'☆'}</button>
+      <button class="tpl-title" data-act="edit-tpl" data-id="${esc(tp.id)}"><b>${esc(tp.name)}</b>
+        <small>체크리스트 ${tp.tasks.length} · 준비물 ${tp.items.length}</small></button>
+      <button class="btn sm" data-act="use-tpl" data-id="${esc(tp.id)}">일정 만들기</button>
+      <button class="icon-btn" data-act="edit-tpl" data-id="${esc(tp.id)}" aria-label="${esc(tp.name)} 편집">${ICON.edit}</button>
+    </div>`).join('')}
+  </section>`).join('') || '<p class="empty">색상 라벨을 고르고 첫 템플릿을 만들어 보세요.</p>'}
+  <p class="note">★ 표시한 템플릿은 바로 추가에 표시됩니다.</p>`;
 }
 function settingsLink(action, icon, title, desc){
   return `<button class="prow settings-link" data-act="${action}" aria-haspopup="dialog">
@@ -2587,7 +2700,7 @@ const projectSteps=id=>state.events.filter(e=>e.projectId===id).sort((a,b)=>a.st
 const projectTitle=(p,name)=>p.title+' · '+name;
 function createStage(p,index,[name,type='normal',docs=[]]){
   return {id:'step-'+uid(),projectId:p.id,stageName:name,stageIndex:index,title:projectTitle(p,name),
-    date:'',time:'',memo:'',color:'#076a58',category:'공사',priority:'normal',templateId:'',done:false,
+    date:'',time:'',memo:'',color:workLabelColor()||'#076a58',category:'공사',priority:'normal',templateId:'',done:false,
     tasks:[],items:docs.map(mkItem),...eventWorkFields({eventType:type})};
 }
 function workStages(projectId){
@@ -2609,6 +2722,7 @@ function stageDate(e){
 function viewProjects(){
   const chosen=projectById(ui.project);
   if (chosen) return projectDetail(projectInfo(chosen));
+  const standalone=state.events.filter(e=>!e.projectId && ['bid','contract','work'].includes(e.eventType)).sort(cmpEv);
   const all=state.projects.map(projectInfo).sort((a,b)=>a.finished-b.finished || b.latest-a.latest);
   const finished=all.filter(x=>x.finished).length;
   const rows=all.filter(x=>ui.projectFilter==='all' || (ui.projectFilter==='done')===x.finished);
@@ -2627,6 +2741,9 @@ function viewProjects(){
         ${current?`<small class="${isLate(current)?'pj-late':''}">${stageDate(current)}</small>`:''}</span>
         ${projectMeter(info)}</button>`;
     }).join('')||'<div class="empty">해당하는 공사가 없습니다.</div>'}</div>`}
+    ${standalone.length?`<details class="panel legacy-work"><summary>기존 개별 일정 · ${standalone.length}건</summary>
+      <p class="hint">이전에 따로 등록한 일정의 업체와 금액을 수정할 수 있어요.</p>
+      ${standalone.map(e=>`<button data-act="pj-legacy" data-id="${esc(e.id)}"><small>${EVENT_TYPES[e.eventType]}</small><span>${esc(e.title)}</span><small>${esc(e.date)}</small></button>`).join('')}</details>`:''}
   </div>`;
 }
 function projectDetail(info){
@@ -2654,7 +2771,7 @@ function projectDetail(info){
       return `<div class="pj-step ${status}" data-step="${key}">
         <button class="pj-row" data-act="pj-fold" data-id="${key}" aria-expanded="${open}">
           <span class="pj-no">${e.skipped?'–':e.done?ICON.check:i+1}</span>
-          <span class="pj-step-name">${esc(e.stageName)}${checks.total?`<small>서류 ${checks.done}/${checks.total}</small>`:''}</span>
+          <span class="pj-step-name">${esc(e.stageName)}${checks.total?`<small>${e.tasks.length?'체크':'서류'} ${checks.done}/${checks.total}</small>`:''}</span>
           <span class="pj-date ${isLate(e)?'pj-late':''}">${e.skipped?'':stageDate(e)}</span>
           <span class="pj-status">${statusLabel}</span>${open?ICON.up:ICON.down}
         </button>
@@ -2679,6 +2796,7 @@ function stageDetails(e,i,n){
       `<button class="pj-link" data-act="pj-stage" data-id="${esc(work.id)}">${ICON.month}${esc(work.stageName)} 일정 · ${work.date?stageDate(work):'협의 후 날짜 입력'}${ICON.right}</button>`).join('') : ''}
     ${e.eventType==='bid'&&hasWorkDetails(e)?`<button class="pj-link" data-act="mail-open" data-id="${id}">${ICON.copy}참여 업체 이메일 복사</button>`:''}
     ${e.eventType==='bid'&&!hasWorkDetails(e)?'<p class="note">업체명과 담당자를 최대 3개사까지 등록할 수 있습니다.</p>':''}
+    ${sublist(e,'tasks','체크리스트')}
     ${sublist(e,'items','필요 서류')}
     ${e.memo?`<p class="pj-note">${esc(e.memo)}</p>`:''}
     ${e.date&&!e.skipped?`<button class="pj-link" data-act="pj-month" data-id="${id}">${ICON.month}월별 일정 보기${ICON.right}</button>`:''}
@@ -2734,6 +2852,11 @@ function stageForm(){
       </div>
       ${workFields(d)}
       ${contractWorkFields(d)}
+      <details class="tpl-scope" data-open="tplOpen" ${modal.tplOpen?'open':''}>
+        <summary>색상 라벨 · 템플릿${tplById(d.templateId)?' · '+esc(tplById(d.templateId).name):''}</summary>
+        ${labelPicker(d)}
+      </details>
+      ${d.tasks.length?`<div class="event-section">${listEditor('tasks','체크리스트',d.tasks)}</div>`:''}
       <div class="event-section">${listEditor('items','필요 서류',d.items)}
       <label class="field"><span class="label">메모</span><textarea class="inp" rows="3" data-f="memo" placeholder="요청 사항, 진행 내용 등">${esc(d.memo)}</textarea></label></div>
     </section>
@@ -2812,9 +2935,11 @@ function saveStage(){
       changes.push({work,date,time,end});
     }
   }
+  const tasks=cleanList(d.tasks);
+  if (modal.pending?.tasks?.trim()) tasks.push(mkItem(modal.pending.tasks.trim()));
   const items=cleanList(d.items);
   if (modal.pending?.items?.trim()) items.push(mkItem(modal.pending.items.trim()));
-  const stage=normalize({events:[{...d,title:projectTitle(p,name),stageName:name,items}]}).events[0];
+  const stage=normalize({events:[{...d,title:projectTitle(p,name),stageName:name,tasks,items}]}).events[0];
   if (!stage) return;
   if (!old) stage.stageIndex=projectSteps(p.id).length;
   if (old?.date!==stage.date) delete stage.order;
@@ -2839,6 +2964,7 @@ function projectAction(act,id,el){
   const p=projectById(id), e=state.events.find(x=>x.id===id && x.projectId);
   switch(act){
     case 'pj-new': return editProject(null);
+    case 'pj-legacy': return openEvent(id);
     case 'pj-edit': return p && editProject(p);
     case 'pj-list': return enterProject('');
     case 'pj-open': return enterProject(id,el.dataset.step||'');
@@ -3411,7 +3537,7 @@ function viewSettings(){
   <header class="top"><h1>설정</h1></header>
   <div class="sec-h">일정 관리</div>
   <div class="panel">
-    ${settingsLink('manage-templates', ICON.cal, '템플릿 설정', `${state.templates.length}개 · 분류 및 즐겨찾기`)}
+    ${settingsLink('manage-templates', ICON.cal, '템플릿 설정', `${state.templates.length}개 · 색상 라벨별 관리`)}
     ${settingsLink('manage-labels', '<i></i><i></i><i></i>', '색상 라벨 설정', '색상 추가·변경 및 일정 표시 관리')}
   </div>
   ${deskSection()}
@@ -3455,7 +3581,7 @@ function openEvent(id, date, tplId, title, preset={}){
   };
   if (!ev) Object.assign(draft,preset);
   if (!ev && title) draft.title = title;
-  modal = { type:'event', isNew:!ev, draft };
+  modal = { type:'event', isNew:!ev, draft, legacyWork:!!(ev?.eventType && ui.view==='projects') };
   pushModalState();
   if (tplId) applyTemplate(tplId, true);
   renderModal();
@@ -3522,11 +3648,11 @@ function openSubEvent(parentId, taskId){
   const task = (parent.tasks || []).find(t => t.id === taskId);
   openSubEventText(parentId, task ? task.text : '');
 }
-function openTemplate(id){
+function openTemplate(id,color){
   const tp = id && tplById(id);
   const draft = tp
     ? { ...tp, tasks: tp.tasks.map(mkItem), items: tp.items.map(mkItem) }
-    : { id:uid(), name:'', color:COLORS[2], time:'', memo:'', category:'', fav:false, tasks:[], items:[] };
+    : { id:uid(), name:'', color:color||state.labels.find(l=>l.name)?.color||COLORS[0], time:'', memo:'', category:'', fav:false, tasks:[], items:[] };
   modal = { type:'template', isNew:!tp, draft, parent:modal?.type === 'manage-templates' ? modal : null };
   pushModalState();
   renderModal();
@@ -3536,15 +3662,15 @@ function applyTemplate(tplId, silent){
   const tp = tplById(tplId);
   if (!tp) return;
   const hasLists = d.tasks.some(x=>x.text.trim()) || d.items.some(x=>x.text.trim());
-  if (hasLists && !silent && !confirm('지금 체크리스트를 템플릿 내용으로 바꿀까요?')) return;
+  if (hasLists && !silent && !confirm('현재 체크리스트와 준비물을 선택한 템플릿 내용으로 바꿀까요?')) return;
   fillFromTemplate(d, tp);
 }
 function fillFromTemplate(d, tp){
+  const previous=tplById(d.templateId);
   d.templateId = tp.id;
-  if (!d.eventType && (tp.id==='tpl-bid' || tp.name.trim()==='입찰')) setEventType(d,'bid');
-  if (!d.title.trim()) d.title = tp.name;
-  if (!d.time && tp.time) d.time = tp.time;
-  if (!d.memo && tp.memo) d.memo = tp.memo;
+  if (!d.projectId && (!d.title.trim() || d.title===previous?.name)) d.title=tp.name;
+  if (!d.time || d.time===previous?.time) d.time=tp.time||'';
+  if (!d.memo || d.memo===previous?.memo) d.memo=tp.memo||'';
   d.color = tp.color;
   d.tasks = tp.tasks.map(mkItem);
   d.items = tp.items.map(mkItem);
@@ -3552,33 +3678,64 @@ function fillFromTemplate(d, tp){
 function listEditor(kind, label, arr){
   return `<div class="field"><div class="label"><span>${label}</span><span>${arr.length}개</span></div>
     ${arr.map((it,i) => `<div class="le-row"><span class="num">${i+1}</span><input class="inp" data-le="${kind}" data-i="${i}" value="${esc(it.text)}" aria-label="${label} ${i+1}">
-      ${kind==='tasks' ? `<button class="icon-btn le-sub" data-act="le-subevent" data-i="${i}" title="이 항목을 서브 일정으로 추가" aria-label="서브 일정으로 추가">${ICON.cal}</button>` : ''}
+      ${kind==='tasks' && modal.type==='event' && !modal.stage ? `<button class="icon-btn le-sub" data-act="le-subevent" data-i="${i}" title="이 항목을 서브 일정으로 추가" aria-label="서브 일정으로 추가">${ICON.cal}</button>` : ''}
       <button class="icon-btn" data-act="le-del" data-kind="${kind}" data-i="${i}" aria-label="삭제">${ICON.x}</button></div>`).join('')}
     <div class="le-row"><span class="num"></span><input class="inp" data-le-new="${kind}" value="${esc(modal.pending?.[kind]||'')}" placeholder="항목 입력 후 Enter">
       <button class="icon-btn" data-act="le-add" data-kind="${kind}" aria-label="추가">${ICON.plus}</button></div></div>`;
 }
-function colorField(cur){
-  const custom = (state.settings.customColors || []).filter(c => !COLORS.includes(c));
-  const all = [...COLORS, ...custom];
-  for (const c of [...state.labels.filter(l => l.name).map(l => l.color), normC(cur)])   // 다른 기기에서 이름 붙인 색·지금 일정의 색도 고를 수 있게
-    if (/^#[0-9a-f]{6}$/.test(c) && !all.includes(c)) all.push(c);
-  const sw = c => labelOf(c) ? `<button class="sw sw-named ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" title="${esc(labelOf(c))}"><span class="dot"></span>${esc(labelOf(c))}</button>` : `<button class="sw ${c===normC(cur)?'on':''}" style="--c:${c}" data-act="color" data-v="${c}" aria-label="색상 ${c}"></button>`;
-  const editing = !!(modal && modal.colorEdit);
-  const editRows = editing ? `<div class="color-edit">${all.map(c => `<div class="ce-row" style="--c:${c}"><span class="dot"></span>
-      <input class="inp" data-label-color="${c}" value="${esc(labelOf(c))}" maxlength="30" placeholder="이름 없음" aria-label="색 이름">
-      ${custom.includes(c) ? `<button class="btn sm danger" data-act="color-del" data-v="${c}">삭제</button>` : `<span class="ce-base">${COLORS.includes(c) ? '기본 색' : '다른 기기 색'}</span>`}</div>`).join('')}
-      <p class="ce-note">이름은 바로 저장돼요. 색을 지워도 이미 그 색인 일정은 그대로예요.</p></div>` : '';
-  return `<div class="field"><div class="label label-row">색상<button class="link-btn" data-act="color-edit" aria-expanded="${editing}">${editing ? '완료' : '편집'}</button></div><div class="swatches">${all.map(sw).join('')}
-    <label class="sw sw-add" title="색 직접 고르기"><span>+</span><input type="color" data-color-add value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#2f6fed'}"></label></div>
-    ${editRows}
-    ${!editing && /^#[0-9a-f]{6}$/i.test(cur) ? `<div class="sw-name" style="--c:${esc(cur)}"><span class="dot"></span><input class="inp" data-label-color="${esc(normC(cur))}" value="${esc(labelOf(cur))}" maxlength="30" placeholder="이 색의 이름 (예: 업무, 개인, 입찰)" aria-label="선택한 색의 이름"></div>` : ''}</div>`;
-}
-function addCustomColor(hex){
-  hex = (hex || '').toLowerCase();
-  if (!/^#[0-9a-f]{6}$/.test(hex) || !modal) return;
-  const cc = state.settings.customColors || (state.settings.customColors = []);
-  if (!COLORS.includes(hex) && !cc.includes(hex)){ cc.unshift(hex); persist(); }
-  modal.draft.color = hex; renderModal();
+function simpleEventForm(d){
+  const legacy=!!(d.eventType && d.eventType!=='normal' && !d.projectId);
+  const owner=contactById(d.contactId);
+  const extras=[d.end?'~ '+fmtShort(d.end):'',d.repeat==='weekly'?'매주':d.repeat==='monthly'?'매월':'',
+    d.items.length?'준비물 '+d.items.length:'',priorityOf(d)==='urgent'?'긴급':priorityOf(d)==='important'?'중요':'',d.category];
+  const summary=extras.filter(Boolean).join(' · ') || (modal.isNew?'기간 · 반복 · 담당자 · 준비물':'기간 · 담당자 · 준비물');
+  return `${settingsHeader(modal.legacyWork?EVENT_TYPES[d.eventType]+' 일정 편집':modal.isNew?'새 일정':'일정 편집')}
+    <section class="event-form simple-event">
+      <input class="inp" data-f="title" aria-label="일정 제목" value="${esc(d.title)}" placeholder="일정 제목을 입력하세요" autocomplete="off">
+      <div class="event-when two">
+      <div class="field"><div class="label">시작일</div><input class="inp" type="date" data-f="date" value="${d.date}">
+        ${(() => { const par = d.parentId && state.events.find(e => e.id === d.parentId); return par ? `<div class="sub-date-quick">${[[0,'상위일'],[-1,'−1일'],[-2,'−2일'],[-3,'−3일'],[-7,'−1주']].map(([off,l]) => `<button type="button" class="chipbtn ${d.date===offDate(par.date,off)?'on':''}" data-act="sub-date-offset" data-days="${off}">${l}</button>`).join('')}</div>` : ''; })()}
+      </div>
+      <div class="field"><div class="label">시간 <span class="label-sub">비우면 종일</span></div>${timeField(d.time)}</div>
+      </div>
+      ${labelPicker(d)}
+      ${modal.legacyWork?workFields(d):owner&&!legacy?contactField(d):''}
+      <label class="field"><span class="label">메모</span><textarea class="inp" rows="2" data-f="memo" placeholder="일정에 남길 내용">${esc(d.memo)}</textarea></label>
+      ${listEditor('tasks','체크리스트',d.tasks)}
+      ${d.items.length?listEditor('items','준비물 / 서류',d.items):''}
+      <details class="ev-extra" data-open="extra" ${modal.extra?'open':''}>
+        <summary><strong>추가 옵션</strong><span>${esc(summary)}</span>${ICON.down}</summary>
+    ${(!modal.isNew || d.repeat === 'none') ? `<div class="field"><div class="label">종료일 <span class="label-sub">여러 날일 때만 선택</span></div>
+      <div class="end-row"><input class="inp" type="date" data-f="end" value="${d.end||''}" min="${d.date||''}">${d.end ? `<button class="btn sm" type="button" data-act="clear-end" title="종료일 지우기">하루로</button>` : ''}</div></div>` : ''}
+    ${modal.isNew ? `<div class="two">
+      <div class="field"><div class="label">반복</div><select class="inp" data-f="repeat">
+        ${[['none','반복 안 함'],['weekly','매주'],['monthly','매월']].map(([v,l])=>`<option value="${v}" ${d.repeat===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><div class="label">${d.repeat==='weekly'?'몇 주 동안':'반복 횟수'}</div><input class="inp" type="number" min="1" max="52" data-f="repeatCount" value="${d.repeatCount}" ${d.repeat==='none'?'disabled':''}></div>
+    </div>
+    ${d.repeat === 'weekly' && d.date ? (() => { const days = weekdaysOf(d); return `<div class="field"><div class="label">반복할 요일</div><div class="wdsel">${
+      orderedDows().map(dw => `<button type="button" class="${dw===0?'sun':dw===6?'sat':''} ${days.includes(dw)?'on':''}" data-act="wd-toggle" data-v="${dw}" aria-pressed="${days.includes(dw)}">${DOW[dw]}</button>`).join('')
+    }</div><div class="hint">예: 매주 월·수·금이면 세 요일을 모두 켜세요.</div></div>`; })() : ''}
+    ${d.repeat === 'monthly' && d.date ? `<div class="field"><div class="label">매월 기준</div><select class="inp" data-f="monthMode">
+        <option value="date" ${d.monthMode!=='weekday'?'selected':''}>같은 날짜 (매월 ${parse(d.date).getDate()}일)</option>
+        <option value="weekday" ${d.monthMode==='weekday'?'selected':''}>같은 요일 (매월 ${nthWeekdayLabel(parse(d.date))})</option>
+      </select><div class="hint">예: 매달 넷째 주 월요일 회의라면 “같은 요일”을 고르세요.</div></div>` : ''}` : ''}
+    <div class="finder-tools">
+      <select class="inp" aria-label="중요도" data-f="priority">${[['normal','일반'],['important','🟠 중요'],['urgent','🔴 긴급']].map(([k,v])=>`<option value="${k}" ${priorityOf(d)===k?'selected':''}>${v}</option>`).join('')}</select>
+      <input class="inp" aria-label="업무 분류" data-f="category" list="event-cats" value="${esc(d.category)}" placeholder="${esc(tplById(d.templateId)?.category || '업무 분류')}">
+      <datalist id="event-cats">${categoryOptions()}</datalist>
+    </div>
+        ${!legacy && !owner?contactField(d):''}
+        ${!d.items.length?listEditor('items','준비물 / 서류',d.items):''}
+        ${legacy&&!modal.legacyWork?'<p class="note">기존 업체와 금액은 공사 관리 → 기존 개별 일정에서 수정할 수 있어요.</p>':''}
+        <button class="btn sm" data-act="save-as-tpl">이 일정으로 템플릿 만들기</button>
+      </details>
+    </section>
+    <div class="actions">
+      ${modal.isNew ? '' : '<button class="btn danger" data-act="del-ev">삭제</button>'}
+      <span class="spacer"></span>
+      <button class="btn" data-act="close">취소</button>
+      <button class="btn primary" data-act="save-ev" title="Ctrl + Enter">저장</button>
+    </div>`;
 }
 const eventCategory = e => (e.category || tplById(e.templateId)?.category || '').trim();
 function categoryOptions(){
@@ -3625,7 +3782,7 @@ function findEvents(){
     if (status === 'late' && !isLate(e)) return false;
     if (status === 'done' && !e.done || status === 'open' && e.done) return false;
     const owners=eventContactIds(e).map(contactById).filter(Boolean);
-    return !q || [e.title,e.memo,eventCategory(e),EVENT_TYPES[e.eventType]||'',...owners.flatMap(c=>[c.company,contactPerson(c),c.phone,c.work]),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
+    return !q || [e.title,e.memo,eventCategory(e),labelOf(e.color),tplById(e.templateId)?.name||'',EVENT_TYPES[e.eventType]||'',...owners.flatMap(c=>[c.company,contactPerson(c),c.phone,c.work]),...e.tasks.map(i=>i.text),...e.items.map(i=>i.text)]
       .some(v=>String(v).toLowerCase().includes(q));
   }).sort(status === 'late' ? (a,b)=>lastDay(a).localeCompare(lastDay(b)) : (a,b)=>b.date.localeCompare(a.date));
   const matches = document.getElementById('matches');
@@ -3662,11 +3819,17 @@ function renderModal(){
   const root = document.getElementById('sheet-root');
   rememberNoteScroll(root);
   const previousSheet = root.querySelector('.sheet:has(.event-form)');
+  // details의 toggle 이벤트는 비동기이므로 DOM을 교체하기 전에 열린 상태를 읽는다.
+  if (previousSheet){
+    for (const section of previousSheet.querySelectorAll('details[data-open]')){
+      section.ownerModal[section.dataset.open]=section.open;
+    }
+  }
   const previousScroll = previousSheet?.scrollTop || 0;
   const active = previousSheet?.contains(document.activeElement) ? document.activeElement : null;
   const focusSelector = active?.dataset.f ? `[data-f="${active.dataset.f}"]` :
     active?.matches('[data-tpl-select]') ? '[data-tpl-select]' :
-    active?.matches('[data-act=color]') ? '.sw.on' :
+    active?.matches('[data-pick-label]') ? '[data-pick-label]' :
     active?.matches('[data-act=wd-toggle]') ? `[data-act=wd-toggle][data-v="${active.dataset.v}"]` : null;
   if (!modal){ cmDestroy(); root.innerHTML = ''; return; }
   const d = modal.draft;
@@ -3686,61 +3849,8 @@ function renderModal(){
   else if (modal.type === 'mail') body=mailPicker();
   else if (modal.type === 'import-contacts') body=contactImporter();
   else if (modal.type === 'event' && modal.stage) body=stageForm();
-  else if (modal.type === 'event'){
-    body = `
-    <div class="sheet-h"><h2>${modal.isNew?'새 일정':'일정 편집'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
-    <section class="event-form">
-    <div class="event-keys"><span><kbd>Tab</kbd> 다음 항목</span><span><kbd>Shift + Tab</kbd> 이전 항목</span><span><kbd>Ctrl + Enter</kbd> 저장</span></div>
-    ${typeButtons(d)}
-    <div class="field"><input class="inp" data-f="title" aria-label="일정 제목" value="${esc(d.title)}" placeholder="일정 제목을 입력하세요"></div>
-    <div class="event-section">
-    <div class="two">
-      <div class="field"><div class="label">시작일</div><input class="inp" type="date" data-f="date" value="${d.date}">
-        ${(() => { const par = d.parentId && state.events.find(e => e.id === d.parentId); return par ? `<div class="sub-date-quick">${[[0,'상위일'],[-1,'−1일'],[-2,'−2일'],[-3,'−3일'],[-7,'−1주']].map(([off,l]) => `<button type="button" class="chipbtn ${d.date===offDate(par.date,off)?'on':''}" data-act="sub-date-offset" data-days="${off}">${l}</button>`).join('')}</div>` : ''; })()}
-      </div>
-      <div class="field"><div class="label">시간 <span class="label-sub">비우면 종일</span></div>${timeField(d.time)}</div>
-    </div>
-    ${(!modal.isNew || d.repeat === 'none') ? `<div class="field"><div class="label">종료일 <span class="label-sub">여러 날일 때만 선택</span></div>
-      <div class="end-row"><input class="inp" type="date" data-f="end" value="${d.end||''}" min="${d.date||''}">${d.end ? `<button class="btn sm" type="button" data-act="clear-end" title="종료일 지우기">하루로</button>` : ''}</div></div>` : ''}
-    ${modal.isNew ? `<div class="two">
-      <div class="field"><div class="label">반복</div><select class="inp" data-f="repeat">
-        ${[['none','반복 안 함'],['weekly','매주'],['monthly','매월']].map(([v,l])=>`<option value="${v}" ${d.repeat===v?'selected':''}>${l}</option>`).join('')}</select></div>
-      <div class="field"><div class="label">${d.repeat==='weekly'?'몇 주 동안':'반복 횟수'}</div><input class="inp" type="number" min="1" max="52" data-f="repeatCount" value="${d.repeatCount}" ${d.repeat==='none'?'disabled':''}></div>
-    </div>
-    ${d.repeat === 'weekly' && d.date ? (() => { const days = weekdaysOf(d); return `<div class="field"><div class="label">반복할 요일</div><div class="wdsel">${
-      orderedDows().map(dw => `<button type="button" class="${dw===0?'sun':dw===6?'sat':''} ${days.includes(dw)?'on':''}" data-act="wd-toggle" data-v="${dw}" aria-pressed="${days.includes(dw)}">${DOW[dw]}</button>`).join('')
-    }</div><div class="hint">예: 매주 월·수·금이면 세 요일을 모두 켜세요.</div></div>`; })() : ''}
-    ${d.repeat === 'monthly' && d.date ? `<div class="field"><div class="label">매월 기준</div><select class="inp" data-f="monthMode">
-        <option value="date" ${d.monthMode!=='weekday'?'selected':''}>같은 날짜 (매월 ${parse(d.date).getDate()}일)</option>
-        <option value="weekday" ${d.monthMode==='weekday'?'selected':''}>같은 요일 (매월 ${nthWeekdayLabel(parse(d.date))})</option>
-      </select><div class="hint">예: 매달 넷째 주 월요일 회의라면 “같은 요일”을 고르세요.</div></div>` : ''}` : ''}
-    </div>
-    <div class="finder-tools">
-      <select class="inp" aria-label="중요도" data-f="priority">${[['normal','일반'],['important','🟠 중요'],['urgent','🔴 긴급']].map(([k,v])=>`<option value="${k}" ${priorityOf(d)===k?'selected':''}>${v}</option>`).join('')}</select>
-      <input class="inp" aria-label="업무 분류" data-f="category" list="event-cats" value="${esc(d.category)}" placeholder="${esc(tplById(d.templateId)?.category || '업무 분류')}">
-      <datalist id="event-cats">${categoryOptions()}</datalist>
-    </div>
-    ${workFields(d)}
-    <div class="event-section">
-    <div class="field"><div class="label">템플릿</div>
-      <select class="inp" data-tpl-select><option value="">템플릿 없이 직접 입력</option>${state.templates.map(t=>`<option value="${t.id}" ${t.id===d.templateId?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
-      <div class="hint">체크리스트와 준비물을 불러옵니다.</div></div>
-    ${colorField(d.color)}
-    </div>
-    <div class="event-section">
-    ${listEditor('tasks','업무 체크리스트', d.tasks)}
-    ${listEditor('items','준비물 / 서류', d.items)}
-    <div class="field"><div class="label">메모</div><textarea class="inp" data-f="memo" placeholder="공고번호, 담당자, 마감시간 등">${esc(d.memo)}</textarea></div>
-    </div>
-    </section>
-    <div class="actions">
-      ${modal.isNew ? '' : '<button class="btn danger" data-act="del-ev">삭제</button>'}
-      <button class="btn" data-act="save-as-tpl">템플릿 저장</button>
-      <span class="spacer"></span>
-      <button class="btn" data-act="close">취소</button>
-      <button class="btn primary" data-act="save-ev">저장</button>
-    </div>`;
-  } else if (modal.type === 'folder'){
+  else if (modal.type === 'event') body=simpleEventForm(d);
+  else if (modal.type === 'folder'){
     const d = modal.draft;
     const where = d.parentId ? folderPath(d.parentId) : '최상위';
     body = `
@@ -3871,12 +3981,11 @@ function renderModal(){
     body = `
     <div class="sheet-h"><h2>${modal.isNew?'새 템플릿':'템플릿 편집'}</h2><button class="icon-btn" data-act="close" aria-label="닫기">${ICON.x}</button></div>
     <div class="field"><div class="label">템플릿 이름</div><input class="inp" data-f="name" value="${esc(d.name)}" placeholder="예: 입찰, 월간 보고, 출장 정산"></div>
-    <div class="two">
-      <div class="field"><div class="label">종류 (분류)</div><input class="inp" data-f="category" list="tpl-cats" value="${esc(d.category||'')}" placeholder="예: 자재, 입찰, 보고"><datalist id="tpl-cats">${tplCategories().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    <div class="two template-times">
+      <div class="field">${labelPicker(d,false)}</div>
       <div class="field"><div class="label">기본 시간 (선택)</div>${timeField(d.time)}</div>
     </div>
-    <div class="field"><button class="btn ${d.fav?'primary':''}" data-act="tpl-fav" style="width:100%">${d.fav?'★ 즐겨찾기 켜짐 (바로 추가 버튼에 표시)':'☆ 즐겨찾기 — 바로 추가 버튼에 넣기'}</button></div>
-    ${colorField(d.color)}
+    <button class="btn sm ${d.fav?'primary':''}" data-act="tpl-fav" aria-pressed="${!!d.fav}">${d.fav?'★ 즐겨찾기':'☆ 즐겨찾기'}</button>
     ${listEditor('tasks','업무 체크리스트', d.tasks)}
     ${listEditor('items','준비물 / 서류', d.items)}
     <div class="field"><div class="label">기본 메모</div><textarea class="inp" data-f="memo" placeholder="매번 기록할 항목 (예: 공고번호 / 마감일시)">${esc(d.memo)}</textarea></div>
@@ -3897,6 +4006,9 @@ function renderModal(){
     bindCompanyPicker(root);
     const phone=root.querySelector('[data-f=phone]');
     if (phone) bindPhoneInput(phone);
+  }
+  for (const section of root.querySelectorAll('details[data-open]')){
+    section.ownerModal=modal;
   }
   if (modal.type==='note-view') restoreNoteScroll(root);
   if (modal.type === 'event' && previousSheet){
@@ -3960,6 +4072,8 @@ function saveEvent(){
   if (!d.date){ toast('날짜를 선택해 주세요'); return; }
   for (const input of document.querySelectorAll('.event-form [data-le-new]')){
     if (input.value.trim()){
+      const extra=input.closest('details');
+      if (extra) extra.open=true;
       input.focus();
       toast('Enter 또는 +로 항목을 추가하거나 입력칸을 비워 주세요');
       return;
@@ -4045,7 +4159,6 @@ function saveTemplate(){
   const targets = old ? state.events.filter(e => e.templateId === tp.id && !e.done && lastDay(e) >= todayStr()) : [];
   if (targets.length) undoPoint();
   if (i >= 0) state.templates[i] = tp; else state.templates.push(tp);
-  if (modal.parent) modal.parent.filter = '';
   const n = old ? applyTplChanges(old, tp, targets) : 0;
   save(); closeModal(); render();
   if (n) toastUndo(`템플릿을 저장하고 오늘 이후 일정 ${n}개에도 반영했어요`); else toast('템플릿을 저장했어요');
@@ -4079,7 +4192,7 @@ function applyTplChanges(old, tp, targets){
         if (add.length) e.memo = (e.memo ? e.memo.replace(/\s+$/, '') + '\n' : '') + add.join('\n');
       }
     }
-    if (old.name !== tp.name && e.title === old.name) e.title = tp.name;
+    if (!e.projectId && old.name !== tp.name && e.title === old.name) e.title = tp.name;
     if (normC(old.color) !== normC(tp.color) && normC(e.color) === normC(old.color)) e.color = tp.color;
     if ((old.time||'') !== (tp.time||'') && (e.time||'') === (old.time||'')) e.time = tp.time || '';
     if (JSON.stringify(e) !== before) n++;
@@ -4819,8 +4932,8 @@ function viewSide(){
   <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
   <button class="btn primary side-new" data-act="new-ev-here" title="${ui.view==='projects'?'새 공사':'새 일정'} (N)">${ICON.plus}<span class="lbl">${ui.view==='projects'?'새 공사':'새 일정'}</span><kbd>N</kbd></button>
   ${TABS.map(({view:v,label:l,key:k}) => `<button class="side-item ${ui.view===v?'on':''}" ${ui.view===v?'aria-current="page"':''} data-act="tab" data-v="${v}" aria-keyshortcuts="${k}" title="${l} (${k})">${ICON[v]}<span class="lbl">${l}</span><kbd>${k}</kbd></button>`).join('')}
-  ${(() => { const favs = favTemplates(); const list = favs.length ? favs : state.templates; return list.length ? `<div class="side-sec">바로 추가${favs.length?'':' (★로 즐겨찾기 지정)'}</div>` + list.map(t =>
-    `<button class="side-item side-tpl" style="--c:${esc(t.color)}" data-act="use-tpl" data-id="${t.id}" title="${esc(t.name)} 템플릿으로 새 일정"><span class="dot"></span><span class="lbl">${esc(t.name)}</span>${t.fav?'<span class="side-star">★</span>':''}</button>`).join('') : ''; })()}
+  ${(() => { const favs = favTemplates(); const list = favs.length ? favs : state.templates; return list.length ? `<div class="side-sec">바로 추가${favs.length?'':' (★로 즐겨찾기 지정)'}</div>` + templateGroups(list).map(g=>`<div class="tpl-side" style="--c:${esc(g.color)}"><i></i>${esc(g.name)}</div>` + g.list.map(t =>
+    `<button class="side-item side-tpl" style="--c:${esc(t.color)}" data-act="use-tpl" data-id="${t.id}" title="${esc(t.name)} 템플릿으로 새 일정"><span class="lbl">${esc(t.name)}</span>${t.fav?'<span class="side-star">★</span>':''}</button>`).join('')).join('') : ''; })()}
   <div class="side-foot">
     ${syncCfg.key ? `<button class="side-item" data-act="pill" title="동기화 상태"><span class="dot" style="--c:${syncCfg.lastError ? 'var(--danger)' : syncing ? 'var(--muted)' : 'var(--ok)'}"></span><span class="lbl">${syncing ? '동기화 중…' : syncCfg.lastError ? '동기화 오류' : '동기화됨'}</span></button>` : ''}
     ${desk && desk.pinned ? `<button class="side-item" data-act="desk-pin" title="바탕화면 고정 해제">${ICON.x}<span class="lbl">바탕화면 고정 해제</span></button>` : ''}
@@ -5001,7 +5114,9 @@ document.addEventListener('click', e => {
     case 'month-today': ui.monthAnchor = todayStr().slice(0,7); ui.selDate = todayStr(); render(); break;
     case 'set-week': state.settings.weekStart = Number(el.dataset.v); save(); render(); break;
     case 'set-theme': state.settings.theme = el.dataset.v; save(); render(); break;
-    case 'new-tpl': openTemplate(null); break;
+    case 'new-tpl': openTemplate(null,el.dataset.v); break;
+    case 'work-templates': addWorkTemplates(); break;
+    case 'tpl-labels': modal={type:'manage-labels',parent:modal}; renderModal(); break;
     case 'copies':
     case 'trash-events': openRecoveryList(act); break;
     case 'restore-record': restoreRecord(Number(el.dataset.i)); break;
@@ -5010,7 +5125,6 @@ document.addEventListener('click', e => {
     case 'manage-templates':
     case 'manage-labels':
       modal = {type:act}; pushModalState(); renderModal(); break;
-    case 'tpl-filter': modal.filter = el.dataset.v; renderModal(); break;
     case 'tpl-star': {
       const tp = tplById(id);
       if (!tp) break;
@@ -5264,8 +5378,6 @@ document.addEventListener('click', e => {
     case 'discard': if (!draftDirty() || confirm('작성한 내용을 저장하지 않고 닫을까요?')) closeModal(); break;
     case 'undo': doUndo(); break;
     case 'tip-close': try { localStorage.setItem('workcal.tip1','1'); } catch(err){} render(); break;
-    case 'color': modal.draft.color = el.dataset.v; renderModal(); break;
-    case 'color-edit': modal.colorEdit = !modal.colorEdit; renderModal(); break;
     case 'toggle-color': {
       const c = el.dataset.v === NONE ? NONE : normC(el.dataset.v);
       if (el.classList.contains('lg-chip')){                 // 이름표: 한 번 누르면 숨기기/보이기, 두 번 누르면 그 색만 보기
@@ -5286,14 +5398,6 @@ document.addEventListener('click', e => {
     }
     case 'toggle-done': state.settings.showDone = !state.settings.showDone; persist(); render(); toast(state.settings.showDone ? '달력에 완료한 일정도 보여요' : '달력에서 완료한 일정을 숨겼어요 · 날짜를 누르면 목록에서 볼 수 있어요'); break;
     case 'show-all-colors': state.settings.hiddenColors = []; persist(); render(); break;
-    case 'color-del': {
-      e.stopPropagation();
-      const used = state.events.filter(x => normC(x.color) === el.dataset.v).length;
-      if (!confirm(`이 색을 목록에서 지울까요?${labelOf(el.dataset.v) ? ` (이름: ${labelOf(el.dataset.v)})` : ''}${used ? `\n이 색 일정 ${used}개는 그대로 남아요.` : ''}`)) break;
-      state.settings.customColors = (state.settings.customColors||[]).filter(c => c !== el.dataset.v);
-      if (modal && modal.draft.color === el.dataset.v) modal.draft.color = COLORS[0];
-      persist(); renderModal(); break;
-    }
     case 'tpl-fav': modal.draft.fav = !modal.draft.fav; renderModal(); break;
     case 'wd-toggle': {
       const dr = modal.draft, v = Number(el.dataset.v);
@@ -5361,8 +5465,8 @@ document.addEventListener('click', e => {
     case 'save-as-tpl': {
       const d = modal.draft;
       const name = prompt('템플릿 이름', d.title.trim() || '새 템플릿');
-      if (!name) break;
-      const tp = { id:uid(), name:name.trim(), color:d.color, time:d.time, memo:d.memo,
+      if (!name?.trim()) break;
+      const tp = { id:uid(), name:name.trim(), color:d.color, time:d.time, memo:d.memo,category:d.category||'',fav:false,
                    tasks:cleanList(d.tasks).map(x=>x.text), items:cleanList(d.items).map(x=>x.text) };
       state.templates.push(tp); d.templateId = tp.id; save(); renderModal(); toast(`템플릿 “${tp.name}” 저장`);
       break;
@@ -5620,7 +5724,7 @@ function openQuick(date, anchor){
     <div class="quick-h"><b>${fmtLong(date)}</b><button class="icon-btn" data-act="quick-close" aria-label="닫기">${ICON.x}</button></div>
     <input class="inp" id="quick-inp" placeholder="예: 14:00 거래처 미팅" autocomplete="off">
     <div class="quick-f">
-      <select class="inp" id="quick-tpl" aria-label="템플릿"><option value="">템플릿 없음</option>${state.templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>
+      <select class="inp" id="quick-tpl" aria-label="템플릿"><option value="">템플릿 없음</option>${templateGroups().map(g=>`<optgroup label="${esc(g.name)}">${templateOptions(g.list)}</optgroup>`).join('')}</select>
       <button class="btn sm" data-act="quick-more">자세히</button>
       <button class="btn sm primary" data-act="quick-save">추가</button>
     </div>
@@ -5772,7 +5876,13 @@ document.addEventListener('change', e => {
   if (t.dataset.timePart && modal){ recomputeTime(); return; }
   if (!modal) return;
   if (modal.type==='import-contacts'){ changeImport(t); return; }
-  if (t.dataset.colorAdd !== undefined){ addCustomColor(t.value); return; }
+  if (t.matches('[data-pick-label]')){
+    const d=modal.draft;
+    d.color=t.value;
+    if (d.templateId && normC(tplById(d.templateId)?.color)!==d.color) d.templateId='';
+    renderModal();
+    return;
+  }
   if (t.matches('[data-tpl-select]')){
     if (t.value) applyTemplate(t.value, false); else modal.draft.templateId = '';
     renderModal();
@@ -5787,17 +5897,10 @@ function eventKeys(e,t){
   if (modal?.type!=='event' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   const sheet = t.closest('.sheet');
   if (!sheet) return;
-  if (t.matches('[data-act=color]') && ['ArrowLeft','ArrowRight'].includes(e.key)){
-    e.preventDefault();
-    const colors = [...sheet.querySelectorAll('[data-act=color]')];
-    colors[(colors.indexOf(t)+(e.key==='ArrowLeft'?-1:1)+colors.length)%colors.length].click();
-    document.querySelector('.event-form .sw.on')?.focus();
-    return true;
-  }
   if (e.key!=='Tab') return;
-  const primary = '#work-amount,[data-slot],[data-f],[data-work],[data-time-part],[data-tpl-select],[data-act=wd-toggle],.sw.on,[data-le],[data-le-new],[data-act=save-ev]' + (state.contacts.length ? ',[data-act=ct-choose]' : '');
-  const fields = [...sheet.querySelectorAll('input,select,textarea,button')].filter(x=>!x.disabled && x.getClientRects().length);
-  const order = fields.filter(x=>x.matches(primary)).concat(fields.filter(x=>!x.matches(primary+', [data-act=color]')));
+  const primary = '#work-amount,[data-slot],[data-f],[data-work],[data-time-part],[data-tpl-select],[data-act=wd-toggle],[data-pick-label],summary,[data-le],[data-le-new],[data-act=save-ev]' + (state.contacts.length ? ',[data-act=ct-choose]' : '');
+  const fields = [...sheet.querySelectorAll('input,select,textarea,button,summary')].filter(x=>!x.disabled && x.getClientRects().length);
+  const order = fields.filter(x=>x.matches(primary)).concat(fields.filter(x=>!x.matches(primary)));
   const i = order.indexOf(t);
   if (i<0) return;
   e.preventDefault();
@@ -6453,7 +6556,10 @@ function qeItems(){
   const ql = q.toLowerCase();
   const items = [];
   if (q) items.push({ kind:'free', title:q });
-  for (const t of state.templates.filter(t => !ql || (t.name||'').toLowerCase().includes(ql))) items.push({ kind:'tpl', id:t.id, name:t.name, color:t.color });
+  for (const group of templateGroups()) for (const t of group.list){
+    if (!ql || (group.name+' '+t.name).toLowerCase().includes(ql))
+      items.push({kind:'tpl',id:t.id,name:t.name,color:group.color,label:group.name});
+  }
   return items;
 }
 function qeRender(reset){
@@ -6466,7 +6572,7 @@ function qeRender(reset){
   if (qeIdx < 0) qeIdx = 0;
   list.innerHTML = items.length ? items.map((it, i) => it.kind === 'free'
     ? `<button class="sw-item qe-item ${i===qeIdx?'on':''}" data-act="qe-pick" data-qe="free" data-title="${esc(it.title)}"><span class="qe-badge new">+ 새 일정</span><span class="sw-t">${esc(it.title)}</span></button>`
-    : `<button class="sw-item qe-item ${i===qeIdx?'on':''}" data-act="qe-pick" data-qe="tpl" data-id="${it.id}"><span class="qe-badge tpl" style="--c:${esc(it.color||'#888')}"><span class="dot"></span>템플릿</span><span class="sw-t">${esc(it.name)||'(이름 없음)'}</span></button>`
+    : `<button class="sw-item qe-item ${i===qeIdx?'on':''}" data-act="qe-pick" data-qe="tpl" data-id="${it.id}"><span class="qe-badge tpl" style="--c:${esc(it.color||'#888')}"><span class="dot"></span>${esc(it.label)}</span><span class="sw-t">${esc(it.name)||'(이름 없음)'}</span></button>`
   ).join('') : '<div class="sw-empty">제목을 입력하거나 템플릿을 고르세요</div>';
 }
 function qeHi(){ const its = [...document.querySelectorAll('.qe-item')]; its.forEach((x,i) => x.classList.toggle('on', i===qeIdx)); if (its[qeIdx]) its[qeIdx].scrollIntoView({ block:'nearest' }); }
@@ -6479,7 +6585,7 @@ function closeQuickEvent(){ const el = document.getElementById('quickEvent'); if
 function openQuickEvent(){
   if (document.getElementById('quickEvent')) return;
   const ov = document.createElement('div'); ov.className = 'sw-overlay'; ov.id = 'quickEvent';
-  ov.innerHTML = `<div class="sw-box"><input class="inp sw-input" id="qeInput" placeholder="일정 만들기 — 제목 입력 또는 템플릿 검색 (↑↓ Enter)" autocomplete="off"><div class="sw-list" id="qeList"></div></div>`;
+  ov.innerHTML = `<div class="sw-box"><input class="inp sw-input" id="qeInput" placeholder="일정 만들기 — 제목 입력 또는 라벨·템플릿 검색 (↑↓ Enter)" autocomplete="off"><div class="sw-list" id="qeList"></div></div>`;
   document.body.appendChild(ov);
   ov.addEventListener('mousedown', e => { if (e.target === ov) closeQuickEvent(); });
   const inp = document.getElementById('qeInput');
