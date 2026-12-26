@@ -1541,6 +1541,18 @@ button.bid-line:hover{background:var(--accent-weak)}
 .pj-form .field,.im-map label,.im-form>label:not(.im-check){font-weight:600;font-size:14px}
 .pj-form small{color:var(--muted);font-weight:400}
 .pj-form .inp,.im-map select,.im-form textarea{margin-top:6px;font-weight:400}
+.pjs-hint{margin:0 0 12px;line-height:1.6}
+.pjs-list{display:flex;flex-direction:column;gap:10px}
+.pjs-step{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface)}
+.pjs-head{display:flex;align-items:center;gap:6px}
+.pjs-head .inp[data-pjs=name]{flex:1;min-width:0;font-weight:600}
+.pjs-type{width:auto;flex:none}
+.pjs-no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-weak);color:var(--accent);display:grid;place-items:center;font-size:13px;font-weight:700}
+.pjs-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pjs-cols .field{margin:0}
+.pjs-cols textarea{resize:vertical;min-height:64px}
+.pjs-add{margin-top:10px}
+@media (max-width:560px){.pjs-cols{grid-template-columns:1fr}.pjs-head{flex-wrap:wrap}.pjs-head .inp[data-pjs=name]{flex-basis:calc(100% - 32px)}}
 .pj-defaults{font-size:14px;border-radius:11px;padding:14px;background:var(--bg);line-height:1.7}
 .pj-defaults p{margin:5px 0 8px}
 .pj-defaults b,.mail-controls strong,.im-count b{color:var(--accent)}
@@ -1705,7 +1717,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.55';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.56';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1806,6 +1818,7 @@ function defaultState(){
     }],
     noteTemplates:[{ id:'ntpl-bid', name:'입찰 프로세스', updatedAt:0, body:'입찰 프로세스\n1. 현장 설명회\n  1) 현장설명서 첨부\n  2) 참석 여부 체크\n2. 견적\n3. 서류 준비\n4. 제출 / 개찰\n\n[ ] 공고번호 기록\n[ ] 마감 시간 재확인' }],
     projects:[],
+    stepTpls:[],                // 공사 기본 단계(편집한 경우만): [{ id:'pjs-default', steps:[{name,type,docs,tasks}] }]
     contacts:[],
     reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw, memos?, handling? }
     deleted:{},                 // 동기화용 삭제 기록 { id: 삭제시각 }
@@ -1919,6 +1932,9 @@ function normalize(s){
   const item = it => ({ id: it.id || uid(), text: String(it.text ?? it ?? ''), done: !!it.done });
   return {
     version:1,
+    stepTpls: (Array.isArray(s.stepTpls)?s.stepTpls:[]).filter(t=>t && t.id==='pjs-default' && Array.isArray(t.steps)).map(t=>({
+      id:t.id, updatedAt:+t.updatedAt||0, steps:t.steps.filter(x=>x && String(x.name||'').trim()).map(normStep)
+    })),
     projects: (Array.isArray(s.projects)?s.projects:[]).filter(p=>p && /^pj-[a-z0-9-]+$/i.test(p.id) && p.title).map(p=>({
       id:String(p.id),title:String(p.title),memo:String(p.memo||''),updatedAt:+p.updatedAt||0
     })),
@@ -2133,10 +2149,10 @@ function persist(skipRecovery=false){
 /* 바뀐 항목에 수정 시각을, 사라진 항목에 삭제 기록을 남긴다 (동기화 병합용) */
 const stripTs = o => { const { updatedAt, ...rest } = o; return JSON.stringify(rest); };
 let snap = new Map();
-function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts, ...state.projects]) snap.set(x.id, stripTs(x)); }
+function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts, ...state.projects, ...state.stepTpls]) snap.set(x.id, stripTs(x)); }
 function stamp(){
   const now = Date.now(), seen = new Set();
-  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts, ...state.projects]){
+  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts, ...state.projects, ...state.stepTpls]){
     seen.add(x.id);
     const prev = snap.get(x.id);
     if (prev === stripTs(x)) continue;
@@ -2695,13 +2711,24 @@ const PROJECT_STEPS = [
   ['보증보험 서류 요청','normal',['하자보증보험증권']],
   ['대금 지급','normal',['세금계산서','거래명세서']]
 ];
+const STEP_TYPES = { normal:'일반', bid:'입찰', contract:'계약', work:'공사' };
+function normStep(x){                                       // 함수 선언: 시작 시 normalize()에서도 쓰므로 호이스팅 필요
+  return { name:String(x.name||'').trim(), type:['normal','bid','contract','work'].includes(x.type) ? x.type : 'normal',
+    docs:(Array.isArray(x.docs)?x.docs:[]).map(v=>String(v).trim()).filter(Boolean),
+    tasks:(Array.isArray(x.tasks)?x.tasks:[]).map(v=>String(v).trim()).filter(Boolean) };
+}
+const builtinSteps = () => PROJECT_STEPS.map(([name,type='normal',docs=[]]) => ({ name, type, docs:[...docs], tasks:[] }));
+function stepTemplate(){                                     // 새 공사에 쓸 기본 단계 (편집한 값이 있으면 그것)
+  const t = (state.stepTpls||[]).find(x => x.id === 'pjs-default');
+  return t && t.steps.length ? t.steps.map(normStep) : builtinSteps();
+}
 const projectById=id=>state.projects.find(p=>p.id===id);
 const projectSteps=id=>state.events.filter(e=>e.projectId===id).sort((a,b)=>a.stageIndex-b.stageIndex || a.id.localeCompare(b.id));
 const projectTitle=(p,name)=>p.title+' · '+name;
-function createStage(p,index,[name,type='normal',docs=[]]){
+function createStage(p,index,{name,type='normal',docs=[],tasks=[]}){
   return {id:'step-'+uid(),projectId:p.id,stageName:name,stageIndex:index,title:projectTitle(p,name),
     date:'',time:'',memo:'',color:workLabelColor()||'#076a58',category:'공사',priority:'normal',templateId:'',done:false,
-    tasks:[],items:docs.map(mkItem),...eventWorkFields({eventType:type})};
+    tasks:tasks.map(mkItem),items:docs.map(mkItem),...eventWorkFields({eventType:type})};
 }
 function workStages(projectId){
   return projectSteps(projectId).filter(e=>e.eventType==='work' && !e.skipped);
@@ -2730,7 +2757,7 @@ function viewProjects(){
   return `<div class="pj-page">
     <header class="top"><h1>공사 관리</h1>${all.length?add:''}</header>
     ${!all.length?`<div class="panel fac-empty">${ICON.projects}<h2>첫 공사를 등록하세요</h2>
-      <p>공사명을 입력하면 입찰부터 대금 지급까지<br>9단계가 자동으로 만들어집니다.</p>${add}</div>`:`
+      <p>공사명을 입력하면 입찰부터 대금 지급까지<br>기본 단계가 자동으로 만들어집니다.</p>${add}</div>`:`
     <div class="pj-filters">${[['all','전체',all.length],['active','진행 중',all.length-finished],['done','완료',finished]].map(([k,l,n])=>
       `<button data-act="pj-filter" data-v="${k}" aria-pressed="${ui.projectFilter===k}">${l} ${n}</button>`).join('')}</div>
     <div class="pj-overview">${rows.map(info=>{
@@ -2814,7 +2841,7 @@ function projectForm(){
     <div class="pj-form">
       <label class="field">공사명<input class="inp" data-f="title" value="${esc(d.title)}" placeholder="예) N1 냉난방기 교체 공사" required></label>
       <label class="field">공통 메모<textarea class="inp" rows="2" data-f="memo" placeholder="위치, 작업 범위 등">${esc(d.memo)}</textarea></label>
-      ${isNew?`<div class="pj-defaults"><b>기본 9단계</b><p>${PROJECT_STEPS.map(([name])=>name).join(' → ')}</p>
+      ${isNew?`<div class="pj-defaults"><b>기본 ${stepTemplate().length}단계</b> <button type="button" class="btn sm" data-act="pj-steps">기본 단계 편집</button><p>${stepTemplate().map(x=>esc(x.name)).join(' → ')}</p>
       <span>공사일은 계약 단계에서 업체와 협의한 뒤 입력하세요.</span></div>`:''}
     </div>
     <div class="actions">${isNew?'':'<button class="btn danger" data-act="pj-delete">공사 삭제</button>'}
@@ -2901,13 +2928,13 @@ function saveProject(){
     } else {
       const p={id:d.id,title,memo:d.memo.trim()};
       state.projects.push(p);
-      PROJECT_STEPS.forEach((def,i)=>state.events.push(createStage(p,i,def)));
+      stepTemplate().forEach((def,i)=>state.events.push(createStage(p,i,def)));
     }
   });
   if (!ok) return;
   if (!old) ui.projectFilter='all';
   closeModal(); enterProject(d.id,old?ui.stage:'');
-  toast(old?'공사 정보를 저장했어요':'공사와 9단계를 등록했어요');
+  toast(old?'공사 정보를 저장했어요':`공사와 ${projectSteps(d.id).length}단계를 등록했어요`);
 }
 function saveStage(){
   const d=modal.draft, p=projectById(d.projectId), name=d.stageName.trim();
@@ -2960,10 +2987,94 @@ function saveStage(){
   if (ui.view==='projects') document.querySelector('.pj-row[aria-expanded=true]')?.scrollIntoView({block:'nearest'});
   toast(changes.length?'계약과 공사 일정을 저장했어요':'단계를 저장했어요');
 }
+/* 공사 기본 단계 편집: 새 공사를 만들 때 생기는 단계 목록(이름·종류·체크리스트·서류) */
+function openStepsEditor(){
+  const back = modal && modal.type === 'project' ? modal : null;   // 새 공사 창에서 열었으면 저장/취소 후 그 창으로 돌아감
+  if (back) readProjectDraft();
+  const wasOpen = !!modal;
+  modal = { type:'pj-steps', steps:stepTemplate(), back };
+  if (!wasOpen) pushModalState();
+  renderModal();
+}
+function readProjectDraft(){
+  const d = modal && modal.draft; if (!d) return;
+  document.querySelectorAll('.pj-form [data-f]').forEach(el => { d[el.dataset.f] = el.value; });
+}
+function readSteps(){                                        // 화면 입력값 → modal.steps
+  if (!modal || modal.type !== 'pj-steps') return;
+  const lines = v => v.split('\n').map(x => x.trim()).filter(Boolean);
+  document.querySelectorAll('.pjs-step').forEach(sec => {
+    const st = modal.steps[+sec.dataset.i]; if (!st) return;
+    const v = f => sec.querySelector(`[data-pjs="${f}"]`).value;
+    st.name = v('name'); st.type = v('type'); st.tasks = lines(v('tasks')); st.docs = lines(v('docs'));
+  });
+}
+function stepsEditorBody(){
+  const steps = modal.steps;
+  const opts = cur => Object.entries(STEP_TYPES).map(([k,n]) => `<option value="${k}" ${k===cur?'selected':''}>${n}</option>`).join('');
+  return `<div class="sheet-h"><h2>공사 기본 단계 편집</h2><button class="icon-btn" data-act="pjs-cancel" aria-label="닫기">${ICON.x}</button></div>
+  <p class="hint pjs-hint">새 공사를 만들 때 이 순서대로 단계가 생겨요. 이미 만든 공사는 바뀌지 않아요.<br>종류가 입찰·계약·공사인 단계에는 업체·금액·공사일 입력란이 붙어요.</p>
+  <div class="pjs-list">${steps.map((st,i) => `
+    <section class="pjs-step" data-i="${i}">
+      <div class="pjs-head">
+        <span class="pjs-no">${i+1}</span>
+        <input class="inp" data-pjs="name" value="${esc(st.name)}" placeholder="단계 이름" aria-label="${i+1}단계 이름">
+        <select class="inp pjs-type" data-pjs="type" aria-label="${i+1}단계 종류">${opts(st.type)}</select>
+        <button type="button" class="icon-btn" data-act="pjs-up" data-i="${i}" ${i===0?'disabled':''} aria-label="위로">${ICON.up}</button>
+        <button type="button" class="icon-btn" data-act="pjs-down" data-i="${i}" ${i===steps.length-1?'disabled':''} aria-label="아래로">${ICON.down}</button>
+        <button type="button" class="icon-btn" data-act="pjs-del" data-i="${i}" aria-label="${i+1}단계 삭제">${ICON.trash}</button>
+      </div>
+      <div class="pjs-cols">
+        <label class="field"><span class="label">체크리스트 <small>한 줄에 하나</small></span><textarea class="inp" rows="3" data-pjs="tasks" ${i===0?'placeholder="예) 현장 사진 촬영"':''}>${esc(st.tasks.join('\n'))}</textarea></label>
+        <label class="field"><span class="label">필요 서류 <small>한 줄에 하나</small></span><textarea class="inp" rows="3" data-pjs="docs" ${i===0?'placeholder="예) 작업계획서"':''}>${esc(st.docs.join('\n'))}</textarea></label>
+      </div>
+    </section>`).join('')}
+  </div>
+  <button type="button" class="btn btn-ic pjs-add" data-act="pjs-add">${ICON.plus}단계 추가</button>
+  <div class="actions"><button class="btn" data-act="pjs-reset">처음 9단계로</button><span class="spacer"></span><button class="btn" data-act="pjs-cancel">취소</button><button class="btn primary" data-act="pjs-save">저장</button></div>`;
+}
+function stepsDone(){                                        // 편집 창 닫기: 새 공사 창에서 왔으면 되돌아감
+  const back = modal && modal.back;
+  if (back){ modal = back; renderModal(); } else closeModal();
+}
+function stepsAction(act, el){
+  if (!modal || modal.type !== 'pj-steps') return;
+  readSteps();
+  const st = modal.steps, i = +el.dataset.i;
+  switch(act){
+    case 'pjs-add': st.push({ name:'', type:'normal', tasks:[], docs:[] }); renderModal();
+      document.querySelector('.pjs-step:last-child [data-pjs="name"]')?.focus(); return;
+    case 'pjs-del': {
+      const n = st[i]; if (!n) return;
+      if ((n.name || n.tasks.length || n.docs.length) && !confirm(`‘${n.name || (i+1)+'단계'}’ 단계를 기본 목록에서 뺄까요?`)) return;
+      st.splice(i, 1); return renderModal();
+    }
+    case 'pjs-up': case 'pjs-down': {
+      const j = act === 'pjs-up' ? i-1 : i+1; if (j < 0 || j >= st.length) return;
+      [st[i], st[j]] = [st[j], st[i]]; return renderModal();
+    }
+    case 'pjs-reset':
+      if (!confirm('처음 기본 9단계로 되돌릴까요? (저장을 눌러야 적용돼요)')) return;
+      modal.steps = builtinSteps(); return renderModal();
+    case 'pjs-cancel': return stepsDone();
+    case 'pjs-save': {
+      const steps = st.map(normStep).filter(x => x.name);
+      if (!steps.length) return toast('단계를 하나 이상 입력해 주세요');
+      if (JSON.stringify(steps) === JSON.stringify(builtinSteps())) state.stepTpls = [];
+      else {
+        const cur = (state.stepTpls||[]).find(x => x.id === 'pjs-default');
+        state.stepTpls = [cur ? Object.assign(cur, { steps }) : { id:'pjs-default', steps, updatedAt:0 }];
+      }
+      save(); stepsDone(); render();
+      return toast(`공사 기본 단계를 저장했어요 (${steps.length}단계) · 새 공사부터 적용돼요`);
+    }
+  }
+}
 function projectAction(act,id,el){
   const p=projectById(id), e=state.events.find(x=>x.id===id && x.projectId);
   switch(act){
     case 'pj-new': return editProject(null);
+    case 'pj-steps': return openStepsEditor();
     case 'pj-legacy': return openEvent(id);
     case 'pj-edit': return p && editProject(p);
     case 'pj-list': return enterProject('');
@@ -3539,6 +3650,7 @@ function viewSettings(){
   <div class="panel">
     ${settingsLink('manage-templates', ICON.cal, '템플릿 설정', `${state.templates.length}개 · 색상 라벨별 관리`)}
     ${settingsLink('manage-labels', '<i></i><i></i><i></i>', '색상 라벨 설정', '색상 추가·변경 및 일정 표시 관리')}
+    ${settingsLink('pj-steps', ICON.projects, '공사 기본 단계', `${stepTemplate().length}단계 · 단계별 체크리스트·서류`)}
   </div>
   ${deskSection()}
 
@@ -3846,6 +3958,7 @@ function renderModal(){
   else if (modal.type === 'manage-labels') body = labelSettings();
   else if (modal.type === 'finder') body = finderBody(modal.late);
   else if (modal.type === 'project') body=projectForm();
+  else if (modal.type === 'pj-steps') body=stepsEditorBody();
   else if (modal.type === 'mail') body=mailPicker();
   else if (modal.type === 'import-contacts') body=contactImporter();
   else if (modal.type === 'event' && modal.stage) body=stageForm();
@@ -5014,6 +5127,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act, id = el.dataset.id;
+  if (act.startsWith('pjs-')) return stepsAction(act,el);
   if (act.startsWith('pj-')) return projectAction(act,id,el);
   if (act==='tab' && el.dataset.v==='projects' && !(modal && modal.type==='note')) return enterProject('');
   const ev = id && state.events.find(x => x.id === id);
@@ -7474,10 +7588,10 @@ async function rpc(fn, body){
 }
 
 const byId = (p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0;
-const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), reports:[...(s.reports||[])].sort(byId), contacts:[...s.contacts].sort(byId), projects:[...s.projects].sort(byId), deleted:s.deleted });
+const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), reports:[...(s.reports||[])].sort(byId), contacts:[...s.contacts].sort(byId), projects:[...s.projects].sort(byId), stepTpls:[...(s.stepTpls||[])].sort(byId), deleted:s.deleted });
 function canon(d){
   const del = {}; Object.keys(d.deleted).sort().forEach(k => del[k] = d.deleted[k]);
-  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), rp:[...(d.reports||[])].sort(byId), ct:[...d.contacts].sort(byId), pj:[...d.projects].sort(byId), d:del });
+  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), rp:[...(d.reports||[])].sort(byId), ct:[...d.contacts].sort(byId), pj:[...d.projects].sort(byId), ps:[...(d.stepTpls||[])].sort(byId), d:del });
 }
 function mergeData(a, b){
   const deleted = { ...a.deleted };
@@ -7496,7 +7610,7 @@ function mergeData(a, b){
     const title=projectTitle(parents.get(e.projectId),e.stageName);
     return e.title===title?e:{...e,title};
   });
-  return { events, templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), reports: pick(a.reports||[], b.reports||[]), contacts:pick(a.contacts,b.contacts), projects, deleted };
+  return { events, templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), reports: pick(a.reports||[], b.reports||[]), contacts:pick(a.contacts,b.contacts), projects, stepTpls:pick(a.stepTpls||[], b.stepTpls||[]), deleted };
 }
 
 function scheduleSync(){
@@ -7522,7 +7636,7 @@ async function sync(manual){
         merged = mergeData(local, rdata);
       }
       if (canon(merged) !== canon(local)){                       // 다른 기기 변경분 반영
-        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.reports = merged.reports; state.contacts = merged.contacts; state.projects = merged.projects; state.deleted = merged.deleted;
+        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.reports = merged.reports; state.contacts = merged.contacts; state.projects = merged.projects; state.stepTpls = merged.stepTpls; state.deleted = merged.deleted;
         persist(); snapshot();
       }
       if (!rdata || canon(merged) !== canon(rdata)){             // 서버로 올릴 게 있으면 업로드
