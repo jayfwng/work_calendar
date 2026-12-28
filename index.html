@@ -346,8 +346,8 @@ textarea.inp{min-height:70px;resize:vertical}
   .notes-pane.empty-pane{display:grid;place-items:center}
   .pane-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px}
   .pane-head h2{font-size:22px;margin:2px 0 0;letter-spacing:-.01em}
-  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="projects"] .shell,:root[data-view="contacts"] .shell,:root[data-view="facility"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr) 0}
-  :root[data-view="notes"] .todo,:root[data-view="settings"] .todo,:root[data-view="projects"] .todo,:root[data-view="contacts"] .todo,:root[data-view="facility"] .todo{display:none}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="projects"] .shell,:root[data-view="inspections"] .shell,:root[data-view="contacts"] .shell,:root[data-view="facility"] .shell{grid-template-columns:var(--sidew) minmax(0,1fr) 0}
+  :root[data-view="notes"] .todo,:root[data-view="settings"] .todo,:root[data-view="projects"] .todo,:root[data-view="inspections"] .todo,:root[data-view="contacts"] .todo,:root[data-view="facility"] .todo{display:none}
   :root[data-view="notes"] main{display:flex;flex-direction:column}
 }
 @media (min-width:640px){ .notes-list{grid-template-columns:1fr 1fr} }
@@ -585,7 +585,7 @@ textarea.note-body-ta{min-height:46vh;line-height:1.65}
   :root.side-collapsed .side-item,:root.side-collapsed .side-new{padding:7px 12px}
   main{grid-column:1;grid-row:2;height:auto;min-height:0}
   .todo{grid-column:1;grid-row:3;height:auto;min-height:0;border-left:0;border-top:1px solid var(--line);padding:16px 28px 24px}
-  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="projects"] .shell,:root[data-view="contacts"] .shell,:root[data-view="facility"] .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  :root[data-view="notes"] .shell,:root[data-view="settings"] .shell,:root[data-view="projects"] .shell,:root[data-view="inspections"] .shell,:root[data-view="contacts"] .shell,:root[data-view="facility"] .shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 }
 /* 우선순위 바꾸기 (오른쪽 오늘 할 일) */
 .handle{flex:none;width:18px;align-self:stretch;display:grid;place-items:center;color:var(--muted);cursor:grab;opacity:.55}
@@ -1192,6 +1192,22 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  #tabs{gap:1px}
  nav.tabs .fab{padding-inline:8px;font-size:14px}
 }
+/* 법정점검 */
+.audit{max-width:960px;margin:auto}
+.audit-summary,.audit-row,.audit-controls,.audit-row label{display:flex;align-items:center;gap:10px}
+.audit-summary{padding:18px;flex-wrap:wrap}
+.audit-summary progress{flex:1;min-width:80px;width:100%;height:10px;accent-color:var(--accent)}
+.audit-summary strong,.audit-row label:has(:checked){color:var(--accent)}
+.audit-controls{margin:14px 0;flex-wrap:wrap}
+.audit-controls select{width:auto;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit}
+.audit-row{padding:12px 16px;flex-wrap:wrap}
+.audit-row+.audit-row{border-top:1px solid var(--line)}
+.audit-row b{flex:1;min-width:180px;font-size:15px}
+.audit-row small{display:inline-block;padding:4px 7px;border-radius:6px;background:var(--accent-weak);color:var(--accent);margin-right:10px}
+.audit-row label,.audit-controls label{font-size:13px;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}
+.audit input[type=checkbox]{appearance:auto;width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.audit-row span{color:var(--muted);font-size:13px;min-width:162px;text-align:center}
+@media(max-width:700px){.audit-row b{flex-basis:100%}.audit-row{justify-content:space-between;gap:5px}}
 /* 시설 특이사항 */
 .fac-page,.fac-form,.fac-memo-form{--report-font:17px;--report-detail:16px;--report-meta:14px;--report-ink:color-mix(in srgb,var(--text) 55%,var(--muted))}
 .fac-large :is(.fac-page,.fac-form,.fac-memo-form){--report-font:20px;--report-detail:19px;--report-meta:16px}
@@ -1717,7 +1733,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.56';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.57';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -1762,6 +1778,7 @@ const ICON = {
   restore:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>',
   move:'<svg viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l3 3 3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>',
   edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  inspections:'<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8 13 3 3 5-6"/></svg>',
   facility:'<svg viewBox="0 0 24 24"><path d="M4 21V5l7-2v18M11 8h9v13M2 21h20M7 8v.01M7 12v.01M7 16v.01M14 12h3M14 16h3"/></svg>',
   db:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>',
 };
@@ -1820,6 +1837,7 @@ function defaultState(){
     projects:[],
     stepTpls:[],                // 공사 기본 단계(편집한 경우만): [{ id:'pjs-default', steps:[{name,type,docs,tasks}] }]
     contacts:[],
+    checks:[],
     reports:[],                 // 시설 특이사항 일일 보고: { id:'rp-YYYY-MM-DD', date, raw, memos?, handling? }
     deleted:{},                 // 동기화용 삭제 기록 { id: 삭제시각 }
     labels:[{id:'lb-'+COLORS[2].slice(1),color:COLORS[2],name:'공사/점검',updatedAt:0}],
@@ -1986,6 +2004,8 @@ function normalize(s){
     contacts: (Array.isArray(s.contacts) ? s.contacts : []).filter(c=>c && typeof c.id==='string' && /^ct-[a-z0-9-]+$/i.test(c.id) && c.company).map(c=>({
       id:c.id, company:String(c.company), name:String(c.name||''), jobTitle:String(c.jobTitle||''), phone:String(c.phone||''), email:String(c.email||'').trim(), work:String(c.work||''), memo:String(c.memo||''), updatedAt:+c.updatedAt||0
     })),
+    checks: (Array.isArray(s.checks) ? s.checks : []).filter(x=>x && /^inspection-\d{4}-\d+-[A-Z]\d-.+-(done|paid|invoice)$/.test(x.id))
+      .map(x=>({id:x.id, checked:!!x.checked, updatedAt:+x.updatedAt||0})),
     reports: (Array.isArray(s.reports) ? s.reports : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r => ({
       id:'rp-' + r.date, date:r.date, raw:String(r.raw||''), updatedAt:+r.updatedAt||0,
       ...facReportStages(r.handling),
@@ -2149,10 +2169,10 @@ function persist(skipRecovery=false){
 /* 바뀐 항목에 수정 시각을, 사라진 항목에 삭제 기록을 남긴다 (동기화 병합용) */
 const stripTs = o => { const { updatedAt, ...rest } = o; return JSON.stringify(rest); };
 let snap = new Map();
-function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts, ...state.projects, ...state.stepTpls]) snap.set(x.id, stripTs(x)); }
+function snapshot(){ snap = new Map(); for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.checks, ...state.reports, ...state.contacts, ...state.projects, ...state.stepTpls]) snap.set(x.id, stripTs(x)); }
 function stamp(){
   const now = Date.now(), seen = new Set();
-  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.reports, ...state.contacts, ...state.projects, ...state.stepTpls]){
+  for (const x of [...state.events, ...state.templates, ...state.notes, ...state.folders, ...state.noteTemplates, ...state.databases, ...state.labels, ...state.checks, ...state.reports, ...state.contacts, ...state.projects, ...state.stepTpls]){
     seen.add(x.id);
     const prev = snap.get(x.id);
     if (prev === stripTs(x)) continue;
@@ -3648,6 +3668,10 @@ function viewSettings(){
   <header class="top"><h1>설정</h1></header>
   <div class="sec-h">일정 관리</div>
   <div class="panel">
+    <button class="prow settings-link" data-act="tab" data-v="contacts">
+      <span class="settings-icon" aria-hidden="true">${ICON.contacts}</span>
+      <span class="grow"><span class="t">업체 연락처</span><span class="d">연락처 ${state.contacts.length}개 · 등록 및 관리</span></span>${ICON.right}
+    </button>
     ${settingsLink('manage-templates', ICON.cal, '템플릿 설정', `${state.templates.length}개 · 색상 라벨별 관리`)}
     ${settingsLink('manage-labels', '<i></i><i></i><i></i>', '색상 라벨 설정', '색상 추가·변경 및 일정 표시 관리')}
     ${settingsLink('pj-steps', ICON.projects, '공사 기본 단계', `${stepTemplate().length}단계 · 단계별 체크리스트·서류`)}
@@ -4891,12 +4915,94 @@ function facDelete(){
 
 /* ---------- 렌더 ---------- */
 // 메뉴 표시 순서로 단축키를 부여하고 사이드바·하단 탭·도움말에서 함께 쓴다.
+// 2027년 월별 법정점검 계획. 월, 건물, 항목, 대금·세금계산서 대상 여부
+const inspectionPlan = [
+  [1, "S1", "소방 작동점검", true],
+  [1, "S1", "기계설비 성능점검", false],
+  [1, "E1", "기계설비 성능점검", true],
+  [3, "S1", "특정가스사용시설 정기검사", true],
+  [3, "E1", "전기 직무고시 점검", true],
+  [4, "E1", "에스컬레이터 정기검사", true],
+  [4, "E2", "승강기 정기검사", false],
+  [4, "W2", "승강기 정기검사", false],
+  [5, "S1", "승강기 정기검사", true],
+  [5, "S1", "실내공기질 측정", true],
+  [5, "E1", "소방 자체점검 (작동·종합)", true],
+  [5, "E1", "승강기 정기검사", true],
+  [5, "E1", "실내공기질 측정", true],
+  [5, "E1", "전기 직무고시 점검", true],
+  [5, "E2", "저수조 청소", true],
+  [6, "S1", "전기 직무고시 점검", true],
+  [6, "S1", "건축물 정기안전점검", true],
+  [6, "S1", "저수조 청소", true],
+  [6, "E1", "전기 직무고시 점검", true],
+  [6, "E1", "저수조 수질검사", true],
+  [6, "E1", "저수조 청소", false],
+  [6, "E1", "정화조 청소", true],
+  [6, "E2", "저수조 수질검사", true],
+  [6, "E2", "정화조 청소", true],
+  [6, "W2", "정화조 청소", true],
+  [7, "S1", "소방 종합점검", true],
+  [7, "S1", "정화조 청소", true],
+  [11, "E1", "소방 자체점검 (작동·종합)", true],
+  [11, "E1", "전기 직무고시 점검", true],
+  [11, "E2", "저수조 청소", true],
+  [12, "S1", "전기 직무고시 점검", true],
+  [12, "S1", "건축물 정기안전점검", true],
+  [12, "S1", "저수조 청소", true],
+  [12, "E1", "저수조 청소", false]
+].map(([month,site,title,billable])=>({month,site,title,billable,id:`inspection-2027-${month}-${site}-${title}`}));
+const inspectionFilter = {month:'',site:'',pending:false};
+function viewInspections(){
+  const f = inspectionFilter;
+  const checked = new Set(state.checks.filter(x=>x.checked).map(x=>x.id));
+  const done = row=>checked.has(row.id+'-done');
+  const rows = inspectionPlan.filter(r=>(!f.site || r.site===f.site) && (!f.month || r.month===Number(f.month)));
+  const count = rows.filter(done).length;
+  const visible = rows.filter(r=>!f.pending || !done(r));
+  function field(row,key,label){
+    const id = row.id+'-'+key;
+    return `<label><input type="checkbox" data-check="${esc(id)}" ${checked.has(id)?'checked':''}>${label}</label>`;
+  }
+  function select(key,label,values){
+    return `<select aria-label="${label}" data-inspection="${key}"><option value="">전체 ${label}</option>${values.map(v=>`<option value="${v}" ${String(v)===f[key]?'selected':''}>${v}${key==='month'?'월':''}</option>`).join('')}</select>`;
+  }
+  return `<div class="audit"><header class="top"><h1>법정점검</h1></header>
+    <div class="panel audit-summary"><b>2027년 이행 현황</b><progress aria-label="점검 완료" max="${rows.length||1}" value="${count}"></progress><strong>${count} / ${rows.length}건 완료</strong></div>
+    <div class="audit-controls">${select('month','월',Array.from({length:12},(_,i)=>i+1))}
+    ${select('site','건물',[...new Set(inspectionPlan.map(r=>r.site))])}
+    <label><input type="checkbox" data-inspection="pending" ${f.pending?'checked':''}>미이행만</label></div>
+    ${visible.length ? [...new Set(visible.map(r=>r.month))].map(m=>{
+      const group = visible.filter(r=>r.month===m);
+      return `<div class="sec-h">${m}월 · ${group.length}건</div><div class="panel">${group.map(r=>`
+        <div class="audit-row" role="group" aria-label="${m}월 ${r.site} ${esc(r.title)}">
+          <b><small>${r.site}</small>${esc(r.title)}</b>${field(r,'done','이행')}
+          ${r.billable ? field(r,'paid','대금')+field(r,'invoice','세금계산서') : '<span>정산 대상 아님</span>'}
+        </div>`).join('')}</div>`;
+    }).join('') : `<div class="panel empty">${rows.length?'모든 점검을 이행했습니다.':'예정된 법정점검이 없습니다.'}</div>`}
+  </div>`;
+}
+document.addEventListener('change', e=>{
+  const input = e.target;
+  const {inspection,check} = input.dataset;
+  if (inspection){
+    inspectionFilter[inspection] = inspection==='pending' ? input.checked : input.value;
+  } else if (check){
+    // 체크 해제도 개별 변경으로 동기화한다.
+    const item = state.checks.find(x=>x.id===check);
+    if (item) item.checked = input.checked;
+    else state.checks.push({id:check,checked:input.checked});
+    save();
+  } else return;
+  render();
+  document.querySelector(check ? `[data-check="${CSS.escape(check)}"]` : `[data-inspection="${inspection}"]`)?.focus({preventScroll:true});
+});
 const TABS = [
   ['month','월별'],
   ['projects','공사','공사 관리'],
   ['facility','시설','시설 특이사항'],
   ['notes','메모'],
-  ['contacts','연락처','업체 연락처'],
+  ['inspections','법정점검'],
   ['settings','설정']
 ].map(([view,shortLabel,label=shortLabel],i)=>({view,shortLabel,label,key:String(i+1)}));
 function render(){
@@ -4909,7 +5015,7 @@ function render(){
   const keepFilters=ui.view==='facility' && oldList && oldList.dataset.date===(ui.facDate || oldList.dataset.date);
   const oldFilter=keepFilters && oldList.dataset.filter;
   const oldBld=keepFilters && oldList.querySelector('[data-act=fac-building][aria-pressed=true]')?.dataset.v;
-  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : ui.view === 'facility' ? viewFacility() : ui.view === 'projects' ? viewProjects() : ui.view === 'contacts' ? viewContacts() : viewSettings();
+  app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : ui.view === 'facility' ? viewFacility() : ui.view === 'projects' ? viewProjects() : ui.view === 'inspections' ? viewInspections() : ui.view === 'contacts' ? viewContacts() : viewSettings();
   if (ui.view === 'facility' && app.querySelector('.fac-list')){
     const button=app.querySelector(`.fac-summary [data-v="${oldFilter}"]`);
     facFilter(oldFilter && (oldFilter==='late' || (button && !button.disabled)) ? oldFilter : 'all','');
@@ -4918,7 +5024,7 @@ function render(){
   document.getElementById('tabs').innerHTML = TABS.map(({view:v,shortLabel:l}) =>
     `<button class="${ui.view===v?'on':''}" data-act="tab" data-v="${v}" ${ui.view===v?'aria-current="page"':''}>${ICON[v]}<span>${l}</span></button>`).join('');
   const fab = document.getElementById('fab');
-  fab.style.display = (ui.view === 'settings' || ui.view === 'notes' || ui.view === 'facility' || ui.view === 'contacts' || ui.view==='projects') ? 'none' : '';
+  fab.style.display = (ui.view === 'settings' || ui.view === 'notes' || ui.view === 'facility' || ui.view === 'inspections' || ui.view === 'contacts' || ui.view==='projects') ? 'none' : '';
   fab.innerHTML = ICON.plus+'일정';
   document.documentElement.dataset.view = ui.view;
   document.documentElement.dataset.notefont = state.settings.noteFont || 'm';
@@ -7588,10 +7694,10 @@ async function rpc(fn, body){
 }
 
 const byId = (p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0;
-const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), reports:[...(s.reports||[])].sort(byId), contacts:[...s.contacts].sort(byId), projects:[...s.projects].sort(byId), stepTpls:[...(s.stepTpls||[])].sort(byId), deleted:s.deleted });
+const syncPart = s => ({ events:[...s.events].sort(byId), templates:[...s.templates].sort(byId), notes:[...s.notes].sort(byId), folders:[...s.folders].sort(byId), noteTemplates:[...s.noteTemplates].sort(byId), databases:[...(s.databases||[])].sort(byId), labels:[...(s.labels||[])].sort(byId), checks:[...(s.checks||[])].sort(byId), reports:[...(s.reports||[])].sort(byId), contacts:[...s.contacts].sort(byId), projects:[...s.projects].sort(byId), stepTpls:[...(s.stepTpls||[])].sort(byId), deleted:s.deleted });
 function canon(d){
   const del = {}; Object.keys(d.deleted).sort().forEach(k => del[k] = d.deleted[k]);
-  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), rp:[...(d.reports||[])].sort(byId), ct:[...d.contacts].sort(byId), pj:[...d.projects].sort(byId), ps:[...(d.stepTpls||[])].sort(byId), d:del });
+  return JSON.stringify({ e:[...d.events].sort(byId), t:[...d.templates].sort(byId), n:[...d.notes].sort(byId), f:[...d.folders].sort(byId), nt:[...d.noteTemplates].sort(byId), db:[...(d.databases||[])].sort(byId), lb:[...(d.labels||[])].sort(byId), checks:[...(d.checks||[])].sort(byId), rp:[...(d.reports||[])].sort(byId), ct:[...d.contacts].sort(byId), pj:[...d.projects].sort(byId), ps:[...(d.stepTpls||[])].sort(byId), d:del });
 }
 function mergeData(a, b){
   const deleted = { ...a.deleted };
@@ -7610,7 +7716,7 @@ function mergeData(a, b){
     const title=projectTitle(parents.get(e.projectId),e.stageName);
     return e.title===title?e:{...e,title};
   });
-  return { events, templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), reports: pick(a.reports||[], b.reports||[]), contacts:pick(a.contacts,b.contacts), projects, stepTpls:pick(a.stepTpls||[], b.stepTpls||[]), deleted };
+  return { events, templates: pick(a.templates, b.templates), notes: pick(a.notes, b.notes), folders: pick(a.folders, b.folders), noteTemplates: pick(a.noteTemplates, b.noteTemplates), databases: pick(a.databases||[], b.databases||[]), labels: pick(a.labels||[], b.labels||[]), checks: pick(a.checks||[], b.checks||[]), reports: pick(a.reports||[], b.reports||[]), contacts:pick(a.contacts,b.contacts), projects, stepTpls:pick(a.stepTpls||[], b.stepTpls||[]), deleted };
 }
 
 function scheduleSync(){
@@ -7636,7 +7742,7 @@ async function sync(manual){
         merged = mergeData(local, rdata);
       }
       if (canon(merged) !== canon(local)){                       // 다른 기기 변경분 반영
-        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.reports = merged.reports; state.contacts = merged.contacts; state.projects = merged.projects; state.stepTpls = merged.stepTpls; state.deleted = merged.deleted;
+        state.events = merged.events; state.templates = merged.templates; state.notes = merged.notes; state.folders = merged.folders; state.noteTemplates = merged.noteTemplates; state.databases = merged.databases; state.labels = merged.labels; state.checks = merged.checks; state.reports = merged.reports; state.contacts = merged.contacts; state.projects = merged.projects; state.stepTpls = merged.stepTpls; state.deleted = merged.deleted;
         persist(); snapshot();
       }
       if (!rdata || canon(merged) !== canon(rdata)){             // 서버로 올릴 게 있으면 업로드
