@@ -24,6 +24,13 @@ with sync_playwright() as pw:
         for mode in ('건물별','점검별','월별','기본'):
             page.locator(f'[data-act=audit-view][data-id="{mode}"]').click()
             assert page.locator('[data-occurrence]').count() == 34
+            number = 0
+            for value in page.locator('.audit-table tbody tr').evaluate_all("rs=>rs.map(r=>r.querySelector('.audit-num')?.textContent || '')"):
+                if not value:
+                    number = 0
+                else:
+                    number += 1
+                    assert int(value) == number
             assert bool(page.locator('.audit-group').count()) == (mode != '기본')
         year.evaluate("e=>e.scrollIntoView()")
         assert year.evaluate("e=>e.clientWidth === e.scrollWidth")

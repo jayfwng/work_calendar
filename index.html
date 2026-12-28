@@ -1710,6 +1710,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 #tabs button{min-width:0;white-space:nowrap;font-size:clamp(10px,3vw,13px)}
 #tabs .nav-add{background:var(--accent);color:var(--on-accent);height:42px;width:42px;justify-self:center;justify-content:center;border-radius:15px}
 .side-new{margin:0}
+@media(min-width:1024px){:root[data-view="inspections"] main{width:100%;max-width:none;min-width:0}}
 .audit .top{justify-content:space-between}
 .audit .top label{cursor:pointer;font-size:13px}
 .audit h2,.audit-editor h2{font-size:19px;margin:24px 0 10px}
@@ -1730,29 +1731,33 @@ button.bid-line:hover{background:var(--accent-weak)}
 .audit p{margin:10px 0 0;overflow-wrap:anywhere}
  .audit-editor footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .audit-editor form>div{display:grid;gap:14px;margin:12px 0}
-.audit-scroll{max-height:72dvh;overflow:auto;margin:14px 0 24px;border:1px solid var(--line);border-radius:12px;isolation:isolate;scroll-padding:44px 188px 0 170px}
-.audit-table{width:100%;min-width:1132px;border-spacing:0;border-collapse:separate;table-layout:fixed;font-size:13px;line-height:1.45}
+.audit-scroll{max-height:72dvh;overflow:auto;margin:14px 0 24px;border:1px solid var(--line);border-radius:12px;isolation:isolate;scroll-padding:44px 228px 0 170px}
+.audit-table{width:100%;min-width:1172px;border-spacing:0;border-collapse:separate;table-layout:fixed;font-size:13px;line-height:1.45}
 .audit-table tr{--cell:var(--surface)}
 .audit-table tbody tr:nth-child(even){--cell:var(--bg)}
 .audit-table tbody tr:is(:hover,:focus-within){--cell:var(--accent-weak)}
 .audit-table :is(th,td){background:var(--cell);padding:9px 6px;text-align:center;overflow-wrap:anywhere;word-break:keep-all;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .audit-table thead th{position:sticky;top:0;z-index:3;--cell:var(--surface2);height:44px}
-.audit-table th:first-child{position:sticky;left:0;z-index:2;text-align:left;padding-left:12px;box-shadow:2px 0 4px #132d3910}
+.audit-table tr:not(.audit-group) th:nth-child(2){position:sticky;left:40px;z-index:2;text-align:left;padding-left:12px;box-shadow:2px 0 4px #132d3910}
 .audit-table :is(th,td):nth-last-child(-n+3){position:sticky;z-index:1;padding:0}
 .audit-table :is(th,td):last-child{right:0;border-right:0}
 .audit-table :is(th,td):nth-last-child(2){right:84px}
 .audit-table :is(th,td):nth-last-child(3){right:136px;box-shadow:-1px 0 var(--line)}
-.audit-table thead th:is(:first-child,:nth-last-child(-n+3)){z-index:4}
+.audit-table thead th:is(:first-child,:nth-child(2),:nth-last-child(-n+3)){z-index:4}
 .audit-table thead th:nth-last-child(-n+3){background:var(--accent);color:var(--on-accent)}
+.audit-table .audit-num,.audit-table thead th:first-child{position:sticky;left:0;padding:0;text-align:center;z-index:2;font-variant-numeric:tabular-nums;color:var(--muted)}
+.audit-table thead th:first-child,.audit-table thead tr th:nth-child(2){z-index:5}
+.audit-table .audit-group th{position:static;text-align:left}
+.audit-group em{font:inherit;font-size:12px;margin-left:8px;padding:2px 8px;border-radius:12px;background:var(--surface);color:var(--muted)}
 .audit-table button{border:none;background:none;text-align:left;color:var(--accent);font:inherit;font-weight:650;padding:0;cursor:pointer;width:100%}
 .audit-table button:hover{text-decoration:underline}
 .audit-table label{display:grid;place-items:center;min-height:44px;cursor:pointer}
 .audit-table td:has(:checked){background:var(--accent-weak)}
 @media(max-width:620px){
- .audit-table{min-width:1074px;font-size:12px}
+ .audit-table{min-width:1114px;font-size:12px}
  .audit-table :is(th,td):nth-last-child(-n+3){position:static}
  .audit-table thead th:nth-last-child(-n+3){position:sticky;right:auto;z-index:3}
- .audit-scroll{scroll-padding-inline:112px 0}
+ .audit-scroll{scroll-padding-inline:152px 0}
 }
 .audit-editor{width:min(540px,94vw);max-height:86dvh;border:none;border-radius:18px;padding:20px;background:var(--surface);color:var(--text)}
 .audit-editor::backdrop{background:#10223080}
@@ -1771,24 +1776,39 @@ button.bid-line:hover{background:var(--accent-weak)}
 .inspection-list summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .inspection-list button,.site-progress button{display:block;text-align:left;width:100%;padding:10px 4px;color:inherit;white-space:normal;overflow-wrap:anywhere}
 .inspection-list button{border-top:1px solid var(--line);margin-top:6px}
-.site-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px;margin:12px 0}
-.site-progress button{border:1px solid var(--line);padding:12px;border-radius:12px;font-size:13px}
-.site-progress progress{display:block;width:100%;margin:8px 0;accent-color:var(--accent)}
+.site-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.site-progress button{background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:12px;font-size:13px;cursor:pointer}
+.site-progress button[aria-pressed=true],.site-progress button:hover{border-color:var(--accent);background:var(--accent-weak)}
+.site-progress b{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.site-progress b span{font-size:13px;color:var(--accent)}
+.site-progress small{display:block;font-size:12px;line-height:1.5;word-break:keep-all}
+.audit progress{display:block;width:100%;height:6px;border:0;border-radius:9px;background:var(--surface2);overflow:hidden;accent-color:var(--accent)}
+.audit progress::-webkit-progress-bar{background:var(--surface2)}
+.audit progress::-webkit-progress-value{background:var(--accent);border-radius:9px}
+.site-progress progress{margin:8px 0}
+@media(max-width:720px){
+ .site-progress{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .site-progress button{padding:8px 10px}
+ .site-progress progress{margin:5px 0}
+}
 .audit .audit-scroll{max-height:calc(55dvh - 80px);min-height:130px;scroll-margin-top:45dvh}
 .audit-year{position:sticky;top:0;z-index:8;padding:10px;max-height:45dvh;overflow:auto}
-.audit-year .audit-map{margin:8px 0 0}
+.audit-year .audit-map{margin:6px 0 0;gap:3px;grid-template-columns:28px repeat(12,minmax(0,1fr))}
 .audit-year .audit-summary{padding-bottom:8px}
-.audit-year .audit-months{grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.audit-year .audit-months{grid-template-columns:28px repeat(12,minmax(0,1fr));gap:3px;align-items:stretch}
 .audit-year .audit-months button{font-size:clamp(10px,2.7vw,13px);padding:5px 0;gap:3px;white-space:nowrap}
-.audit-year [aria-pressed=true],.audit-views [aria-pressed=true]{background:var(--accent);color:var(--on-accent);outline:2px solid var(--text);outline-offset:-2px}
-.audit-year .audit-map button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);outline:2px solid var(--text)}
+.audit-year [aria-pressed=true],.audit-views [aria-pressed=true]{background:var(--accent);color:var(--on-accent);font-weight:700}
+.audit-year .audit-map button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--text)}
 .audit-year .audit-months button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
-.audit-views{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.audit-views button{padding:8px 0;font-size:13px;border-radius:9px;background:var(--surface2);color:inherit}
+.audit-months>span{align-self:center;text-align:center;font-size:12px;color:var(--muted)}
+.audit-year .audit-map .complete:not([aria-pressed=true]){background:var(--surface2);color:var(--accent)}
+.audit-year .audit-map button{height:30px}
+.audit-views{padding:4px;border-radius:12px;background:var(--surface2);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.audit-views button{border:0;cursor:pointer;display:grid;place-items:center;padding:0;min-height:38px;font:inherit;font-size:14px;font-weight:700;line-height:1.4;letter-spacing:-.02em;white-space:nowrap;border-radius:9px;background:var(--surface2);color:inherit}
 .audit-table .audit-group th{background:var(--accent-weak);color:var(--accent);padding:0}
 .audit-group span{position:sticky;left:0;display:inline-block;padding:10px 12px;max-width:75vw;white-space:normal}
 .audit .audit-controls{margin:8px 0}
-@media(max-width:600px){.audit-year{padding:6px}.audit-map{gap:2px}.audit-year .audit-summary progress{display:none}}
+@media(max-width:600px){.audit-year{padding:8px 5px}.audit-year :is(.audit-months,.audit-map){gap:2px;grid-template-columns:21px repeat(12,minmax(0,1fr))}.audit-months button b{font-size:10px;letter-spacing:-.5px}.audit-year .audit-summary progress{display:none}}
 </style>
 </head>
 <body>
@@ -1809,7 +1829,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.61';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.62';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const auditFields = {vendor:'담당 업체',cycle:'점검 주기',last:'최근 점검일',next:'다음 점검일',end:'관련 계약 만료일',renew:'재계약 예정일',law:'관련 법규',qty:'대상 수량',cost:'최근 집행액 (원)',budget:'예정 금액 (원)',note:'비고'};
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
@@ -5159,7 +5179,7 @@ function viewInspections(){
     if(f.view==='점검별') entries.sort(([a],[b])=>a.localeCompare(b,'ko'));
     return entries.map(([key,rows])=>{
       const label=f.view==='월별'?(key?key+'월':'일정 미정'):key;
-      return `<tr class="audit-group"><th scope="rowgroup" colspan="11"><span>${esc(label)} · ${rows.length}건</span></th></tr>${rows.map(auditRow).join('')}`;
+      return `<tr class="audit-group"><th scope="rowgroup" colspan="12"><span>${esc(label)} <em>총 ${rows.length}건</em></span></th></tr>${rows.map(auditRow).join('')}`;
     }).join('');
   }
   function field(row,key,label){
@@ -5174,12 +5194,12 @@ function viewInspections(){
     const date=/^(\d{4})[.\/-](\d{1,2})(?:[.\/-](\d{1,2}))?(.*)$/.exec(value||'');
     return date ? esc(date[1]+'년 '+Number(date[2])+'월'+(date[3]?' '+Number(date[3])+'일':'')+date[4]) : esc(value||'—');
   }
-  function auditRow(r){
+  function auditRow(r,index){
     const key=auditKey(r), data=auditData(key);
     const next=plan.find(item=>auditKey(item)===key&&item.month&&!done(item));
     const planned=next?'2027.'+next.month+' 계획':'';
     return `<tr data-occurrence="${esc(r.id)}">
-      <th scope="row"><button data-act="audit-edit" data-id="${esc(key)}" title="상세 정보 수정">${esc(r.title)}</button></th>
+      <td class="audit-num">${index+1}</td><th scope="row"><button data-act="audit-edit" data-id="${esc(key)}" title="상세 정보 수정">${esc(r.title)}</button></th>
       <td>${esc(r.site)}</td><td>${r.month?r.month+'월':'미정'}</td>
       <td>${esc(data.vendor||'—')}</td><td>${dateCell(data.last)}</td><td>${dateCell(r.date||data.next||planned)}</td>
       <td>${dateCell(data.end)}</td><td>${dateCell(data.renew)}</td>
@@ -5191,21 +5211,23 @@ function viewInspections(){
     <div class="site-progress">${sites.map(site=>{
       const rows=plan.filter(r=>r.site===site&&r.month), n=rows.filter(done).length;
       return `<button data-act="audit-site" data-id="${site}" aria-pressed="${!f.month&&site===f.site}">
-        <b>${site} · ${n}/${rows.length}건 이행</b>
+        <b>${site} <span>완료 ${n} / 총 ${rows.length}건</span></b>
         <progress value="${n}" max="${rows.length||1}"></progress>
-        기한 경과 ${rows.filter(r=>r.late).length} · 미지급 ${rows.filter(r=>r.unpaid).length} · 계산서 미확인 ${rows.filter(r=>r.missing).length}
+        <small>${[['기한 경과','late'],['미지급','unpaid'],['계산서 미확인','missing']]
+          .map(([label,key])=>[label,rows.filter(r=>r[key]).length])
+          .filter(([,count])=>count).map(([label,count])=>label+' '+count+'건').join(' · ')||'확인할 항목 없음'}</small>
       </button>`;
     }).join('')}</div>
     ${inspectionList(plan.filter(r=>r.late||r.unpaid),'연간 미이행·미지급')}
     <div class="panel audit-year">
     <div class="audit-summary"><b>2027년 연간 현황</b><progress aria-label="점검 완료" max="${scheduled.length||1}" value="${count}"></progress><strong>${count} / ${scheduled.length}건 완료</strong></div>
-    <div class="audit-months">${Array.from({length:12},(_,i)=>{
+    <div class="audit-months"><span>월</span>${Array.from({length:12},(_,i)=>{
       const m=i+1, list=scheduled.filter(r=>r.month===m), n=list.filter(done).length;
       return `<button data-act="audit-month" data-id="${m}" aria-pressed="${!f.site&&Number(f.month)===m}" aria-label="${m}월 ${list.length}건 중 ${n}건 완료">
-      ${m}월<i style="height:${4+list.length*4}px"><i style="height:${100*n/(list.length||1)}%"></i></i><b>${list.length?n+'/'+list.length:'–'}</b></button>`;
+      ${m}<i style="height:${3+list.length*3}px"><i style="height:${100*n/(list.length||1)}%"></i></i><b>${list.length?n+'/'+list.length:'–'}</b></button>`;
     }).join('')}</div>
 
-    <div class="audit-map"><b>건물</b>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}
+    <div class="audit-map">
     ${sites.map(site=>`<b>${site}</b>${Array.from({length:12},(_,i)=>{
       const list=scheduled.filter(r=>r.site===site&&r.month===i+1);
       if(!list.length) return '<span>·</span>';
@@ -5220,12 +5242,12 @@ function viewInspections(){
     ${!selected&&f.pending?'<button class="btn" data-act="audit-reset">초기화</button>':''}</div>
     ${visible.length?`<div class="audit-scroll" tabindex="0" role="region" aria-label="법정점검 현황">
       <table class="audit-table" aria-label="2027년 건물별 점검 및 정산">
-      <colgroup><col class="audit-name"><col style="width:54px"><col style="width:62px"><col style="width:130px">
+      <colgroup><col style="width:40px"><col class="audit-name"><col style="width:54px"><col style="width:62px"><col style="width:130px">
       <col span="4" style="width:132px"><col span="2" style="width:52px"><col style="width:84px"></colgroup>
-      <thead><tr>${['점검명','건물','계획월','업체명','최근 점검일','다음 점검일','계약 만료일','재계약 예정일','이행','대금','세금계산서'].map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead>
+      <thead><tr>${['번호','점검명','건물','계획월','업체명','최근 점검일','다음 점검일','계약 만료일','재계약 예정일','이행','대금','세금계산서'].map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead>
       <tbody>${detailRows()}</tbody>
       </table></div>`:'<div class="panel empty">조건에 맞는 점검이 없습니다.</div>'}
-    <p>상단은 완료 / 계획, 건물별 칸은 남은 건수입니다. ✓는 모두 완료한 회차입니다.</p>
+    <p>월별 숫자는 완료 / 계획, 건물별 칸은 남은 건수입니다. ✓는 모두 완료한 회차입니다.</p>
     <p>점검명을 누르면 상세 정보를 수정할 수 있습니다. 계획월별로 한 줄씩 표시됩니다.</p>
     <p>${!state.checks.some(x=>x.data)?'자료 불러오기에서 inspection-2027.json을 선택하세요. ':''}체크란의 — 표시는 정산 제외 또는 정보 미등록입니다.</p>
 
