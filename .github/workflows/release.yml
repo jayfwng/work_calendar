@@ -1,11 +1,7 @@
 name: Release (Android + Windows)
 
-# main에 코드가 올라오면(문서 변경 제외) 서명된 APK와 Windows 설치 파일을 만들어
-# 하나의 Release에 같이 올린다. Actions 탭 → Run workflow 로 직접 실행할 수도 있다.
+# Android 및 Windows 설치 파일은 필요할 때 Actions에서 수동으로 빌드한다.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:

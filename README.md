@@ -113,7 +113,7 @@ Release의 `work-calendar-setup-1.1.N.exe`를 받아 실행한다 (관리자 권
 
 ## 안드로이드 앱 (APK)
 
-`main`에 코드가 올라가면 GitHub Actions가 서명된 APK와 Windows 설치 파일을 만들어 같은 **Release**에 올린다.
+`main`에 푸시하면 GitHub Pages에 웹앱만 자동 배포된다. APK와 Windows 설치 파일이 필요한 경우에만 Actions → Release (Android + Windows) → Run workflow를 실행한다.
 
 - 설치: 폰에서 저장소 → Releases → 최신 버전의 `work-calendar-1.1.N.apk` 받기 → 열기
   ("출처를 알 수 없는 앱" 허용은 설치 후 다시 끄기)
