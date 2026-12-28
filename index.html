@@ -1193,21 +1193,15 @@ body{word-break:keep-all;overflow-wrap:anywhere}
  nav.tabs .fab{padding-inline:8px;font-size:14px}
 }
 /* 법정점검 */
-.audit{max-width:960px;margin:auto}
-.audit-summary,.audit-row,.audit-controls,.audit-row label{display:flex;align-items:center;gap:10px}
+.audit{max-width:1440px;min-width:0;margin:auto}
+.audit-summary,.audit-controls{display:flex;align-items:center;gap:10px}
 .audit-summary{padding:18px;flex-wrap:wrap}
 .audit-summary progress{flex:1;min-width:80px;width:100%;height:10px;accent-color:var(--accent)}
-.audit-summary strong,.audit-row label:has(:checked){color:var(--accent)}
+.audit-summary strong{color:var(--accent)}
 .audit-controls{margin:14px 0;flex-wrap:wrap}
 .audit-controls select{width:auto;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit}
-.audit-row{padding:12px 16px;flex-wrap:wrap}
-.audit-row+.audit-row{border-top:1px solid var(--line)}
-.audit-row b{flex:1;min-width:180px;font-size:15px}
-.audit-row small{display:inline-block;padding:4px 7px;border-radius:6px;background:var(--accent-weak);color:var(--accent);margin-right:10px}
-.audit-row label,.audit-controls label{font-size:13px;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}
+.audit-controls label{font-size:13px;cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}
 .audit input[type=checkbox]{appearance:auto;width:18px;height:18px;margin:0;accent-color:var(--accent)}
-.audit-row span{color:var(--muted);font-size:13px;min-width:162px;text-align:center}
-@media(max-width:700px){.audit-row b{flex-basis:100%}.audit-row{justify-content:space-between;gap:5px}}
 /* 시설 특이사항 */
 .fac-page,.fac-form,.fac-memo-form{--report-font:17px;--report-detail:16px;--report-meta:14px;--report-ink:color-mix(in srgb,var(--text) 55%,var(--muted))}
 .fac-large :is(.fac-page,.fac-form,.fac-memo-form){--report-font:20px;--report-detail:19px;--report-meta:16px}
@@ -1720,7 +1714,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 .audit .top label{cursor:pointer;font-size:13px}
 .audit h2,.audit-editor h2{font-size:19px;margin:24px 0 10px}
 .audit small,.audit p,.audit-editor p,.audit dt,.audit summary{font-size:13px;font-weight:400;color:var(--muted)}
-.audit-year,.audit-card{padding:16px;margin:0 0 12px}
+.audit-year{padding:16px;margin:0 0 12px}
 .audit-summary{padding:0 0 14px}
 .audit-months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
 .audit-months button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;border:none;padding:8px 0;border-radius:10px;background:var(--bg);color:var(--text);font-size:13px;cursor:pointer}
@@ -1734,14 +1728,32 @@ button.bid-line:hover{background:var(--accent-weak)}
 .audit-map button[aria-pressed=true]{outline:2px solid var(--accent)}
 .audit-months b{font-variant-numeric:tabular-nums}
 .audit p{margin:10px 0 0;overflow-wrap:anywhere}
-.audit-heading,.audit-editor footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.audit-heading button{font-size:13px;flex:none}
-.audit dl,.audit-editor form>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:12px 0}
-.audit dd{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
-.audit details{margin-top:10px}
-.audit summary{cursor:pointer}
-.audit .audit-row{border-top:1px solid var(--line);margin-top:10px;padding:6px 0 0;gap:16px;font-size:13px}
-.audit .audit-row b{min-width:0;flex:1;color:var(--accent)}
+ .audit-editor footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.audit-editor form>div{display:grid;gap:14px;margin:12px 0}
+.audit-scroll{max-height:72dvh;overflow:auto;margin:14px 0 24px;border:1px solid var(--line);border-radius:12px;isolation:isolate;scroll-padding:44px 188px 0 170px}
+.audit-table{width:100%;min-width:1132px;border-spacing:0;border-collapse:separate;table-layout:fixed;font-size:13px;line-height:1.45}
+.audit-table tr{--cell:var(--surface)}
+.audit-table tbody tr:nth-child(even){--cell:var(--bg)}
+.audit-table tbody tr:is(:hover,:focus-within){--cell:var(--accent-weak)}
+.audit-table :is(th,td){background:var(--cell);padding:9px 6px;text-align:center;overflow-wrap:anywhere;word-break:keep-all;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.audit-table thead th{position:sticky;top:0;z-index:3;--cell:var(--surface2);height:44px}
+.audit-table th:first-child{position:sticky;left:0;z-index:2;text-align:left;padding-left:12px;box-shadow:2px 0 4px #132d3910}
+.audit-table :is(th,td):nth-last-child(-n+3){position:sticky;z-index:1;padding:0}
+.audit-table :is(th,td):last-child{right:0;border-right:0}
+.audit-table :is(th,td):nth-last-child(2){right:84px}
+.audit-table :is(th,td):nth-last-child(3){right:136px;box-shadow:-1px 0 var(--line)}
+.audit-table thead th:is(:first-child,:nth-last-child(-n+3)){z-index:4}
+.audit-table thead th:nth-last-child(-n+3){background:var(--accent);color:var(--on-accent)}
+.audit-table button{border:none;background:none;text-align:left;color:var(--accent);font:inherit;font-weight:650;padding:0;cursor:pointer;width:100%}
+.audit-table button:hover{text-decoration:underline}
+.audit-table label{display:grid;place-items:center;min-height:44px;cursor:pointer}
+.audit-table td:has(:checked){background:var(--accent-weak)}
+@media(max-width:620px){
+ .audit-table{min-width:1074px;font-size:12px}
+ .audit-table :is(th,td):nth-last-child(-n+3){position:static}
+ .audit-table thead th:nth-last-child(-n+3){position:sticky;right:auto;z-index:3}
+ .audit-scroll{scroll-padding-inline:112px 0}
+}
 .audit-editor{width:min(540px,94vw);max-height:86dvh;border:none;border-radius:18px;padding:20px;background:var(--surface);color:var(--text)}
 .audit-editor::backdrop{background:#10223080}
 .audit-editor form>div{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1749,14 +1761,10 @@ button.bid-line:hover{background:var(--accent-weak)}
 .audit-editor label:last-child{grid-column:1/-1}
 .audit-editor input{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:8px;font-size:16px}
 @media(max-width:760px){
- .audit dl{grid-template-columns:repeat(2,minmax(0,1fr))}
- .audit dl>div:first-child{grid-column:1/-1}
  .audit-months{grid-template-columns:repeat(6,1fr)}
  .audit-summary progress{order:3;flex-basis:100%}
  .audit-summary{justify-content:space-between;font-size:14px}
- .audit-year,.audit-card{padding:12px}
- .audit .audit-row{gap:7px}
- .audit .audit-row label{font-size:12px;gap:3px}
+ .audit-year{padding:12px}
  .audit-controls{gap:6px;font-size:13px}
 }
 </style>
@@ -1779,7 +1787,7 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.58';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.59';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
 const auditFields = {vendor:'담당 업체',cycle:'점검 주기',last:'최근 점검일',next:'다음 점검일',end:'관련 계약 만료일',renew:'재계약 예정일',law:'관련 법규',qty:'대상 수량',cost:'최근 집행액 (원)',budget:'예정 금액 (원)',note:'비고'};
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
@@ -5074,24 +5082,28 @@ function viewInspections(){
   const count=scheduled.filter(done).length;
   const visible=annual.filter(r=>(!f.month||r.month===Number(f.month))&&(!f.pending||!done(r)));
   function field(row,key,label){
+    if(!row.month || (key!=='done'&&!row.billable)){
+      const reason=!row.month?'일정 미정':row.extra?'정산 정보 없음':'정산 제외';
+      return `<td title="${reason}" aria-label="${reason}">—</td>`;
+    }
     const id=row.id+'-'+key;
-    return `<label><input type="checkbox" data-check="${esc(id)}" ${checked.has(id)?'checked':''}>${label}</label>`;
+    return `<td><label><input type="checkbox" aria-label="${esc(auditKey(row))} ${row.month}월 ${label}" data-check="${esc(id)}" ${checked.has(id)?'checked':''}></label></td>`;
   }
-  function card(key){
-    const data=auditData(key), all=annual.filter(r=>auditKey(r)===key);
-    const next=all.find(r=>r.month&&!done(r));
-    const info=(label,value)=>`<div><dt>${label}</dt><dd>${esc(value||'미등록')}</dd></div>`;
-    const rows=visible.filter(r=>auditKey(r)===key);
-    return `<article class="panel audit-card">
-      <div class="audit-heading"><b>${esc(all[0].title)}</b><button class="btn" data-act="audit-edit" data-id="${esc(key)}">상세 · 수정</button></div>
-      <dl>${info('담당 업체',data.vendor)}${info('최근 점검일',data.last)}
-      ${info('다음 점검일',(next&&data.next)|| (next?'2027.'+String(next.month).padStart(2,'0')+' 계획':'미정'))}
-      ${info('관련 계약 만료',data.end)}${info('재계약 예정',data.renew)}</dl>
-      ${data.note?`<p>${esc(data.note)}</p>`:''}
-      ${Object.keys(data).some(k=>['cycle','law','qty','cost','budget'].includes(k))?`<details><summary>주기 · 법규 · 비용</summary><dl>${['cycle','law','qty','cost','budget'].map(k=>info(auditFields[k],data[k])).join('')}</dl></details>`:''}
-      ${rows.map(r=>r.month?`<div class="audit-row"><b>${r.month}월</b>${field(r,'done','이행')}
-        ${r.billable?field(r,'paid','대금')+field(r,'invoice','세금계산서'):r.extra?'인수인계':'정산 제외'}</div>`:'<p>2027년 일정 확인 필요</p>').join('')}
-    </article>`;
+  function dateCell(value){
+    const date=/^(\d{4})[.\/-](\d{1,2})(?:[.\/-](\d{1,2}))?(.*)$/.exec(value||'');
+    return date ? esc(date[1]+'년 '+Number(date[2])+'월'+(date[3]?' '+Number(date[3])+'일':'')+date[4]) : esc(value||'—');
+  }
+  function auditRow(r){
+    const key=auditKey(r), data=auditData(key);
+    const next=annual.find(item=>auditKey(item)===key&&item.month&&!done(item));
+    const planned=next?'2027.'+next.month+' 계획':'';
+    return `<tr>
+      <th scope="row"><button data-act="audit-edit" data-id="${esc(key)}" title="상세 정보 수정">${esc(r.title)}</button></th>
+      <td>${esc(r.site)}</td><td>${r.month?r.month+'월':'미정'}</td>
+      <td>${esc(data.vendor||'—')}</td><td>${dateCell(data.last)}</td><td>${dateCell(data.next||planned)}</td>
+      <td>${dateCell(data.end)}</td><td>${dateCell(data.renew)}</td>
+      ${field(r,'done','이행')}${field(r,'paid','대금')}${field(r,'invoice','세금계산서')}
+    </tr>`;
   }
   return `<div class="audit"><header class="top"><h1>법정점검</h1>
     <button class="btn" data-act="audit-import">자료 불러오기</button><input type="file" accept=".json" hidden id="audit-file"></header>
@@ -5115,13 +5127,15 @@ function viewInspections(){
     <button class="btn" data-act="audit-month" data-id="">${f.month?f.month+'월 ×':'연간 전체'}</button>
     <label><input type="checkbox" data-inspection="pending" ${f.pending?'checked':''}>미이행만</label>
     ${f.month||f.site||f.pending?'<button class="btn" data-act="audit-reset">초기화</button>':''}</div>
-    ${!state.checks.some(x=>x.data)?'<p>자료 불러오기에서 inspection-2027.json을 선택하거나 상세 · 수정에서 업체와 날짜를 입력하세요.</p>':''}
-    ${sites.map(site=>{
-      const list=visible.filter(r=>r.site===site);
-      if(!list.length) return '';
-      const keys=[...new Set(list.map(auditKey))];
-      return `<h2>${site} <small>${keys.length}개 항목</small></h2>${keys.map(card).join('')}`;
-    }).join('')||'<div class="panel empty">조건에 맞는 점검이 없습니다.</div>'}
+    <p>점검명을 누르면 상세 정보를 수정할 수 있습니다. 계획월별로 한 줄씩 표시됩니다.</p>
+    <p>${!state.checks.some(x=>x.data)?'자료 불러오기에서 inspection-2027.json을 선택하세요. ':''}체크란의 — 표시는 정산 제외 또는 정보 미등록입니다.</p>
+    ${visible.length?`<div class="audit-scroll" tabindex="0" role="region" aria-label="법정점검 현황">
+      <table class="audit-table" aria-label="2027년 건물별 점검 및 정산">
+      <colgroup><col class="audit-name"><col style="width:54px"><col style="width:62px"><col style="width:130px">
+      <col span="4" style="width:132px"><col span="2" style="width:52px"><col style="width:84px"></colgroup>
+      <thead><tr>${['점검명','건물','계획월','업체명','최근 점검일','다음 점검일','계약 만료일','재계약 예정일','이행','대금','세금계산서'].map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead>
+      <tbody>${sites.map(site=>visible.filter(r=>r.site===site).map(auditRow).join('')).join('')}</tbody>
+      </table></div>`:'<div class="panel empty">조건에 맞는 점검이 없습니다.</div>'}
   </div>`;
 }
 document.addEventListener('change', e=>{
@@ -5158,7 +5172,11 @@ function render(){
   const keepFilters=ui.view==='facility' && oldList && oldList.dataset.date===(ui.facDate || oldList.dataset.date);
   const oldFilter=keepFilters && oldList.dataset.filter;
   const oldBld=keepFilters && oldList.querySelector('[data-act=fac-building][aria-pressed=true]')?.dataset.v;
+  const auditScroll=app.querySelector('.audit-scroll');
+  const auditPosition=auditScroll && [auditScroll.scrollLeft,auditScroll.scrollTop];
   app.innerHTML = ui.view === 'today' ? viewToday() : ui.view === 'week' ? viewWeek() : ui.view === 'month' ? viewMonth(diary) : ui.view === 'notes' ? viewNotes() : ui.view === 'facility' ? viewFacility() : ui.view === 'projects' ? viewProjects() : ui.view === 'inspections' ? viewInspections() : ui.view === 'contacts' ? viewContacts() : viewSettings();
+  const sheet=app.querySelector('.audit-scroll');
+  if(sheet && auditPosition) sheet.scrollTo(...auditPosition);
   if (ui.view === 'facility' && app.querySelector('.fac-list')){
     const button=app.querySelector(`.fac-summary [data-v="${oldFilter}"]`);
     facFilter(oldFilter && (oldFilter==='late' || (button && !button.disabled)) ? oldFilter : 'all','');
