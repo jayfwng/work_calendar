@@ -1712,6 +1712,53 @@ button.bid-line:hover{background:var(--accent-weak)}
  .tpl-line .icon-btn{width:30px;height:36px}
  .tpl-title small{font-size:12px}
 }
+#tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center}
+#tabs button{min-width:0;white-space:nowrap;font-size:clamp(10px,3vw,13px)}
+#tabs .nav-add{background:var(--accent);color:var(--on-accent);height:42px;width:42px;justify-self:center;justify-content:center;border-radius:15px}
+.side-new{margin:0}
+.audit .top{justify-content:space-between}
+.audit .top label{cursor:pointer;font-size:13px}
+.audit h2,.audit-editor h2{font-size:19px;margin:24px 0 10px}
+.audit small,.audit p,.audit-editor p,.audit dt,.audit summary{font-size:13px;font-weight:400;color:var(--muted)}
+.audit-year,.audit-card{padding:16px;margin:0 0 12px}
+.audit-summary{padding:0 0 14px}
+.audit-months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.audit-months button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;border:none;padding:8px 0;border-radius:10px;background:var(--bg);color:var(--text);font-size:13px;cursor:pointer}
+.audit-months button[aria-pressed=true],.audit-months button:hover{background:var(--accent-weak);outline:1px solid var(--accent)}
+.audit-months i{display:flex;align-items:end;width:62%;border-radius:4px;background:var(--control);margin-top:auto;overflow:hidden}
+.audit-months i i{background:var(--accent);width:100%}
+.audit-map{margin:14px 0;display:grid;grid-template-columns:30px repeat(12,minmax(0,1fr));gap:3px;align-items:center;font-size:11px;text-align:center;color:var(--muted)}
+.audit-map button{padding:0;border:none;height:26px;border-radius:5px;background:var(--surface2);color:var(--text);font-size:12px}
+.audit-map .planned{background:var(--accent-weak);color:var(--accent);cursor:pointer;font-weight:bold}
+.audit-map .complete{background:var(--accent);color:var(--on-accent)}
+.audit-map button[aria-pressed=true]{outline:2px solid var(--accent)}
+.audit-months b{font-variant-numeric:tabular-nums}
+.audit p{margin:10px 0 0;overflow-wrap:anywhere}
+.audit-heading,.audit-editor footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.audit-heading button{font-size:13px;flex:none}
+.audit dl,.audit-editor form>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:12px 0}
+.audit dd{margin:4px 0 0;font-size:14px;overflow-wrap:anywhere}
+.audit details{margin-top:10px}
+.audit summary{cursor:pointer}
+.audit .audit-row{border-top:1px solid var(--line);margin-top:10px;padding:6px 0 0;gap:16px;font-size:13px}
+.audit .audit-row b{min-width:0;flex:1;color:var(--accent)}
+.audit-editor{width:min(540px,94vw);max-height:86dvh;border:none;border-radius:18px;padding:20px;background:var(--surface);color:var(--text)}
+.audit-editor::backdrop{background:#10223080}
+.audit-editor form>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.audit-editor label{font-size:13px}
+.audit-editor label:last-child{grid-column:1/-1}
+.audit-editor input{display:block;width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:8px;font-size:16px}
+@media(max-width:760px){
+ .audit dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .audit dl>div:first-child{grid-column:1/-1}
+ .audit-months{grid-template-columns:repeat(6,1fr)}
+ .audit-summary progress{order:3;flex-basis:100%}
+ .audit-summary{justify-content:space-between;font-size:14px}
+ .audit-year,.audit-card{padding:12px}
+ .audit .audit-row{gap:7px}
+ .audit .audit-row label{font-size:12px;gap:3px}
+ .audit-controls{gap:6px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1722,7 +1769,6 @@ button.bid-line:hover{background:var(--accent-weak)}
   <aside class="todo" id="todo" aria-label="오늘 할 일"></aside>
 </div>
 <nav class="tabs" aria-label="주 메뉴"><div class="inner"><div id="tabs"></div>
-  <button class="fab" id="fab" aria-label="일정 추가"></button>
 </div></nav>
 <div id="warnings" role="alert"></div>
 <div id="sheet-root"></div>
@@ -1733,7 +1779,8 @@ button.bid-line:hover{background:var(--accent-weak)}
 'use strict';
 
 /* ---------- 유틸 ---------- */
-const APP_VERSION = '2.57';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const APP_VERSION = '2.58';      // 릴리스 버전 (CHANGELOG.md 참고). release.yml이 이 값을 읽어 빌드 이름을 정함
+const auditFields = {vendor:'담당 업체',cycle:'점검 주기',last:'최근 점검일',next:'다음 점검일',end:'관련 계약 만료일',renew:'재계약 예정일',law:'관련 법규',qty:'대상 수량',cost:'최근 집행액 (원)',budget:'예정 금액 (원)',note:'비고'};
 const KEY = 'workcal.v1';
 const COLORS = ['#2f6fed','#1f9d55','#e8833a','#d93838','#8b5cf6','#0ea5a4','#6b7280'];
 const DOW = ['일','월','화','수','목','금','토'];
@@ -2004,8 +2051,7 @@ function normalize(s){
     contacts: (Array.isArray(s.contacts) ? s.contacts : []).filter(c=>c && typeof c.id==='string' && /^ct-[a-z0-9-]+$/i.test(c.id) && c.company).map(c=>({
       id:c.id, company:String(c.company), name:String(c.name||''), jobTitle:String(c.jobTitle||''), phone:String(c.phone||''), email:String(c.email||'').trim(), work:String(c.work||''), memo:String(c.memo||''), updatedAt:+c.updatedAt||0
     })),
-    checks: (Array.isArray(s.checks) ? s.checks : []).filter(x=>x && /^inspection-\d{4}-\d+-[A-Z]\d-.+-(done|paid|invoice)$/.test(x.id))
-      .map(x=>({id:x.id, checked:!!x.checked, updatedAt:+x.updatedAt||0})),
+    checks: normalizeChecks(s.checks),
     reports: (Array.isArray(s.reports) ? s.reports : []).filter(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date)).map(r => ({
       id:'rp-' + r.date, date:r.date, raw:String(r.raw||''), updatedAt:+r.updatedAt||0,
       ...facReportStages(r.handling),
@@ -4953,37 +4999,134 @@ const inspectionPlan = [
   [12, "E1", "저수조 청소", false]
 ].map(([month,site,title,billable])=>({month,site,title,billable,id:`inspection-2027-${month}-${site}-${title}`}));
 const inspectionFilter = {month:'',site:'',pending:false};
+const auditKey = r=>r.site+' '+r.title;
+const auditId = key=>'audit-2027-'+key;
+function cleanAudit(data){
+  const result={};
+  for(const k of Object.keys(auditFields)){
+    if(typeof data?.[k]==='string' && data[k].trim()) result[k]=data[k].trim().slice(0,350);
+  }
+  if(Number.isInteger(data?.month) && data.month>=0 && data.month<=12) result.month=data.month;
+  return result;
+}
+function normalizeChecks(list){
+  if(!Array.isArray(list)) return [];
+  return list.flatMap(x=>{
+    if(typeof x?.id!=='string') return [];
+    const item={id:x.id,updatedAt:+x.updatedAt||0};
+    if(/^audit-2027-[A-Z]\d [^\n]{1,80}$/.test(x.id)) return [{...item,data:cleanAudit(x.data)}];
+    return /^inspection-\d{4}-\d+-[A-Z]\d-.+-(done|paid|invoice)$/.test(x.id) ? [{...item,checked:!!x.checked}] : [];
+  });
+}
+function auditData(key){
+  return state.checks.find(x=>x.id===auditId(key))?.data || {};
+}
+function setAudit(key,data){
+  const id=auditId(key), item=state.checks.find(x=>x.id===id);
+  if(item) item.data=cleanAudit(data);
+  else state.checks.push({id,data:cleanAudit(data)});
+}
+async function importAudit(file){
+  if(!file) return;
+  try{
+    if(file.size>500000) throw Error();
+    const {format,records}=JSON.parse(await file.text());
+    if(format!=='inspection-2027'||!records) throw Error();
+    const entries=Object.entries(records).filter(([key,data])=>/^[A-Z]\d [^\n]{1,80}$/.test(key) &&
+      (inspectionPlan.some(r=>auditKey(r)===key)||'month' in cleanAudit(data)));
+    if(!entries.length || entries.length>200) throw Error();
+    if(!confirm('점검 정보 '+entries.length+'개를 불러올까요? 기존에 입력한 값과 체크 상태는 유지됩니다.')) return;
+    for(const [key,data] of entries) setAudit(key,{...cleanAudit(data),...auditData(key)});
+    save(); render(); if(storageOK) toast('점검 정보를 불러왔습니다');
+  }catch{toast('점검 정보 JSON 파일을 확인해 주세요.')}
+}
+function editAudit(key){
+  const dialog=document.createElement('dialog'), data=auditData(key);
+  dialog.className='audit-editor';
+  dialog.innerHTML=`<form><h2>${esc(key)}</h2><p>날짜는 연월 또는 연월일로 입력하세요. 다음 점검일을 비우면 미이행 계획 월을 표시합니다.</p>
+    <div>${Object.entries(auditFields).map(([k,label])=>`<label>${label}<input name="${k}" maxlength="350" value="${esc(data[k]||'')}"></label>`).join('')}</div>
+    <footer><button type="button" class="btn">취소</button><button class="btn primary">저장</button></footer></form>`;
+  document.body.append(dialog);
+  dialog.onkeydown=e=>e.stopPropagation();
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.onclose=()=>dialog.remove();
+  dialog.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    setAudit(key,{...data,...Object.fromEntries(new FormData(e.target))});
+    save(); dialog.close(); render();
+  };
+  dialog.showModal();
+}
 function viewInspections(){
-  const f = inspectionFilter;
-  const checked = new Set(state.checks.filter(x=>x.checked).map(x=>x.id));
-  const done = row=>checked.has(row.id+'-done');
-  const rows = inspectionPlan.filter(r=>(!f.site || r.site===f.site) && (!f.month || r.month===Number(f.month)));
-  const count = rows.filter(done).length;
-  const visible = rows.filter(r=>!f.pending || !done(r));
+  const f=inspectionFilter, checked=new Set(state.checks.filter(x=>x.checked).map(x=>x.id));
+  const done=r=>checked.has(r.id+'-done');
+  const plan=inspectionPlan.slice();
+  for(const x of state.checks){
+    if(x.data?.month==null) continue;
+    const key=x.id.slice('audit-2027-'.length);
+    if(plan.some(r=>auditKey(r)===key)) continue;
+    const site=key.slice(0,2),title=key.slice(3),month=x.data.month;
+    plan.push({site,title,month,id:`inspection-2027-${month}-${site}-${title}`,extra:true});
+  }
+  const sites=[...new Set(plan.map(r=>r.site))];
+  const annual=plan.filter(r=>!f.site||r.site===f.site);
+  const scheduled=annual.filter(r=>r.month);
+  const count=scheduled.filter(done).length;
+  const visible=annual.filter(r=>(!f.month||r.month===Number(f.month))&&(!f.pending||!done(r)));
   function field(row,key,label){
-    const id = row.id+'-'+key;
+    const id=row.id+'-'+key;
     return `<label><input type="checkbox" data-check="${esc(id)}" ${checked.has(id)?'checked':''}>${label}</label>`;
   }
-  function select(key,label,values){
-    return `<select aria-label="${label}" data-inspection="${key}"><option value="">전체 ${label}</option>${values.map(v=>`<option value="${v}" ${String(v)===f[key]?'selected':''}>${v}${key==='month'?'월':''}</option>`).join('')}</select>`;
+  function card(key){
+    const data=auditData(key), all=annual.filter(r=>auditKey(r)===key);
+    const next=all.find(r=>r.month&&!done(r));
+    const info=(label,value)=>`<div><dt>${label}</dt><dd>${esc(value||'미등록')}</dd></div>`;
+    const rows=visible.filter(r=>auditKey(r)===key);
+    return `<article class="panel audit-card">
+      <div class="audit-heading"><b>${esc(all[0].title)}</b><button class="btn" data-act="audit-edit" data-id="${esc(key)}">상세 · 수정</button></div>
+      <dl>${info('담당 업체',data.vendor)}${info('최근 점검일',data.last)}
+      ${info('다음 점검일',(next&&data.next)|| (next?'2027.'+String(next.month).padStart(2,'0')+' 계획':'미정'))}
+      ${info('관련 계약 만료',data.end)}${info('재계약 예정',data.renew)}</dl>
+      ${data.note?`<p>${esc(data.note)}</p>`:''}
+      ${Object.keys(data).some(k=>['cycle','law','qty','cost','budget'].includes(k))?`<details><summary>주기 · 법규 · 비용</summary><dl>${['cycle','law','qty','cost','budget'].map(k=>info(auditFields[k],data[k])).join('')}</dl></details>`:''}
+      ${rows.map(r=>r.month?`<div class="audit-row"><b>${r.month}월</b>${field(r,'done','이행')}
+        ${r.billable?field(r,'paid','대금')+field(r,'invoice','세금계산서'):r.extra?'인수인계':'정산 제외'}</div>`:'<p>2027년 일정 확인 필요</p>').join('')}
+    </article>`;
   }
-  return `<div class="audit"><header class="top"><h1>법정점검</h1></header>
-    <div class="panel audit-summary"><b>2027년 이행 현황</b><progress aria-label="점검 완료" max="${rows.length||1}" value="${count}"></progress><strong>${count} / ${rows.length}건 완료</strong></div>
-    <div class="audit-controls">${select('month','월',Array.from({length:12},(_,i)=>i+1))}
-    ${select('site','건물',[...new Set(inspectionPlan.map(r=>r.site))])}
-    <label><input type="checkbox" data-inspection="pending" ${f.pending?'checked':''}>미이행만</label></div>
-    ${visible.length ? [...new Set(visible.map(r=>r.month))].map(m=>{
-      const group = visible.filter(r=>r.month===m);
-      return `<div class="sec-h">${m}월 · ${group.length}건</div><div class="panel">${group.map(r=>`
-        <div class="audit-row" role="group" aria-label="${m}월 ${r.site} ${esc(r.title)}">
-          <b><small>${r.site}</small>${esc(r.title)}</b>${field(r,'done','이행')}
-          ${r.billable ? field(r,'paid','대금')+field(r,'invoice','세금계산서') : '<span>정산 대상 아님</span>'}
-        </div>`).join('')}</div>`;
-    }).join('') : `<div class="panel empty">${rows.length?'모든 점검을 이행했습니다.':'예정된 법정점검이 없습니다.'}</div>`}
+  return `<div class="audit"><header class="top"><h1>법정점검</h1>
+    <button class="btn" data-act="audit-import">자료 불러오기</button><input type="file" accept=".json" hidden id="audit-file"></header>
+    <div class="panel audit-year">
+    <div class="audit-summary"><b>2027년 연간 현황</b><progress aria-label="점검 완료" max="${scheduled.length||1}" value="${count}"></progress><strong>${count} / ${scheduled.length}건 완료</strong></div>
+    <div class="audit-months">${Array.from({length:12},(_,i)=>{
+      const m=i+1, list=scheduled.filter(r=>r.month===m), n=list.filter(done).length;
+      return `<button data-act="audit-month" data-id="${m}" aria-pressed="${Number(f.month)===m}" aria-label="${m}월 ${list.length}건 중 ${n}건 완료">
+      ${m}월<i style="height:${4+list.length*4}px"><i style="height:${100*n/(list.length||1)}%"></i></i><b>${list.length?n+'/'+list.length:'–'}</b></button>`;
+    }).join('')}</div>
+    <p>완료 / 계획 · 월을 누르면 해당 점검만 표시됩니다.</p>
+    <div class="audit-map"><b>건물</b>${Array.from({length:12},(_,i)=>`<span>${i+1}</span>`).join('')}
+    ${sites.filter(site=>!f.site||site===f.site).map(site=>`<b>${site}</b>${Array.from({length:12},(_,i)=>{
+      const list=scheduled.filter(r=>r.site===site&&r.month===i+1);
+      if(!list.length) return '<span>·</span>';
+      const left=list.filter(r=>!done(r)).length;
+      return `<button class="planned ${left?'':'complete'}" data-act="audit-cell" data-site="${site}" data-id="${i+1}" aria-pressed="${f.site===site&&Number(f.month)===i+1}" aria-label="${site} ${i+1}월 미이행 ${left}건">${left||'✓'}</button>`;
+    }).join('')}`).join('')}</div>
+    <p>건물별 남은 건수 · ✓ 모두 완료 · 칸을 누르면 상세 목록을 볼 수 있습니다.</p></div>
+    <div class="audit-controls"><select data-inspection="site" aria-label="건물"><option value="">전체 건물</option>${sites.map(s=>`<option ${s===f.site?'selected':''}>${s}</option>`).join('')}</select>
+    <button class="btn" data-act="audit-month" data-id="">${f.month?f.month+'월 ×':'연간 전체'}</button>
+    <label><input type="checkbox" data-inspection="pending" ${f.pending?'checked':''}>미이행만</label>
+    ${f.month||f.site||f.pending?'<button class="btn" data-act="audit-reset">초기화</button>':''}</div>
+    ${!state.checks.some(x=>x.data)?'<p>자료 불러오기에서 inspection-2027.json을 선택하거나 상세 · 수정에서 업체와 날짜를 입력하세요.</p>':''}
+    ${sites.map(site=>{
+      const list=visible.filter(r=>r.site===site);
+      if(!list.length) return '';
+      const keys=[...new Set(list.map(auditKey))];
+      return `<h2>${site} <small>${keys.length}개 항목</small></h2>${keys.map(card).join('')}`;
+    }).join('')||'<div class="panel empty">조건에 맞는 점검이 없습니다.</div>'}
   </div>`;
 }
 document.addEventListener('change', e=>{
   const input = e.target;
+  if(input.id==='audit-file'){ importAudit(input.files[0]); input.value=''; return; }
   const {inspection,check} = input.dataset;
   if (inspection){
     inspectionFilter[inspection] = inspection==='pending' ? input.checked : input.value;
@@ -5021,11 +5164,8 @@ function render(){
     facFilter(oldFilter && (oldFilter==='late' || (button && !button.disabled)) ? oldFilter : 'all','');
     if (oldBld && app.querySelector(`[data-act=fac-building][data-v="${oldBld}"]:not([hidden])`)) facFilter(app.querySelector('.fac-list').dataset.filter,oldBld);
   }
-  document.getElementById('tabs').innerHTML = TABS.map(({view:v,shortLabel:l}) =>
-    `<button class="${ui.view===v?'on':''}" data-act="tab" data-v="${v}" ${ui.view===v?'aria-current="page"':''}>${ICON[v]}<span>${l}</span></button>`).join('');
-  const fab = document.getElementById('fab');
-  fab.style.display = (ui.view === 'settings' || ui.view === 'notes' || ui.view === 'facility' || ui.view === 'inspections' || ui.view === 'contacts' || ui.view==='projects') ? 'none' : '';
-  fab.innerHTML = ICON.plus+'일정';
+  document.getElementById('tabs').innerHTML = TABS.map(({view:v,shortLabel:l},i) =>
+    `${i===3?`<button class="nav-add" data-act="new-ev-here" aria-label="일정 추가">${ICON.plus}</button>`:''}<button class="${ui.view===v?'on':''}" data-act="tab" data-v="${v}" ${ui.view===v?'aria-current="page"':''}>${ICON[v]}<span>${l}</span></button>`).join('');
   document.documentElement.dataset.view = ui.view;
   document.documentElement.dataset.notefont = state.settings.noteFont || 'm';
   document.getElementById('side').innerHTML = viewSide();
@@ -5149,8 +5289,7 @@ function statsBody(){
 function viewSide(){
   return `
   <div class="side-h"><button class="icon-btn" data-act="side-toggle" title="메뉴 접기/펼치기 ( [ )" aria-label="메뉴 접기/펼치기">${ICON.menu}</button><span class="brand">${ICON.logo}업무 캘린더</span></div>
-  <button class="btn primary side-new" data-act="new-ev-here" title="${ui.view==='projects'?'새 공사':'새 일정'} (N)">${ICON.plus}<span class="lbl">${ui.view==='projects'?'새 공사':'새 일정'}</span><kbd>N</kbd></button>
-  ${TABS.map(({view:v,label:l,key:k}) => `<button class="side-item ${ui.view===v?'on':''}" ${ui.view===v?'aria-current="page"':''} data-act="tab" data-v="${v}" aria-keyshortcuts="${k}" title="${l} (${k})">${ICON[v]}<span class="lbl">${l}</span><kbd>${k}</kbd></button>`).join('')}
+  ${TABS.map(({view:v,shortLabel:l,key:k},i) => `${i===3?`<button class="btn primary side-new" data-act="new-ev-here" title="일정 추가 (N)">${ICON.plus}<span class="lbl">일정 추가</span><kbd>N</kbd></button>`:""}<button class="side-item ${ui.view===v?'on':''}" ${ui.view===v?'aria-current="page"':''} data-act="tab" data-v="${v}" aria-keyshortcuts="${k}" title="${l} (${k})">${ICON[v]}<span class="lbl">${l}</span><kbd>${k}</kbd></button>`).join('')}
   ${(() => { const favs = favTemplates(); const list = favs.length ? favs : state.templates; return list.length ? `<div class="side-sec">바로 추가${favs.length?'':' (★로 즐겨찾기 지정)'}</div>` + templateGroups(list).map(g=>`<div class="tpl-side" style="--c:${esc(g.color)}"><i></i>${esc(g.name)}</div>` + g.list.map(t =>
     `<button class="side-item side-tpl" style="--c:${esc(t.color)}" data-act="use-tpl" data-id="${t.id}" title="${esc(t.name)} 템플릿으로 새 일정"><span class="lbl">${esc(t.name)}</span>${t.fav?'<span class="side-star">★</span>':''}</button>`).join('')).join('') : ''; })()}
   <div class="side-foot">
@@ -5227,7 +5366,7 @@ document.addEventListener('dblclick', e => {                // 메모 본문을 
   openNote(nid);
 });
 document.addEventListener('click', e => {
-  if (e.target.id === 'fab' || e.target.closest('#fab')){ openEvent(null, fabDate()); return; }
+
   if (e.target.matches && e.target.matches('img.md-img[src], .img-strip img[src], img.cm-img[src]')){ openLightbox(e.target.src); return; }
   if (e.target.closest && e.target.closest('.lightbox')){ e.target.closest('.lightbox').remove(); return; }
   const el = e.target.closest('[data-act]');
@@ -5245,7 +5384,17 @@ document.addEventListener('click', e => {
     case 'quick-close': closeQuick(); break;
     case 'quick-save': saveQuick(); break;
     case 'quick-more': quickMore(); break;
-    case 'new-ev-here': if (ui.view==='projects') editProject(null); else openEvent(null, fabDate()); break;
+    case 'audit-import': document.getElementById('audit-file').click(); break;
+    case 'audit-edit': editAudit(id); break;
+    case 'audit-reset': Object.assign(inspectionFilter,{site:'',month:'',pending:false}); render(); break;
+    case 'audit-cell': {
+      const f=inspectionFilter;
+      const reset=f.site===el.dataset.site && f.month===id;
+      Object.assign(f,{site:reset?'':el.dataset.site,month:reset?'':id,pending:false});
+      render(); break;
+    }
+    case 'audit-month': inspectionFilter.month=inspectionFilter.month===id?'':id; render(); break;
+    case 'new-ev-here': openEvent(null, fabDate()); break;
     case 'move': {
       const evm = state.events.find(x => x.id === id); if (!evm) break;
       const idx = eventsOn(evm.date).findIndex(x => x.id === id);
